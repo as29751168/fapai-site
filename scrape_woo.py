@@ -158,7 +158,19 @@ def to_item(c):
     ann = c.get("houseSize")
     info = {"拍次": str(rnd) if rnd else "", "開標日期": roc, "銷售狀態": c.get("NOW_STATUS") or "待標", "法拍件": "是"}
     if total: info["總登記坪數"] = total + "坪"
-    if ann: info["建坪（不含公設）"] = f"{ann}坪"
+    if ann: info["公告坪數"] = f"{ann:g}坪" if isinstance(ann, (int, float)) else f"{ann}坪"   # 透明房訊「公告坪數」（法院公告建物面積，可能含未登記增建），不是不含公設的建坪
+    # 2026-11-29 Anna：很多案沒有土地坪數。透明房訊列表本來就有 landSize（物件頁的「地坪」），之前只從文案找「土地：合計約」才漏掉
+    land = c.get("landSize")
+    try: land = float(land) if land not in (None, "") else 0
+    except (TypeError, ValueError): land = 0
+    if land > 0: info["土地登記總坪數"] = f"{land:g}"
+    # 法院公告裡「增建／未保存登記」的建物面積（㎡→坪），讓權狀坪數和公告坪數對得起來
+    ext = 0.0
+    for ln in str(c.get("houseInfo") or "").splitlines():
+        if re.search(r"增建|未保存登記|未辦保存", ln):
+            m = re.search(r"合計[：:]\s*([\d.]+)\s*㎡", ln)
+            if m: ext += float(m.group(1))
+    if ext > 0: info["未登記增建"] = f"{ext * 0.3025:.2f}"
     if total and pv: info["每坪單價"] = f"{pv / float(total):.2f}萬/坪"
     if age: info["屋齡"] = age + "年"
     if fl: info["所在樓層"] = fl
@@ -168,7 +180,7 @@ def to_item(c):
     if cn: info["案號"] = cn
     for k, pat in (("主建物", r"主建物\s*([\d.]+)\s*坪"), ("附屬建物", r"附屬\s*([\d.]+)\s*坪"), ("公共設施", r"公設\s*([\d.]+)\s*坪"), ("土地登記總坪數", r"土地：合計約\s*([\d.]+)\s*坪")):
         v = g(pat)
-        if v: info[k] = v
+        if v and not (k == "土地登記總坪數" and info.get(k)): info[k] = v   # 土地以列表的 landSize 為主，文案只補缺
     fn = full_notes(d)
     if fn: info["筆錄"] = fn
     elif dj: info["筆錄"] = f"●點交情形→{dj}●"
