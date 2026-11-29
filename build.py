@@ -1500,11 +1500,36 @@ def gone_page(k, v):
     return page(f"{addr}（已下架）｜{area}法拍屋｜{NAME}", f"{addr}已從法拍物件列表下架，結果以法院公告為準；可查看{area}其他現有法拍屋。", f"/h/{k}", body).replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow")
 
 GONE_URLS = []
+HH_NOMATCH = []
 def write_gone(cur_ids, keep_days=365):   # 2026-11-21 Google 建議轉址與舊網址至少保留 1 年
     """下架物件：有透明房訊同一物件（HO 停用後）就 301 轉址過去，其餘產生已下架頁；回傳 (已下架頁數, 轉址數)"""
     try: seen = json.load(open("data/seen.json", encoding="utf-8"))
     except Exception: return 0, 0
     red, n = [], 0
+    # 2026-11-29 營運總管／Anna：HH 頁都是 House-Info 上華國峰的刊登，不是我們的。
+    # 用「區＋路段門牌（＋樓層）」對到我們自己的透明房訊頁（HW）就 301 過去；對不到的保留頁面但不收錄、不進 sitemap
+    def _akey(addr, area):
+        a = re.sub(r"【[^】]*】|（[^）]*）|\([^)]*\)", "", str(addr)).replace(" ", "")
+        a = a.translate(str.maketrans("０１２３４５６７８９", "0123456789"))
+        m = re.search(r"([^\d區市鄉鎮｜|]{1,8}?(?:路|街|大道)(?:[一二三四五六七八九十]+段)?(?:\d+巷)?(?:\d+弄)?\d+(?:之\d+)?號)", a)
+        if not m: return None, None
+        f = re.search(r"^號(\d+)樓", a[m.end() - 1:])
+        road = re.sub(r"^(全新|超值|稀有|近|鄰|捷運|景觀|邊間)+", "", m.group(1))
+        return (str(area)[:5], road), (f.group(1) if f else "")
+    hw_idx = {}
+    for k2, v2 in seen.items():
+        if not k2.startswith("HW"): continue
+        key, fl = _akey(v2.get("full") or v2.get("addr", ""), v2.get("area", ""))
+        if key: hw_idx.setdefault(key, []).append((k2, fl, k2 in cur_ids))
+    def _hw_twin(v):
+        key, fl = _akey(v.get("full") or v.get("addr", ""), v.get("area", ""))
+        c = hw_idx.get(key) or []
+        if fl: c = [x for x in c if x[1] == fl or not x[1]]
+        elif len({x[1] for x in c}) > 1: return None   # 同棟不同樓層、HH 沒寫樓層：不猜
+        live = [x for x in c if x[2]]
+        c = live or c
+        return c[0][0] if len({x[0] for x in c}) == 1 else None
+    HH_NOMATCH.clear()
     for k in EXCL_IDS - set(seen): red.append(f'/h/{k} / 301')
     for k, v in seen.items():
         if k in EXCL_IDS or str(v.get("area", ""))[:2] in EXCL_CITY:
@@ -1512,13 +1537,21 @@ def write_gone(cur_ids, keep_days=365):   # 2026-11-21 Google 建議轉址與舊
         if k in cur_ids or not v.get("addr"): continue
         if v.get("twin") in cur_ids:
             red.append(f'/h/{k} /h/{v["twin"]} 301'); continue
+        if k.startswith("HH"):
+            tw = _hw_twin(v)
+            if tw: red.append(f'/h/{k} /h/{tw} 301'); continue
         if not v.get("gone"): continue
         try:
             if (_today() - datetime.date.fromisoformat(v["gone"])).days > keep_days: continue
         except ValueError: continue
-        html = gone_page(k, v); write(f"site/h/{k}.html", html); n += 1
+        html = gone_page(k, v)
+        if k.startswith("HH"):   # 華國峰的刊登：頁面保留（不刪），但不給收錄、不進 sitemap
+            html = html.replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow"); HH_NOMATCH.append((k, v.get("addr", ""), v.get("area", "")))
+        write(f"site/h/{k}.html", html); n += 1
         if "noindex" not in html[:3000]: GONE_URLS.append((f"/h/{k}", 0.4, v.get("gone", "")))
     write("site/_redirects", "# 自動產生：House-Info 舊物件網址轉到透明房訊同一物件\n" + "".join(r + "\n" for r in red[:1900]))
+    write("site/hh_nomatch.txt", "".join(f"{a}\t{b}\t{c}\n" for a, b, c in HH_NOMATCH))
+    print("HH（華國峰刊登）對不到我們物件、保留但不收錄：", len(HH_NOMATCH), "頁")
     return n, len(red)
 
 def lastmod(x):
