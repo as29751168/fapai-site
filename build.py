@@ -357,7 +357,9 @@ main p a[href^="tel:"],footer a[href^="tel:"]{display:inline-block;padding:10px 
 nav.bc{font-size:14px}nav.bc a{display:inline-block;padding:10px 0}
 @media(max-width:640px){.card .m,.ch,.rd2{font-size:14px}.card .b h3{font-size:17px}.note{font-size:13px}}
 @media(max-width:640px){.card .tg,.cv .tg,.tg.l,.tg.r{font-size:14px!important;padding:3px 8px!important}}
-.mb{min-width:44px;min-height:44px}.areas a{display:inline-block;padding:10px 0}@media(max-width:640px){.tag{font-size:14px;padding:3px 8px}label{font-size:14px}}"""
+.mb{min-width:44px;min-height:44px}.areas a{display:inline-block;padding:10px 0}@media(max-width:640px){.tag{font-size:14px;padding:3px 8px}label{font-size:14px}}
+/* 2026-11-29 手機頁首太寬，右邊 ☰ 被切掉、整頁可以左右滑：縮字距與按鈕寬度，☰ 維持 44px 好按 */
+@media(max-width:420px){.hd{padding:0 12px;gap:8px}header.top a.logo{font-size:15px;letter-spacing:0}header.top a.lg{padding:8px 10px;font-size:13px;letter-spacing:0}.mb{min-width:44px;min-height:44px;padding:0 10px}}"""
 
 ORG = {
     "@context": "https://schema.org", "@type": "RealEstateAgent", "@id": SITE + "/#org",
@@ -672,6 +674,16 @@ def notes_html(t):
     return "".join(out)
 
 BACK = ('<a class="goback" href="/" onclick="var r=document.referrer;if(r&&r.indexOf(location.host)>-1&&history.length>1){history.back();return false}var b=document.querySelectorAll(&quot;nav.bc a&quot;);if(b.length){location.href=b[b.length-1].href;return false}">‹ 回上頁</a>')
+
+# 2026-11-29 Anna：物件頁的「回上頁」改到底部固定列的最右邊（跟著畫面走），和 LINE 加入詢問、打電話（黃先生 Pitt）放一起；上方的回上頁拿掉
+_BACK_ON = re.search(r'onclick="([^"]*)"', BACK).group(1)
+CTA_BACK = f'<a class="bk" href="/" onclick="{_BACK_ON}" aria-label="回上頁">‹ 回上頁</a>'
+CTA_BACK_CSS = ("main>.goback{display:none}"
+                "body .cta{gap:6px;padding:8px 10px}"
+                "body .cta a,body .cta button{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 6px;white-space:nowrap;font-size:16px}"
+                "body .cta .sh,body .cta .bk{flex:0 0 62px}"
+                "body .cta .bk{background:#fff;color:var(--navy);border:2px solid var(--navy)}"
+                "@media(max-width:420px){body .cta a,body .cta button{font-size:15px}body .cta .sh,body .cta .bk{flex:0 0 56px}}")
 
 def page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre="", fab=True, image_alt=None):
     url = SITE + path
@@ -1037,11 +1049,11 @@ def detail_page(x):
     share_name = f"{comm}法拍屋｜{_sa}" if comm else f"{_sa}法拍屋"
     ask = f'我想問這間：{share_name}' + chr(10) + f'{SITE}/h/{x["編號"]}'
     oa = "https://line.me/R/oaMessage/%40635nftwk/?" + urllib.parse.quote(ask)
-    cta = (f'<div class="cta"><a class="l" id="ask" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">LINE 加入詢問</a><a class="t" href="tel:0918313888">打電話</a><button class="sh" id="share" type="button">分享</button></div>'
+    cta = (f'<div class="cta"><a class="l" id="ask" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">LINE 加入詢問</a><a class="t" href="tel:0918313888">打電話</a><button class="sh" id="share" type="button">分享</button>{CTA_BACK}</div>'
            f'<script>document.getElementById("ask").onclick=function(){{var t={jd(ask)},s="";try{{s=sessionStorage.getItem("tm_src")||""}}catch(e){{}};if(s)t+=" （來源:"+s+"）";try{{navigator.clipboard.writeText(t)}}catch(e){{}}var m=document.createElement("div");m.className="toast";m.textContent="已複製這間的資料，加好友後貼上送出就好";document.body.appendChild(m);setTimeout(function(){{m.remove()}},4000)}};'
            # 2026-11-27 Anna「這個怎麼不能分享」：手機叫出系統分享（LINE、FB、Messenger…），電腦就複製；內容照 Anna 給的格式＝第一行案名、第二行網址
            f'document.getElementById("share").onclick=function(){{var b=this,t={jd("我發現這個物件，想跟你分享" + chr(10) + share_name + chr(10) + SITE + "/h/" + x["編號"])};if(navigator.share){{navigator.share({{text:t}}).catch(function(){{}})}}else{{try{{navigator.clipboard.writeText(t);b.textContent="已複製";setTimeout(function(){{b.textContent="分享"}},1500)}}catch(e){{prompt("複製這段文字",t)}}}}}};</script>')
-    return page(full_title, desc, f'/h/{x["編號"]}', body + team3_box() + cta, ld, og_pick(ph), "<style>footer{padding-bottom:90px}</style>", "", False, f'{x["地址"]} 法拍屋實拍照片')
+    return page(full_title, desc, f'/h/{x["編號"]}', body + team3_box() + cta, ld, og_pick(ph), "<style>footer{padding-bottom:90px}" + CTA_BACK_CSS + "</style>", "", False, f'{x["地址"]} 法拍屋實拍照片')
 
 FAQ = [
     ("什麼是法拍屋的「點交」與「不點交」？", "點交是指拍定後，由法院協助將房屋點交給得標人；不點交則需得標人自行處理占用問題。各物件是否點交，請見該物件的「法院筆錄」與執行公告。"),
