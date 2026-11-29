@@ -1558,6 +1558,7 @@ def write_gone(cur_ids, keep_days=365):   # 2026-11-21 Google 建議轉址與舊
         c = live or c
         return c[0][0] if len({x[0] for x in c}) == 1 else None
     HH_NOMATCH.clear()
+    LIVE_AREAS = {area_of(x) for x in ITEMS}
     for k in EXCL_IDS - set(seen): red.append(f'/h/{k} / 301')
     for k, v in seen.items():
         if k in EXCL_IDS or str(v.get("area", ""))[:2] in EXCL_CITY:
@@ -1572,14 +1573,17 @@ def write_gone(cur_ids, keep_days=365):   # 2026-11-21 Google 建議轉址與舊
         try:
             if (_today() - datetime.date.fromisoformat(v["gone"])).days > keep_days: continue
         except ValueError: continue
+        if k.startswith("HH"):   # 2026-11-30 Anna 選 C：對不到我們物件的華國峰刊登不再產生頁面，301 到同區列表；該區沒物件就到縣市頁，再沒有才到首頁（來源資料保留不刪）
+            a = str(v.get("area", "")).split("-")[0]
+            cc = next((c for c in CITIES if a[:2] in c[2] and c[0] != "greater-taipei"), None)
+            to = f"/area/{slug(a)}" if a in LIVE_AREAS else (f"/{cc[0]}" if cc else "/")
+            HH_NOMATCH.append((k, v.get("addr", ""), v.get("area", ""), to)); red.append(f'/h/{k} {to} 301'); continue
         html = gone_page(k, v)
-        if k.startswith("HH"):   # 華國峰的刊登：頁面保留（不刪），但不給收錄、不進 sitemap
-            html = html.replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow"); HH_NOMATCH.append((k, v.get("addr", ""), v.get("area", "")))
         write(f"site/h/{k}.html", html); n += 1
         if "noindex" not in html[:3000]: GONE_URLS.append((f"/h/{k}", 0.4, v.get("gone", "")))
     write("site/_redirects", "# 自動產生：House-Info 舊物件網址轉到透明房訊同一物件\n" + "".join(r + "\n" for r in red[:1900]))
-    write("site/hh_nomatch.txt", "".join(f"{a}\t{b}\t{c}\n" for a, b, c in HH_NOMATCH))
-    print("HH（華國峰刊登）對不到我們物件、保留但不收錄：", len(HH_NOMATCH), "頁")
+    write("site/hh_nomatch.txt", "".join("\t".join(r) + "\n" for r in HH_NOMATCH))
+    print("HH（華國峰刊登）對不到我們物件、轉到同區列表：", len(HH_NOMATCH), "頁")
     return n, len(red)
 
 def lastmod(x):
