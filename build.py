@@ -1822,7 +1822,9 @@ if __name__ == "__main__":
         write(f"site/c/{ck}.html", community_page(ck, cg))
         if cg["cur"]: urls.append((f"/c/{slug(ck)}", 0.8))   # 2026-11-19 沒有待拍物件的社區頁先不送 sitemap
     for a, xs in areas.items():
-        write(f"site/area/{a}.html", area_page(a, xs)[1])
+        _ah = area_page(a, xs)[1]
+        if len(xs) < 2: _ah = _ah.replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow")   # 2026-11-30 學 91APP：只有 1 件的地區頁內容太薄，頁面保留但先不給 Google 收錄
+        write(f"site/area/{a}.html", _ah)
         if len(xs) >= 3: urls.append((f"/area/{slug(a)}", 0.7))   # 2026-11-19 不到 3 件的區域頁內容太少，先不送 sitemap
     for c in CITIES:
         write(f"site/{c[0]}.html", city_page(*c)); urls.append((f"/{c[0]}", 0.9))
