@@ -196,6 +196,14 @@ IMG_FB = ("var a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){
           "else{this.onerror=null;var d=document.createElement('div');d.className='noimg';d.textContent='實拍照整理中';this.replaceWith(d)}")
 def img_fb(ph):
     return f' data-alt="{e("|".join(ph[1:4]))}" onerror="{e(IMG_FB)}"'
+def car_gap(inf):
+    """2026-11-30：總登記坪數比「主建物＋附屬＋公設」多 1 坪以上，而且筆錄提到車位 → 總坪數可能含車位，回傳差額坪數；否則 0"""
+    try:
+        t = float(re.match(r"[\d.]+", inf.get("總登記坪數") or "").group())
+        s = sum(float(inf[k]) for k in ("主建物", "附屬建物", "公共設施"))
+    except (AttributeError, KeyError, ValueError, TypeError): return 0
+    return round(t - s, 2) if t - s >= 1 and "車位" in (inf.get("筆錄") or "") else 0
+
 def land_unit(x):
     """2026-11-29：透天才算「底價÷土地坪數」，用頁面上顯示的底價，兩個數字都有才寫"""
     if x.get("類型") != "透天": return ""
@@ -998,7 +1006,7 @@ def detail_page(x):
     elif is_flow(x):
         pr = (f'下一拍預估 {e(x["_flow"])}<small style="display:block;font-size:14px;font-weight:400;line-height:1.6">（第{e(inf.get("拍次", ""))}拍底價 {e(re.sub("^售", "", x["價格"]))} 流標，八折估算；下一拍日期與底價尚未公告，實際依法院公告為準）</small>')
     tags = f'<span class="tag">{e(x["狀態"])}</span>' + (f'<span class="tag">第{e(inf["拍次"])}拍</span>' if inf.get("拍次") else "") + (f'<span class="tag">開標 {e(inf["開標日期"])}</span>' if inf.get("開標日期") else "")
-    top = kv([("案號", inf.get("案號")), ("類型", x["類型"]), ("總登記坪數", inf.get("總登記坪數")), ("每坪單價", inf.get("每坪單價")), ("土地坪數", (inf.get("土地登記總坪數") + "坪") if re.fullmatch(r"[\d.]+", inf.get("土地登記總坪數") or "") else inf.get("土地登記總坪數")), ("土地每坪單價", land_unit(x)), ("地址", addr), ("案名", x["地址"] if x["地址"] != addr else ""), ("地區", re.sub(r"-0房$", "", x["區域"])), ("物件編號", x["編號"])])
+    top = kv([("案號", inf.get("案號")), ("類型", x["類型"]), ("總登記坪數", inf.get("總登記坪數")), ("每坪單價", (inf.get("每坪單價") + "（總坪數含車位）") if inf.get("每坪單價") and car_gap({**inf, "筆錄": notes}) else inf.get("每坪單價")), ("土地坪數", (inf.get("土地登記總坪數") + "坪") if re.fullmatch(r"[\d.]+", inf.get("土地登記總坪數") or "") else inf.get("土地登記總坪數")), ("土地每坪單價", land_unit(x)), ("地址", addr), ("案名", x["地址"] if x["地址"] != addr else ""), ("地區", re.sub(r"-0房$", "", x["區域"])), ("物件編號", x["編號"])])
     det = kv([(k, inf.get(k)) for k in DETAIL_KEYS])
     size = kv([(k, (inf.get(k) + "坪") if inf.get(k) and re.fullmatch(r"[\d.]+", inf.get(k)) else inf.get(k)) for k in SIZE_KEYS])
     # 2026-11-29：權狀（總登記）坪數和法院公告坪數不同時，寫清楚差在哪，不讓客人看到兩個數字對不起來
@@ -1010,6 +1018,10 @@ def detail_page(x):
         size += (f'<p class="note" style="text-align:left">權狀登記 {_t:g} 坪；法院公告坪數 {_a:g} 坪' +
                  (f'，多出的部分是法院公告列出的未保存登記增建約 {e(_x)} 坪（未登記，不能視為合法面積）' if _x and _a > _t else '，兩者計算範圍不同（例如是否含增建、公設）') +
                  '。每坪單價以權狀登記坪數計算，實際以法院公告為準。</p>')
+    _cg = car_gap({**inf, "筆錄": notes})
+    if _cg:
+        size += (f'<p class="note" style="text-align:left">總登記 {e(inf.get("總登記坪數"))} 比主建物＋附屬＋公設多 {_cg:g} 坪，'
+                 '依法院筆錄可能是車位坪數，每坪單價以總登記坪數計算（含車位），車位實際情形以法院公告為準。</p>')
     srows = ""
     if sched:
         rows = []
