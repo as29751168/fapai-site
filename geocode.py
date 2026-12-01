@@ -1,4 +1,4 @@
-"""法拍地圖用：物件地址 -> 座標（國土測繪中心門牌定位，免金鑰）
+"""地圖找法拍屋用：物件地址 -> 座標（國土測繪中心門牌定位，免金鑰）
 讀 site/data.json，結果快取在 data/geo.json：{地址: [經度, 緯度, 精準度]}
 精準度 2＝門牌精準、1＝同路段推估、0＝只到行政區（地圖上畫空心圖釘）
 每天只查新地址，舊的直接用快取。"""
@@ -90,7 +90,7 @@ def main(max_new=3000):
     geo = {k: v for k, v in geo.items() if k in cur}                    # 只留目前物件的地址
     retry = os.environ.get("GEO_RETRY") == "1"                           # GEO_RETRY=1：重查不精準的地址
     todo = sorted(q for q in cur if q not in geo or (retry and geo[q][2] < 2))[:max_new]
-    print("法拍地圖定位：快取", len(geo), "筆，新查詢", len(todo), "筆")
+    print("地圖找法拍屋定位：快取", len(geo), "筆，新查詢", len(todo), "筆")
     def job(q):
         time.sleep(0.15)
         return q, locate(q)

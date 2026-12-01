@@ -706,12 +706,12 @@ def page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre=""
 <meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(url)}"><meta property="og:locale" content="zh_TW">{og_img}
 <link rel="alternate" type="text/plain" href="{SITE}/llms.txt" title="llms.txt">{extra_head}
 <style>{CSS}</style>{ld}</head><body>
-<header class="top"><div class="hd"><a class="logo" href="/">Pitt &amp; Anna<i> </i>104法拍網團隊</a><nav><a href="/list">物件列表</a><a href="/map">法拍地圖</a><a href="/list#areas">地區</a><a href="/fees">服務收費</a><a href="/#faq">常見問題</a><a href="/#contact">聯絡我們</a></nav><a class="tel" href="tel:0918313888">電話諮詢</a><a class="lg" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@加入</a><button class="mb" id="mb" type="button" aria-label="選單">☰</button></div></header>{DRAWER}
+<header class="top"><div class="hd"><a class="logo" href="/">Pitt &amp; Anna<i> </i>104法拍網團隊</a><nav><a href="/list">物件列表</a><a href="/map">地圖找法拍屋</a><a href="/list#areas">地區</a><a href="/fees">服務收費</a><a href="/#faq">常見問題</a><a href="/#contact">聯絡我們</a></nav><a class="tel" href="tel:0918313888">電話諮詢</a><a class="lg" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@加入</a><button class="mb" id="mb" type="button" aria-label="選單">☰</button></div></header>{DRAWER}
 {pre}<main>{"" if path == "/" else BACK}{body}</main>
 <footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>物件資料來源：透明房訊，每日更新（{e(UPDATED)}），實際拍賣內容請以法院公告為準。</footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
 
 DRAWER = ('<div id="dr"><div class="bk"></div><div class="pn"><button class="x" type="button" id="dx">×</button><div style="clear:both"></div>'
-          '<a href="/">首頁</a><a href="/list">物件列表</a><a href="/map">法拍地圖</a><a href="/new">本週新增</a><a href="/round3">第三拍・最後底價</a><a href="/delivery">點交物件</a><a href="/list#areas">各區法拍屋</a><a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@加入</a><a href="/member#ask">委託代標留言</a><a href="/fees">服務與收費</a><a href="/#faq">常見問題</a><a href="/learn">法拍小教室</a><a href="/topic">法拍知識問答</a><a href="/cases">成交案例</a>'
+          '<a href="/">首頁</a><a href="/list">物件列表</a><a href="/map">地圖找法拍屋</a><a href="/new">本週新增</a><a href="/round3">第三拍・最後底價</a><a href="/delivery">點交物件</a><a href="/list#areas">各區法拍屋</a><a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@加入</a><a href="/member#ask">委託代標留言</a><a href="/fees">服務與收費</a><a href="/#faq">常見問題</a><a href="/learn">法拍小教室</a><a href="/topic">法拍知識問答</a><a href="/cases">成交案例</a>'
           f'<a href="{LINKS["LINE 社群"]}" target="_blank" rel="noopener">加入 LINE 社群</a><a href="{LINKS["粉絲專頁"]}" target="_blank" rel="noopener">粉絲專頁</a></div></div>'
           '<script>(function(){var d=document.getElementById("dr");function t(v){d.classList.toggle("on",v)}document.getElementById("mb").onclick=function(){t(true)};document.getElementById("dx").onclick=function(){t(false)};d.querySelector(".bk").onclick=function(){t(false)};d.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){t(false)})})})()</script>')
 
@@ -990,7 +990,7 @@ def detail_page(x):
     dist, rd = (area[2:] or area), _road(x)
     loc = addr if dist in addr else f"{dist}{rd}｜{addr}"
     full_title = (f'{comm}法拍屋｜{loc}｜{NAME}' if comm else f'{loc}法拍屋｜{x["類型"]}｜{NAME}')
-    h1 = (f"{comm}法拍屋｜{dist}{rd}" if rd else f"{comm}法拍屋｜{addr}") if comm else f"{addr}法拍屋"
+    h1 = f"{comm}法拍屋｜{loc}" if comm else f"{addr}法拍屋"   # 2026-12-01：有社區名的 H1 跟標題一致＝社區名法拍屋｜地址
     lead = ((f"{comm}法拍屋，位於{dist}{rd}" if comm else f"{dist}{rd}法拍屋") + f"，門牌 {addr}，{x['類型']}"
             + (f"，第{inf['拍次']}拍" if inf.get("拍次") else "") + (f"，開標日期 {inf['開標日期']}" if inf.get("開標日期") else "")
             + "。以下整理法院公告的拍賣紀錄、筆錄與點交情形，實際內容以法院公告為準。") if (comm or rd) else ""
@@ -1362,7 +1362,7 @@ def area_page(a, xs):
     city = next((c for c in CITIES if a[:2] in c[2] and len(c[2]) == 1), None)
     crumb = f'<a href="/{city[0]}">{e(city[3])}</a> › ' if plus and city else ""
     body = (f'<nav class="bc"><a href="/">首頁</a> › {crumb}{e(a)}法拍屋</nav><h1>{e(a[2:] or a)}法拍屋｜{e(a)}法拍物件整理（{len(xs)}件）</h1>' + (f'<p class="lead"><strong>{e(plus[0])}</strong></p>' if plus else "") + f'<p>{e(intro)}</p>' + (plus[1] if plus else "") +
-            f'<p>{e(a)}法拍屋代標、產權調查與點交評估，可電話或 LINE 諮詢。</p>{soon}{comm_links(lambda g, a=a: any(area_of(x) == a for x in g["cur"]), a + "社區法拍屋")}{tag_links(a)}' + (f'<section class="box"><h2>{e(a)}法拍地圖</h2><iframe src="/map?embed=1#area-{slug(a)}" title="{e(a)}法拍地圖" loading="lazy" style="width:100%;height:420px;border:0;border-radius:6px"></iframe><p><a href="/map#area-{slug(a)}">開大地圖看{e(a)}</a></p></section>' if a in MAP_AREAS else "") + f'<h2>{e(a)}全部法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(xs))}</div>' + (plus[2] if plus else "") + faq_html(plus[3] if plus else list_faq(a + "法拍屋", xs)) + (plus[4] if plus else "") + contact_box())
+            f'<p>{e(a)}法拍屋代標、產權調查與點交評估，可電話或 LINE 諮詢。</p>{soon}{comm_links(lambda g, a=a: any(area_of(x) == a for x in g["cur"]), a + "社區法拍屋")}{tag_links(a)}' + (f'<section class="box"><h2>{e(a)}地圖找法拍屋</h2><iframe src="/map?embed=1#area-{slug(a)}" title="{e(a)}地圖找法拍屋" loading="lazy" style="width:100%;height:420px;border:0;border-radius:6px"></iframe><p><a href="/map#area-{slug(a)}">開大地圖看{e(a)}</a></p></section>' if a in MAP_AREAS else "") + f'<h2>{e(a)}全部法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(xs))}</div>' + (plus[2] if plus else "") + faq_html(plus[3] if plus else list_faq(a + "法拍屋", xs)) + (plus[4] if plus else "") + contact_box())
     ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{a}法拍屋", "url": f"{SITE}/area/{slug(a)}", "description": desc, "inLanguage": "zh-TW", "dateModified": UPDATED.replace(" ", "T") + ":00+08:00"},
           {"@context": "https://schema.org", "@type": "ItemList", "name": f"{a}法拍屋", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(xs)]}, faq_ld(plus[3] if plus else list_faq(a + "法拍屋", xs))]
     if plus:
@@ -1548,17 +1548,22 @@ def write_gone(cur_ids, keep_days=365):   # 2026-11-21 Google 建議轉址與舊
     red, n = [], 0
     # 2026-11-29 營運總管／Anna：HH 頁都是 House-Info 上華國峰的刊登，不是我們的。
     # 用「區＋路段門牌（＋樓層）」對到我們自己的透明房訊頁（HW）就 301 過去；對不到的保留頁面但不收錄、不進 sitemap
+    # 2026-12-01 營運總管重查：舊比對太嚴（漏掉 29 件同一件）又沒核對樓層（4 件轉到同棟別層）。
+    # 改成「區＋門牌號碼前兩字＋巷弄號（＋樓層）」比對；同一門牌多筆 HW 時取在架的、再取最新編號。
     def _akey(addr, area):
-        a = re.sub(r"【[^】]*】|（[^）]*）|\([^)]*\)", "", str(addr)).replace(" ", "")
-        a = a.translate(str.maketrans("０１２３４５６７８９", "0123456789"))
-        m = re.search(r"([^\d區市鄉鎮｜|]{1,8}?(?:路|街|大道)(?:[一二三四五六七八九十]+段)?(?:\d+巷)?(?:\d+弄)?\d+(?:之\d+)?號)", a)
-        if not m: return None, None
-        f = re.search(r"^號(\d+)樓", a[m.end() - 1:])
-        road = re.sub(r"^(全新|超值|稀有|近|鄰|捷運|景觀|邊間)+", "", m.group(1))
-        return (str(area)[:5], road), (f.group(1) if f else "")
+        t = re.sub(r"【[^】]*】|（[^）]*）|\([^)]*\)|[❶-❿]", " ", str(addr)).replace("臺", "台")
+        t = t.translate(str.maketrans("０１２３４５６７８９", "0123456789"))
+        m = re.search(r"(\D{3})((?:\d+巷)?(?:\d+弄)?\d+(?:[-之]\d+)?號)(?:(\d+)樓(?:[-之]\d+)?)?", t)
+        if not m: return None, ""
+        return (str(area)[:5], re.sub(r"[\s｜|]", "", m.group(1))[-2:] + m.group(2).replace("之", "-")), (m.group(3) or "")
+    def _page_ok(k2):   # 轉過去的 HW 頁要存在：在架，或下架未滿保留天數（有已下架頁）
+        if k2 in cur_ids: return True
+        g = (seen.get(k2) or {}).get("gone")
+        try: return bool(g) and (_today() - datetime.date.fromisoformat(g)).days <= keep_days
+        except ValueError: return False
     hw_idx = {}
     for k2, v2 in seen.items():
-        if not k2.startswith("HW"): continue
+        if not k2.startswith("HW") or not _page_ok(k2): continue
         key, fl = _akey(v2.get("full") or v2.get("addr", ""), v2.get("area", ""))
         if key: hw_idx.setdefault(key, []).append((k2, fl, k2 in cur_ids))
     def _hw_twin(v):
@@ -1566,9 +1571,10 @@ def write_gone(cur_ids, keep_days=365):   # 2026-11-21 Google 建議轉址與舊
         c = hw_idx.get(key) or []
         if fl: c = [x for x in c if x[1] == fl or not x[1]]
         elif len({x[1] for x in c}) > 1: return None   # 同棟不同樓層、HH 沒寫樓層：不猜
-        live = [x for x in c if x[2]]
-        c = live or c
-        return c[0][0] if len({x[0] for x in c}) == 1 else None
+        if not c: return None
+        if v.get("twin") in {x[0] for x in c}: return v["twin"]
+        live = [x for x in c if x[2]] or c
+        return max(x[0] for x in live)
     HH_NOMATCH.clear()
     LIVE_AREAS = {area_of(x) for x in ITEMS}
     for k in EXCL_IDS - set(seen): red.append(f'/h/{k} / 301')
@@ -1576,11 +1582,11 @@ def write_gone(cur_ids, keep_days=365):   # 2026-11-21 Google 建議轉址與舊
         if k in EXCL_IDS or str(v.get("area", ""))[:2] in EXCL_CITY:
             red.append(f'/h/{k} / 301'); continue   # 金門、澎湖、連江：轉首頁，不留 404
         if k in cur_ids or not v.get("addr"): continue
-        if v.get("twin") in cur_ids:
-            red.append(f'/h/{k} /h/{v["twin"]} 301'); continue
-        if k.startswith("HH"):
+        if k.startswith("HH"):   # 只轉到「同一件」（門牌＋樓層對得上）；舊的 twin 也要過這關
             tw = _hw_twin(v)
             if tw: red.append(f'/h/{k} /h/{tw} 301'); continue
+        elif v.get("twin") in cur_ids:
+            red.append(f'/h/{k} /h/{v["twin"]} 301'); continue
         if not v.get("gone"): continue
         try:
             if (_today() - datetime.date.fromisoformat(v["gone"])).days > keep_days: continue
@@ -1766,7 +1772,7 @@ MAP_IDS, MAP_AREAS = set(), set()   # 2026-11-25 有座標的物件與行政區�
 MAP_PASS_HASH = 2008841021   # 內部版密碼的 djb2 雜湊（密碼不寫在程式裡，請向 Anna 索取）
 
 def map_files():
-    """法拍地圖：公開版 /map 與內部版 /i/map（加密碼、不被搜尋、每間可跳 Google Earth、含行情／點交風險／筆記備註）。座標來自 geocode.py。"""
+    """地圖找法拍屋：公開版 /map 與內部版 /i/map（加密碼、不被搜尋、每間可跳 Google Earth、含行情／點交風險／筆記備註）。座標來自 geocode.py。"""
     import geocode
     try: geo = json.load(open("data/geo.json", encoding="utf-8"))
     except Exception: geo = {}
@@ -1805,7 +1811,7 @@ def map_files():
             'if(t&&h(t)===' + str(MAP_PASS_HASH) + '){localStorage.setItem("i1","1")}'
             'else{document.documentElement.innerHTML="<body style=\\"font-family:sans-serif;padding:40px;text-align:center;color:#334\\">密碼錯誤或已取消，請重新整理再試。</body>"}}catch(e){}})();</script>')
     write("site/i/map.html", render("internal", "/i/map.json", gate))
-    print("法拍地圖：公開", len(rows), "件；內部版 /i/map（含備註，無座標", miss, "件）")
+    print("地圖找法拍屋：公開", len(rows), "件；內部版 /i/map（含備註，無座標", miss, "件）")
 
 if __name__ == "__main__":
     for d in ("site/h", "site/area"): shutil.rmtree(d, ignore_errors=True)
@@ -1813,8 +1819,10 @@ if __name__ == "__main__":
     urls = [("/", 1.0), ("/list", 0.9), ("/map", 0.9), ("/member", 0.5)]
     map_files()
     for x in ITEMS:
-        write(f'site/h/{x["編號"]}.html', detail_page(x)); urls.append((f'/h/{x["編號"]}', 0.8, lastmod(x)))
-    ng, nr = write_gone({x["編號"] for x in ITEMS}); urls += GONE_URLS
+        write(f'site/h/{x["編號"]}.html', detail_page(x))
+        _i = x.get("資訊") or {}
+        if x.get("狀態", "").startswith("待標") and _i.get("總登記坪數") and _i.get("筆錄"): urls.append((f'/h/{x["編號"]}', 0.8, lastmod(x)))   # 2026-12-01 收錄救援：sitemap 只放待拍、資料完整的物件頁
+    ng, nr = write_gone({x["編號"] for x in ITEMS})   # 2026-12-01：已下架頁不再放進 sitemap（頁面照舊可收錄）
     areas = {}
     for x in ITEMS: areas.setdefault(area_of(x), []).append(x)
     shutil.rmtree("site/c", ignore_errors=True)
@@ -1825,7 +1833,7 @@ if __name__ == "__main__":
         _ah = area_page(a, xs)[1]
         if len(xs) < 2: _ah = _ah.replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow")   # 2026-11-30 學 91APP：只有 1 件的地區頁內容太薄，頁面保留但先不給 Google 收錄
         write(f"site/area/{a}.html", _ah)
-        if len(xs) >= 3: urls.append((f"/area/{slug(a)}", 0.7))   # 2026-11-19 不到 3 件的區域頁內容太少，先不送 sitemap
+        if len(xs) >= 2: urls.append((f"/area/{slug(a)}", 0.7))   # 2026-12-01 改成 2 件以上才送 sitemap（1 件的已 noindex）
     for c in CITIES:
         write(f"site/{c[0]}.html", city_page(*c)); urls.append((f"/{c[0]}", 0.9))
         if c[0] != "greater-taipei":
