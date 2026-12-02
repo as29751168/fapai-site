@@ -1,6 +1,6 @@
 # Pitt & Anna 104法拍網團隊
 
-> Pitt & Anna｜104法拍網團隊（財欣不動產管理顧問有限公司）的法拍屋、金拍屋資訊網站，提供拍次、開標日期、底標價、法院筆錄；全台都有服務：投標諮詢、全程代標、得標後點交處理。資料每日更新（2026-12-02 15:06）。
+> Pitt & Anna｜104法拍網團隊（財欣不動產管理顧問有限公司）的法拍屋、金拍屋資訊網站，提供拍次、開標日期、底標價、法院筆錄；全台都有服務：投標諮詢、全程代標、得標後點交處理。資料每日更新（2026-12-02 22:37）。
 
 ## 主要頁面
 - [物件列表](https://tomin104.com/list): 全部法拍屋物件與搜尋
@@ -77,7 +77,7 @@
 - [台南佳里區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E4%BD%B3%E9%87%8C%E5%8D%80): 4筆
 - [台南六甲區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E5%85%AD%E7%94%B2%E5%8D%80): 1筆
 - [台南北區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E5%8C%97%E5%8D%80): 12筆
-- [台南南區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E5%8D%97%E5%8D%80): 8筆
+- [台南南區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E5%8D%97%E5%8D%80): 7筆
 - [台南善化區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E5%96%84%E5%8C%96%E5%8D%80): 4筆
 - [台南大內區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E5%A4%A7%E5%85%A7%E5%8D%80): 1筆
 - [台南學甲區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E5%AD%B8%E7%94%B2%E5%8D%80): 2筆
@@ -91,7 +91,7 @@
 - [台南新化區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E6%96%B0%E5%8C%96%E5%8D%80): 1筆
 - [台南新市法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E6%96%B0%E5%B8%82): 1筆
 - [台南新營區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E6%96%B0%E7%87%9F%E5%8D%80): 8筆
-- [台南東區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E6%9D%B1%E5%8D%80): 10筆
+- [台南東區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E6%9D%B1%E5%8D%80): 9筆
 - [台南柳營區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E6%9F%B3%E7%87%9F%E5%8D%80): 2筆
 - [台南楠西區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E6%A5%A0%E8%A5%BF%E5%8D%80): 1筆
 - [台南歸仁區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E6%AD%B8%E4%BB%81%E5%8D%80): 3筆
@@ -197,7 +197,6 @@
 - [新竹關西鎮法拍屋](https://tomin104.com/area/%E6%96%B0%E7%AB%B9%E9%97%9C%E8%A5%BF%E9%8E%AE): 2筆
 - [桃園中壢區法拍屋](https://tomin104.com/area/%E6%A1%83%E5%9C%92%E4%B8%AD%E5%A3%A2%E5%8D%80): 7筆
 - [桃園八德區法拍屋](https://tomin104.com/area/%E6%A1%83%E5%9C%92%E5%85%AB%E5%BE%B7%E5%8D%80): 5筆
-- [桃園大園區法拍屋](https://tomin104.com/area/%E6%A1%83%E5%9C%92%E5%A4%A7%E5%9C%92%E5%8D%80): 1筆
 - [桃園大溪區法拍屋](https://tomin104.com/area/%E6%A1%83%E5%9C%92%E5%A4%A7%E6%BA%AA%E5%8D%80): 6筆
 - [桃園平鎮法拍屋](https://tomin104.com/area/%E6%A1%83%E5%9C%92%E5%B9%B3%E9%8E%AE): 12筆
 - [桃園新屋區法拍屋](https://tomin104.com/area/%E6%A1%83%E5%9C%92%E6%96%B0%E5%B1%8B%E5%8D%80): 1筆
@@ -254,7 +253,7 @@
 - [高雄新興區法拍屋](https://tomin104.com/area/%E9%AB%98%E9%9B%84%E6%96%B0%E8%88%88%E5%8D%80): 5筆
 - [高雄林園區法拍屋](https://tomin104.com/area/%E9%AB%98%E9%9B%84%E6%9E%97%E5%9C%92%E5%8D%80): 7筆
 - [高雄梓官區法拍屋](https://tomin104.com/area/%E9%AB%98%E9%9B%84%E6%A2%93%E5%AE%98%E5%8D%80): 3筆
-- [高雄楠梓區法拍屋](https://tomin104.com/area/%E9%AB%98%E9%9B%84%E6%A5%A0%E6%A2%93%E5%8D%80): 12筆
+- [高雄楠梓區法拍屋](https://tomin104.com/area/%E9%AB%98%E9%9B%84%E6%A5%A0%E6%A2%93%E5%8D%80): 11筆
 - [高雄橋頭區法拍屋](https://tomin104.com/area/%E9%AB%98%E9%9B%84%E6%A9%8B%E9%A0%AD%E5%8D%80): 3筆
 - [高雄燕巢區法拍屋](https://tomin104.com/area/%E9%AB%98%E9%9B%84%E7%87%95%E5%B7%A2%E5%8D%80): 2筆
 - [高雄甲仙區法拍屋](https://tomin104.com/area/%E9%AB%98%E9%9B%84%E7%94%B2%E4%BB%99%E5%8D%80): 1筆
@@ -269,7 +268,7 @@
 - [高雄鼓山區法拍屋](https://tomin104.com/area/%E9%AB%98%E9%9B%84%E9%BC%93%E5%B1%B1%E5%8D%80): 4筆
 
 ## 服務與收費
-- [服務與收費](https://tomin104.com/fees): 全程代標費用看案件，一般點交案約 2%～3%；不點交、部分點交及持分案件依難度評估，委託前會先說清楚
+- [服務與收費](https://tomin104.com/fees): 全程代標 2% 起，實際依案件報價
 - [購屋流程](https://tomin104.com/process): 法拍屋 9 個步驟
 - [關於我們](https://tomin104.com/about): 黃先生 Pitt 與林小姐 Anna 夫妻雙人代標顧問
 
@@ -282,7 +281,7 @@
 - [法拍屋得標後多久能交屋？](https://tomin104.com/learn/how-long-to-move-in): 點交物件走司法程序，從拍定到交屋通常要幾個月；不點交則取決於與占用人協商，時間難以預估。
 - [法拍屋為什麼會不點交？常見原因整理](https://tomin104.com/learn/why-not-delivered): 公告載明不點交，代表法院不負責把房子交到你手上。先弄清楚原因，再決定值不值得標。
 - [投標保證金少一塊錢會怎樣？](https://tomin104.com/learn/deposit-invalid): 保證金金額不足，或本票、印章有瑕疵，投標就會被判無效，出價再高也沒用。
-- [法拍屋代標費用怎麼算？收費與服務內容](https://tomin104.com/learn/proxy-bid-process): 全程代標從投標前到交屋全程處理，費用看案件，一般點交案約 2%～3%；不點交、部分點交及持分案件依難度評估，委託前會先說清楚。
+- [法拍屋代標費用怎麼算？收費與服務內容](https://tomin104.com/learn/proxy-bid-process): 全程代標從投標前到交屋全程處理，代標服務費 2% 起，實際依案件報價。
 - [法拍屋貸款怎麼買？代墊款、成數與利率一次看懂](https://tomin104.com/learn/auction-loan-and-advance): 法拍屋得標後要在期限內繳清尾款，一般貸款來不及撥款，所以要先用代墊款，過戶後再轉成一般房貸。
 - [法拍屋得標後要繳什麼？稅費與隱藏成本清單](https://tomin104.com/learn/auction-costs-after-winning): 法拍屋的拍定價不是總成本，得標後還有稅費、代墊利息、管理費和修繕預算，投標前先算進去才不會超支。
 - [法拍屋凶宅怎麼查？筆錄、凶宅網、管委會 3 步驟](https://tomin104.com/learn/haunted-house-check): 法拍屋多半不能進屋看，是不是凶宅要自己查清楚。法拍買受人對物的瑕疵沒有擔保請求權（強制執行法第 69 條），標到才發現很難救濟，所以投標前就要查。
@@ -369,9 +368,9 @@
 - [台北市第三拍以上法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8C%97%E5%B8%82/round3): 30件
 - [台北市第三拍點交法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8C%97%E5%B8%82/round3-delivery): 6件
 - [台北市透天法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8C%97%E5%B8%82/townhouse): 5件
-- [台南市1000～2000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/1000-2000): 44件
+- [台南市1000～2000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/1000-2000): 43件
 - [台南市2000～3000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/2000-3000): 14件
-- [台南市500～1000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/500-1000): 50件
+- [台南市500～1000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/500-1000): 49件
 - [台南市屋齡15年內法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/age15): 21件
 - [台南市公寓法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/apartment): 8件
 - [台南市大樓法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/building): 50件
@@ -380,9 +379,9 @@
 - [台南市3000萬以上法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/o3000): 10件
 - [台南市第一拍法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/round1): 41件
 - [台南市第二拍法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/round2): 24件
-- [台南市第三拍以上法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/round3): 82件
+- [台南市第三拍以上法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/round3): 80件
 - [台南市第三拍點交法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/round3-delivery): 21件
-- [台南市透天法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/townhouse): 84件
+- [台南市透天法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/townhouse): 82件
 - [台南市500萬以下法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/u500): 29件
 - [基隆市1000～2000萬法拍屋](https://tomin104.com/tag/%E5%9F%BA%E9%9A%86%E5%B8%82/1000-2000): 6件
 - [基隆市500～1000萬法拍屋](https://tomin104.com/tag/%E5%9F%BA%E9%9A%86%E5%B8%82/500-1000): 10件
@@ -413,7 +412,7 @@
 - [屏東縣500～1000萬法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/500-1000): 15件
 - [屏東縣屋齡15年內法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/age15): 5件
 - [屏東縣公寓法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/apartment): 3件
-- [屏東縣點交法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/delivery): 15件
+- [屏東縣點交法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/delivery): 16件
 - [屏東縣熱門精選法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/hot): 3件
 - [屏東縣第一拍法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/round1): 7件
 - [屏東縣第二拍法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/round2): 7件
@@ -448,16 +447,16 @@
 - [新北市第三拍點交法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/round3-delivery): 9件
 - [新北市透天法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/townhouse): 10件
 - [新北市500萬以下法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/u500): 18件
-- [桃園市1000～2000萬法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/1000-2000): 24件
+- [桃園市1000～2000萬法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/1000-2000): 23件
 - [桃園市2000～3000萬法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/2000-3000): 8件
 - [桃園市500～1000萬法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/500-1000): 33件
 - [桃園市屋齡15年內法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/age15): 18件
 - [桃園市公寓法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/apartment): 13件
-- [桃園市大樓法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/building): 36件
+- [桃園市大樓法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/building): 35件
 - [桃園市點交法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/delivery): 32件
 - [桃園市熱門精選法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/hot): 12件
 - [桃園市第一拍法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/round1): 18件
-- [桃園市第二拍法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/round2): 24件
+- [桃園市第二拍法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/round2): 23件
 - [桃園市第三拍以上法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/round3): 37件
 - [桃園市第三拍點交法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/round3-delivery): 15件
 - [桃園市透天法拍屋](https://tomin104.com/tag/%E6%A1%83%E5%9C%92%E5%B8%82/townhouse): 24件
@@ -499,18 +498,18 @@
 - [雲林縣500萬以下法拍屋](https://tomin104.com/tag/%E9%9B%B2%E6%9E%97%E7%B8%A3/u500): 6件
 - [高雄市1000～2000萬法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/1000-2000): 33件
 - [高雄市2000～3000萬法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/2000-3000): 7件
-- [高雄市500～1000萬法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/500-1000): 45件
+- [高雄市500～1000萬法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/500-1000): 44件
 - [高雄市屋齡15年內法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/age15): 18件
 - [高雄市公寓法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/apartment): 15件
 - [高雄市大樓法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/building): 47件
-- [高雄市點交法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/delivery): 65件
+- [高雄市點交法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/delivery): 64件
 - [高雄市熱門精選法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/hot): 12件
 - [高雄市3000萬以上法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/o3000): 9件
 - [高雄市第一拍法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/round1): 44件
-- [高雄市第二拍法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/round2): 46件
+- [高雄市第二拍法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/round2): 45件
 - [高雄市第三拍以上法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/round3): 40件
 - [高雄市第三拍點交法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/round3-delivery): 16件
-- [高雄市透天法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/townhouse): 66件
+- [高雄市透天法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/townhouse): 65件
 - [高雄市500萬以下法拍屋](https://tomin104.com/tag/%E9%AB%98%E9%9B%84%E5%B8%82/u500): 36件
 
 ## 社區法拍屋
@@ -542,7 +541,6 @@
 - [波西米亞法拍屋](https://tomin104.com/c/%E6%96%B0%E7%AB%B9-%E6%B3%A2%E8%A5%BF%E7%B1%B3%E4%BA%9E): 1件待標
 - [澄水硯法拍屋](https://tomin104.com/c/%E6%96%B0%E7%AB%B9-%E6%BE%84%E6%B0%B4%E7%A1%AF): 1件待標
 - [富萊悅法拍屋](https://tomin104.com/c/%E6%A1%83%E5%9C%92-%E5%AF%8C%E8%90%8A%E6%82%85): 1件待標
-- [尚賢如意居法拍屋](https://tomin104.com/c/%E6%A1%83%E5%9C%92-%E5%B0%9A%E8%B3%A2%E5%A6%82%E6%84%8F%E5%B1%85): 1件待標
 - [福容佳麗堡法拍屋](https://tomin104.com/c/%E6%A1%83%E5%9C%92-%E7%A6%8F%E5%AE%B9%E4%BD%B3%E9%BA%97%E5%A0%A1): 1件待標
 - [馬可波羅法拍屋](https://tomin104.com/c/%E8%8B%97%E6%A0%97-%E9%A6%AC%E5%8F%AF%E6%B3%A2%E7%BE%85): 2件待標
 - [悅榕庄法拍屋](https://tomin104.com/c/%E9%AB%98%E9%9B%84-%E6%82%85%E6%A6%95%E5%BA%84): 2件待標
