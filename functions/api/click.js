@@ -1,6 +1,7 @@
 // 2026-11-25 站內轉換：LINE@ 按鈕點擊次數
 // POST /api/click  {p: 頁面路徑, t: "line@"|"ask"|"login"}  → KV LEADS 的 c:<日期>:<t>:<路徑> 加 1
 // GET  /api/click  （標頭 Authorization: Bearer <ADMIN_KEY>）→ 下載 CSV：日期、按鈕、頁面、次數
+// 2026-12-02：同一份 CSV 也列出 _middleware.js 記的 utm 造訪（按鈕欄＝utm:來源，頁面欄＝campaign）
 function same(a, b) {
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
   let d = 0;
@@ -29,15 +30,17 @@ export async function onRequestGet({ request, env }) {
   const key = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!env.ADMIN_KEY || !same(key, env.ADMIN_KEY)) return new Response("Forbidden", { status: 403, headers: NOSTORE });
   const rows = [["日期", "按鈕", "頁面", "次數"]];
-  let cursor;
-  do {
-    const l = await env.LEADS.list({ prefix: "c:", cursor });
-    for (const k of l.keys) {
-      const [, day, t, ...rest] = k.name.split(":");
-      rows.push([day, t, rest.join(":"), (await env.LEADS.get(k.name)) || "0"]);
-    }
-    cursor = l.list_complete ? null : l.cursor;
-  } while (cursor);
+  for (const pre of ["c:", "u:"]) {
+    let cursor;
+    do {
+      const l = await env.LEADS.list({ prefix: pre, cursor });
+      for (const k of l.keys) {
+        const [, day, t, ...rest] = k.name.split(":");
+        rows.push([day, pre === "u:" ? "utm:" + t : t, rest.join(":"), (await env.LEADS.get(k.name)) || "0"]);
+      }
+      cursor = l.list_complete ? null : l.cursor;
+    } while (cursor);
+  }
   const csv = "﻿" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
   return new Response(csv, { headers: { ...NOSTORE, "Content-Type": "text/csv; charset=utf-8" } });
 }
