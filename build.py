@@ -379,7 +379,7 @@ ORG = {
     "openingHours": "Mo-Su 09:00-22:00",
     "sameAs": ["https://www.facebook.com/profile.php?id=100091336673204", "https://www.youtube.com/@anna-n9999", "https://lin.ee/Y2bGSIB"],
     "employee": [{"@type": "Person", "name": "黃先生 Pitt", "jobTitle": "法拍代標顧問", "telephone": "+886-918-313-888", "worksFor": {"@id": SITE + "/#org"}}, {"@type": "Person", "name": "林小姐 Anna", "alternateName": "林宸妍", "jobTitle": "法拍代標顧問", "telephone": "+886-986-678-928", "worksFor": {"@id": SITE + "/#org"}, "sameAs": ["https://www.threads.com/@as29751168", "https://www.youtube.com/@anna-n9999"]}],
-    "makesOffer": [{"@type": "Offer", "name": "全程代標", "description": "費用看案件，一般點交案約 2%～3%；不點交、部分點交及持分案件依難度評估，委託前會先說清楚"}],
+    "makesOffer": [{"@type": "Offer", "name": "全程代標", "description": "代標服務費 2% 起，實際依案件報價"}],
     "knowsAbout": ["法拍屋", "法拍屋代標", "投標諮詢", "法拍屋點交"],
     # 2026-11-25 AI SEO：聯絡方式與公司全名給 AI 讀得到
     "contactPoint": [{"@type": "ContactPoint", "contactType": "customer service", "name": "LINE@", "url": LINKS["LINE"], "availableLanguage": "zh-TW", "areaServed": "TW"},
@@ -543,7 +543,7 @@ TOPICS = [
      [("什麼是法拍屋的點交與不點交？", "點交是法院會協助把房屋交給得標人；不點交就要自己處理交屋和現住人的問題。每一件都要看法院公告與筆錄。"),
       ("不點交的法拍屋可以買嗎？", "不能一概而論。不點交要自行處理占用與交屋，風險與時間都比較難估，投標前要先看清楚公告與筆錄，再評估要不要標、標多少。"),
       ("法拍屋得標後多久能交屋？", "點交物件走司法程序，一般約 4 至 6 個月，有狀況會順延；不點交物件則取決於與占用人的協商，時間較難預估。"),
-      ("點交要找誰協助？費用多少？", "可以委託我們處理，費用看案件，一般點交案約 2%～3%；不點交、部分點交及持分案件依難度評估，委託前會先說清楚。")],
+      ("點交要找誰協助？費用多少？", "可以委託我們處理，代標服務費 2% 起，實際依案件報價。")],
      ["delivery-or-not", "why-not-delivered", "how-long-to-move-in"], [("/delivery", "點交法拍屋")]),
     ("deposit", "保證金與要準備的錢", "投標前要先準備保證金，得標後尾款期限很短，還有稅費與修繕要一起算。",
      [("投標要準備多少保證金？", "保證金約為法院底價的兩成，實際金額以法院公告為準，通常以銀行本票開立。"),
@@ -568,7 +568,7 @@ TOPICS = [
      [], []),
     ("proxy", "代標流程與費用", "從看懂公告、評估總成本、投標到點交，可以全程委託。",
      [("可以委託代標嗎？", "可以。Pitt & Anna 104法拍網團隊全台都有服務，提供投標諮詢、全程代標、得標後點交處理。"),
-      ("代標服務費怎麼算？", "費用看案件，一般點交案約 2%～3%；不點交、部分點交及持分案件依難度評估，委託前會先說清楚。不含代書費、契稅、規費、貸款手續費。"),
+      ("代標服務費怎麼算？", "2% 起，實際依案件報價。不含代書費、契稅、規費、貸款手續費。"),
       ("法拍屋可以看屋嗎？", "一般法拍屋查封後無法入內參觀，可依建物平面圖推斷格局，或參考同棟樓上樓下。我們會用法院筆錄和公開資料幫你評估。"),],
      ["proxy-bid-process", "what-is-foreclosure-auction"], [("/fees", "服務與收費")]),
 ]
@@ -658,9 +658,12 @@ def delivery_page():
     return collection_page("/delivery", "點交法拍屋", intro, xs, [(f"{c}點交法拍屋", gx) for c, gx in groups])
 
 # 2026-11-25 站內轉換：LINE@ 按鈕點擊次數記到 /api/click（KV LEADS，c: 開頭）
-CLICK_JS = ('<script>(function(){function s(t){try{navigator.sendBeacon("/api/click",JSON.stringify({p:location.pathname,t:t}))}catch(e){}}'
+# 2026-12-02 營運總管：排除內部測試。網址帶 ?test（或開過內部地圖 /i/map）的裝置會記 cookie t104_test=1，之後這台裝置的點擊、utm 造訪都不記
+#   要解除：網址帶 ?test=0。/map 的「LINE 問這間」(#aline) 也算 LINE@
+TEST_JS = 'var q=location.search;if(/[?&]test=0(&|$)/.test(q))document.cookie="t104_test=;path=/;max-age=0";else if(/[?&]test(=|&|$)/.test(q))document.cookie="t104_test=1;path=/;max-age=31536000;samesite=lax";'
+CLICK_JS = ('<script>(function(){' + TEST_JS + 'if(/(^|; )t104_test=1/.test(document.cookie))return;function s(t){try{navigator.sendBeacon("/api/click",JSON.stringify({p:location.pathname,t:t}))}catch(e){}}'
             'document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a,button");if(!a)return;'
-            'var h=a.getAttribute("href")||"";if(h.indexOf("lin.ee")>-1)s("line@");else if(a.id==="ask")s("ask");else if(h.indexOf("line-login")>-1)s("login")},true)})()</script>')
+            'var h=a.getAttribute("href")||"";if(h.indexOf("lin.ee")>-1||a.id==="aline")s("line@");else if(a.id==="ask")s("ask");else if(h.indexOf("line-login")>-1)s("login")},true)})()</script>')
 
 FAB = (f'<div class="fab"><a href="tel:0918313888" aria-label="電話諮詢"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></a>'
        f'<a class="l" href="{LINKS["LINE"]}" target="_blank" rel="noopener" aria-label="LINE 諮詢">LINE</a></div>')
@@ -1079,7 +1082,7 @@ FAQ = [
     ("法拍屋的「拍次」是什麼意思？", "拍次是法院拍賣的次數。第一拍無人應買（流標）後，法院通常會減價再拍，實際底價與日期以各物件「拍賣紀錄」及法院公告為準。"),
     ("可以委託代標嗎？需要準備什麼？", "可以。Pitt & Anna｜104法拍網團隊全台都有服務，提供投標諮詢、全程代標、得標後點交處理，請透過電話或 LINE@ 聯絡黃先生 Pitt 或林小姐 Anna。"),
     ("法拍屋可以看屋嗎？", "一般法拍屋查封後無法入內參觀，可依建物平面圖推斷格局，或參考同棟樓上樓下。能看屋的物件會在資料中另行註明。"),
-    ("代標服務費怎麼算？", "費用看案件，一般點交案約 2%～3%；不點交、部分點交及持分案件依難度評估，委託前會先說清楚。服務項目請見「服務與收費」頁。"),
+    ("代標服務費怎麼算？", "2% 起，實際依案件報價。服務項目請見「服務與收費」頁。"),
     ("法拍屋得標後多久能交屋？", "點交物件走司法程序，一般約 4 至 6 個月，有狀況會順延；不點交物件則取決於與占用人的協商，時間較難預估。"),
     ("投標保證金不夠或忘記附本票會怎樣？", "保證金未繳足、未附本票，或本票、印章有瑕疵，投標會被判為無效。投標前請逐項核對拍賣公告。"),
     ("得標後要在多久內繳尾款？可以貸款嗎？", "得標後通常需在 7 天內繳清價金。需要貸款或代墊尾款，請在投標前先告知，讓我們協助準備銀行徵信資料。"),
@@ -1543,13 +1546,13 @@ def fees_page():
     # 2026-11-26：收費只寫代標「點交案約 2%～3%」，不寫聲請點交、包辦點交（11/25 規則）；舊收費圖含舊價格，頁面不再放
     items = [(t, sub) for t, sub, lv in FEE_ITEMS if "保固書" not in t]
     rows = "".join(f'<li><b>{e(t)}</b>' + (f'<div style="color:#666;font-size:13px">{e(sub)}</div>' if sub else "") + '</li>' for t, sub in items)
-    notes = ["服務費不含：過戶代書費、貸款設定代書費、過戶契稅、規費及貸款手續費。", "不點交、部分點交及持分案件，依難度評估，委託前會先說清楚。"]
+    notes = ["服務費不含：過戶代書費、貸款設定代書費、過戶契稅、規費及貸款手續費。"]
     nh = "<ol>" + "".join(f"<li>{e(n)}</li>" for n in notes) + "</ol>"
     body = (f'<nav class="bc"><a href="/">首頁</a> › 服務與收費</nav><h1>服務與收費</h1>'
-            f'<section class="box"><h2>全程代標</h2><p style="font-size:20px"><b>一般點交案約 2%～3%</b></p><p>費用看案件；不點交、部分點交及持分案件依難度評估，委託前會先說清楚。</p></section>'
+            f'<section class="box"><h2>全程代標</h2><p style="font-size:20px"><b>2% 起</b></p><p>實際依案件報價。</p></section>'
             f'<section class="box"><h2>全程代標包含</h2><ol>{rows}</ol></section>'
             f'<section class="box"><h2>費用附註</h2>{nh}</section>' + know_box() + contact_box())
-    desc = "Pitt & Anna 104法拍網團隊全程代標收費：費用看案件，一般點交案約 2%～3%；不點交、部分點交及持分案件依難度評估，並列出服務項目與費用附註。"
+    desc = "Pitt & Anna 104法拍網團隊全程代標收費：2% 起，實際依案件報價，並列出服務項目與費用附註。"
     ld = [ORG, {"@context": "https://schema.org", "@type": "Service", "name": "法拍屋代標服務", "provider": {"@id": SITE + "/#org"}, "areaServed": "TW", "description": desc}]
     return page(f"服務與收費｜法拍屋代標費用｜{NAME}", desc, "/fees", body, ld, SITE + "/og.jpg")
 
@@ -1569,7 +1572,7 @@ def about_page():
             f'<p>{e(INTRO)}</p><p>本站每天更新法拍物件，實際內容以法院拍賣公告為準。</p>'
             '<section class="box"><h2>我們的團隊</h2><p>黃先生 Pitt 與林小姐 Anna 夫妻雙人顧問，協助產權調查、現場勘查、標價評估、投標、點交與交屋。</p>'
             f'<p>經紀業：{e(COMPANY)}。<a href="/cases">看代標成交案例</a></p></section>'
-            '<section class="box"><h2>我們提供的服務</h2><ul><li>全程代標：費用看案件，一般點交案約 2%～3%；不點交、部分點交及持分案件依難度評估，委託前會先說清楚</li></ul><p><a href="/fees">查看服務項目與收費說明</a></p></section>'
+            '<section class="box"><h2>我們提供的服務</h2><ul><li>全程代標：2% 起，實際依案件報價</li></ul><p><a href="/fees">查看服務項目與收費說明</a></p></section>'
             f'<section class="box"><h2>聯絡我們</h2><ul><li>林小姐 Anna：{e(PHONE_A)}</li><li>黃先生 Pitt：{e(PHONE_P)}</li><li>LINE@：<a href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">一鍵加入好友</a></li><li>服務範圍：全台都有服務</li><li>{e(COMPANY)}</li></ul></section>'
             f'<section class="box" id="faq"><h2>常見問題</h2>{fh}</section>' + know_box() + contact_box())
     ld = [ORG, {"@context": "https://schema.org", "@type": "AboutPage", "name": "關於 Pitt & Anna｜104法拍網團隊", "url": SITE + "/about", "inLanguage": "zh-TW"},
@@ -1863,12 +1866,12 @@ def map_files():
                 .replace("{{V}}", re.sub(r"\D", "", UPDATED)).replace("{{MODE}}", mode).replace("{{JSON}}", jsonpath).replace("{{HEAD}}", head))
     # 公開版
     json.dump({"更新時間": UPDATED, "items": rows}, open("site/map.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    write("site/map.html", render("public", "/map.json", ""))
+    write("site/map.html", render("public", "/map.json", "").replace("</body>", CLICK_JS + "</body>", 1))   # 2026-12-02 地圖頁也記 LINE@ 點擊
     # 內部版（/i/map）：每間帶入內部備註
     irows = [dict(r, n1=notes.get(r["i"], {}).get("行情", ""), n2=notes.get(r["i"], {}).get("風險", ""), n3=notes.get(r["i"], {}).get("筆記", "")) for r in rows]
     os.makedirs("site/i", exist_ok=True)
     json.dump({"更新時間": UPDATED, "items": irows}, open("site/i/map.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    gate = ('<meta name="robots" content="noindex,nofollow"><script>(function(){try{if(localStorage.getItem("i1")==="1")return;'
+    gate = ('<meta name="robots" content="noindex,nofollow"><script>document.cookie="t104_test=1;path=/;max-age=31536000;samesite=lax"</script><script>(function(){try{if(localStorage.getItem("i1")==="1")return;'
             'var h=function(s){var n=5381,i;for(i=0;i<s.length;i++)n=((n*33)+s.charCodeAt(i))>>>0;return n};'
             'var t=prompt("104法拍網 內部地圖・請輸入密碼");'
             'if(t&&h(t)===' + str(MAP_PASS_HASH) + '){localStorage.setItem("i1","1")}'
@@ -1928,7 +1931,7 @@ if __name__ == "__main__":
     write(f"site/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     write("site/llms.txt", f"# {NAME}\n\n> Pitt & Anna｜104法拍網團隊（財欣不動產管理顧問有限公司）的法拍屋、金拍屋資訊網站，提供拍次、開標日期、底標價、法院筆錄；全台都有服務：投標諮詢、全程代標、得標後點交處理。資料每日更新（{UPDATED}）。\n\n"
           f"## 主要頁面\n- [物件列表]({SITE}/list): 全部法拍屋物件與搜尋\n- [本週新增法拍屋]({SITE}/new): 最近 7 天新上架，依日期分區、雙北在前\n- [第三拍法拍屋・最後底價]({SITE}/round3): 第三拍以上物件\n- [點交法拍屋]({SITE}/delivery): 法院筆錄記載點交的物件\n" + "".join(f"- [{c[3]}]({SITE}/{c[0]}): {c[4]}法拍屋最新物件\n" for c in CITIES) + "".join(f"- [{a}法拍屋]({SITE}/area/{slug(a)}): {len(xs)}筆\n" for a, xs in sorted(areas.items())) +
-          f"\n## 服務與收費\n- [服務與收費]({SITE}/fees): 全程代標費用看案件，一般點交案約 2%～3%；不點交、部分點交及持分案件依難度評估，委託前會先說清楚\n- [購屋流程]({SITE}/process): 法拍屋 9 個步驟\n- [關於我們]({SITE}/about): 黃先生 Pitt 與林小姐 Anna 夫妻雙人代標顧問\n"
+          f"\n## 服務與收費\n- [服務與收費]({SITE}/fees): 全程代標 2% 起，實際依案件報價\n- [購屋流程]({SITE}/process): 法拍屋 9 個步驟\n- [關於我們]({SITE}/about): 黃先生 Pitt 與林小姐 Anna 夫妻雙人代標顧問\n"
           + "\n## 法拍小教室\n" + "".join(f"- [{t}]({SITE}/learn/{s}): {l}\n" for s, t, l, _ in LEARN)
           + "\n## 類型專區\n" + "".join(f"- [{c[1]}{t[1]}法拍屋]({SITE}/{c[0]}-{t[0]})\n" for c in CITIES if c[0] != "greater-taipei" for t in TYPES if len(type_items(c, t[2])) >= 3)
           + "\n## 法拍知識主題\n" + "".join(f"- [法拍屋{t[1]}]({SITE}/topic/{t[0]}): {t[2]}\n" for t in TOPICS)
