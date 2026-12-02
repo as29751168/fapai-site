@@ -17,6 +17,8 @@ export async function onRequestPost({ request, env }) {
     const t = TYPES.has(b.t) ? b.t : "";
     const p = typeof b.p === "string" && b.p.startsWith("/") ? b.p.slice(0, 120) : "";
     if (!t || !p || !env.LEADS) return new Response(null, { status: 204, headers: NOSTORE });
+    // 2026-12-02 營運總管：內部測試裝置（cookie t104_test=1）不記
+    if (/(^|;\s*)t104_test=1/.test(request.headers.get("Cookie") || "")) return new Response(null, { status: 204, headers: NOSTORE });
     const day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);   // 台北日期
     const k = `c:${day}:${t}:${p}`;
     const n = parseInt((await env.LEADS.get(k)) || "0", 10) || 0;
