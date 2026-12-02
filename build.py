@@ -373,8 +373,12 @@ ORG = {
     "@context": "https://schema.org", "@type": "RealEstateAgent", "@id": SITE + "/#org",
     "name": NAME, "alternateName": [TEAM, "104法拍網團隊"], "legalName": COMPANY, "slogan": SLOGAN, "url": SITE + "/",
     "telephone": ["+886-918-313-888", "+886-986-678-928"],
-    "areaServed": "TW", "sameAs": list(LINKS.values())[1:],
-    "employee": [{"@type": "Person", "name": "黃先生 Pitt", "jobTitle": "法拍代標顧問", "telephone": "+886-918-313-888"}, {"@type": "Person", "name": "林小姐 Anna", "jobTitle": "法拍代標顧問", "telephone": "+886-986-678-928"}],
+    # 2026-12-02 SEO 專案：品牌實體補齊（地址照 Google 商家檔案已公開的桃園地址；服務區域寫到縣市；sameAs 改正式網址）
+    "address": {"@type": "PostalAddress", "streetAddress": "莊敬路一段346號4樓", "addressLocality": "桃園區", "addressRegion": "桃園市", "postalCode": "330", "addressCountry": "TW"},
+    "areaServed": [{"@type": "City", "name": c} for c in ["台北市", "新北市", "桃園市", "新竹縣", "新竹市", "基隆市", "台中市", "台南市", "高雄市"]] + [{"@type": "Country", "name": "台灣"}],
+    "openingHours": "Mo-Su 09:00-22:00",
+    "sameAs": ["https://www.facebook.com/profile.php?id=100091336673204", "https://www.youtube.com/@anna-n9999", "https://lin.ee/Y2bGSIB"],
+    "employee": [{"@type": "Person", "name": "黃先生 Pitt", "jobTitle": "法拍代標顧問", "telephone": "+886-918-313-888", "worksFor": {"@id": SITE + "/#org"}}, {"@type": "Person", "name": "林小姐 Anna", "alternateName": "林宸妍", "jobTitle": "法拍代標顧問", "telephone": "+886-986-678-928", "worksFor": {"@id": SITE + "/#org"}, "sameAs": ["https://www.threads.com/@as29751168", "https://www.youtube.com/@anna-n9999"]}],
     "makesOffer": [{"@type": "Offer", "name": "全程代標", "description": "費用看案件，一般點交案約 2%～3%；不點交、部分點交及持分案件依難度評估，委託前會先說清楚"}],
     "knowsAbout": ["法拍屋", "法拍屋代標", "投標諮詢", "法拍屋點交"],
     # 2026-11-25 AI SEO：聯絡方式與公司全名給 AI 讀得到
@@ -707,7 +711,7 @@ def page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre=""
 <link rel="alternate" type="text/plain" href="{SITE}/llms.txt" title="llms.txt">{extra_head}
 <style>{CSS}</style>{ld}</head><body>
 <header class="top"><div class="hd"><a class="logo" href="/">Pitt &amp; Anna<i> </i>104法拍網團隊</a><nav><a href="/list">物件列表</a><a href="/map">地圖找法拍屋</a><a href="/list#areas">地區</a><a href="/fees">服務收費</a><a href="/#faq">常見問題</a><a href="/#contact">聯絡我們</a></nav><a class="tel" href="tel:0918313888">電話諮詢</a><a class="lg" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@加入</a><button class="mb" id="mb" type="button" aria-label="選單">☰</button></div></header>{DRAWER}
-{pre}<main>{"" if path == "/" else BACK}{body}</main>
+{pre}<main>{"" if path in ("/", "/list") else BACK}{body}</main>
 <footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>物件資料來源：透明房訊，每日更新（{e(UPDATED)}），實際拍賣內容請以法院公告為準。</footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
 
 DRAWER = ('<div id="dr"><div class="bk"></div><div class="pn"><button class="x" type="button" id="dx">×</button><div style="clear:both"></div>'
@@ -728,7 +732,7 @@ def member_page():
             f'<script>document.getElementById("mf").onsubmit=function(ev){{ev.preventDefault();var g=function(i){{return document.getElementById(i).value}};var t="【委託留言】\\n姓名："+g("mn")+"\\n電話："+g("mp")+"\\n物件："+g("mo")+"\\n需求："+g("mt")+"\\n說明："+g("mm");try{{navigator.clipboard.writeText(t)}}catch(e){{}};alert("內容已複製，請在 LINE 貼上送出，我們會盡快回覆您。");window.open({jd(LINKS["LINE"])},"_blank")}}</script>')
     return page("會員登入・委託代標留言｜" + NAME, "透明房訊會員專區與法拍屋委託代標留言，專人回覆。", "/member", body)
 
-def card(x):
+def card(x, big=False):
     ph = photos(x)
     inf = x.get("資訊", {})
     r = round_of(x)
@@ -736,12 +740,15 @@ def card(x):
     badge = f'<span class="rd2">{e("｜".join(filter(None, [YING if is_ying(x) else ("第%d拍" % r) if r else "拍次洽詢", dv])))}</span>'
     ph = live_photos(ph)   # 2026-11-28 Anna 截圖：透明房訊刪圖的案不要出現灰框「照片請洽業務」
     img = f'<img loading="lazy" src="{e(ph[0])}" alt="{e(x["地址"])} 法拍屋照片"{img_fb(ph)}>' if ph else NOIMG_CARD
+    # 2026-12-02 Anna「照片畫面要放大、要有動態瀏覽」：全部物件頁的卡片照片可左右滑、會自動換下一張（最多 6 張，只用透明房訊照片）
+    more = [u[len(PHOTO_BASE):] if u.startswith(PHOTO_BASE) else u for u in ph[1:6]] if big else []
+    if more: img = f'<div class="sw">{img}</div><span class="swn">1/{len(more) + 1}</span>'
     price = re.sub(r"^售", "", x["價格"])
     old = f'<s>{e(re.sub(r"^售", "", x["原價"]))}</s>' if x["原價"] else ""
     top = "｜".join(filter(None, ["先買先贏" if is_ying(x) else inf.get("開標日期", ""), x["狀態"], "新上架" if _within(x.get("新增日", "")) else "", "降價" if _within(x.get("異動日", "")) and x.get("降價前", 0) else ""]))
     text = f'{inf.get("完整地址","")} {x["地址"]} {x["區域"]} {x["類型"]} {inf.get("案號","")}'
     return (f'<a class="card" href="/h/{e(x["編號"])}" data-t="{e(text)}" data-c="{e(area_of(x)[:2])}" data-a="{e(area_of(x))}" data-y="{e(x["類型"])}" data-p="{price_num(x["價格"])}" data-r="{r}" data-d="{date_key(x)}" data-j="{e(dv)}" data-f="{first_price(x)}">'
-            f'<div class="ch">{e(top)}</div><div class="cv">{img}{badge}</div>'
+            f'<div class="ch">{e(top)}</div><div class="cv"' + (f' data-ph="{e("|".join(more))}"' if more else '') + f'>{img}{badge}</div>'
             f'<div class="b"><div class="m">{e(x["類型"])}｜{e(x["格局坪數"])}</div><h3>{e(x["地址"] if "號" in x["地址"] else inf.get("完整地址") or x["地址"])}</h3>'
             + ((f'<div class="pr"><span>可能公告應買</span><b>{e(x["_flow"])}</b></div><div class="m">第三拍流標・實際依法院公告為準</div></div></a>' if x.get("_ying3") else
                 f'<div class="pr"><span>下一拍預估（八折）</span><b>{e(x["_flow"])}</b></div><div class="m">上一拍底價 {e(price)}・實際依法院公告為準</div></div></a>') if is_flow(x) else
@@ -1226,6 +1233,62 @@ def hero_html():
     if top: h += '<h2 class="sec">第 3 拍以上精選</h2><div class="grid">' + "".join(card(x) for x in top) + "</div>"
     return h
 
+# 2026-12-02 Anna「點更多物件時畫面要與首頁一致；照片畫面要放大、要有動態瀏覽」：只用在 /list
+LV_HEAD = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">'
+LV_CSS = """<style>
+html,body{overflow-x:clip}
+body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#18222d}
+header.top{background:#fff;border-bottom:3px solid #12324f;backdrop-filter:none}
+header.top a.logo{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#12324f;letter-spacing:0;font-size:19px;display:flex;align-items:center;gap:10px}
+header.top a.logo:before{content:"";width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#dbe9f7 url(/home/assets/pitt_anna.webp) 50% 20%/cover}
+header.top a.lg{background:#06c755;color:#fff;border:0;border-radius:999px;font-weight:700}
+.lv-hero{background:#12324f;color:#fff;margin:-28px calc(50% - 50vw) 22px;padding:20px max(24px,calc(50vw - 576px)) 22px}
+.lv-hero .goback{background:transparent;color:#fff;border:2px solid #fff;font-weight:700;margin:0 0 12px}
+.lv-hero .lh{margin:0;font-size:30px;line-height:1.3;color:#fff}
+.lv-hero .lh mark{background:linear-gradient(transparent 58%,#ffd84d 58%);color:inherit;padding:0 2px}
+.lv-hero .ls{color:#c8d6e5;margin:6px 0 4px;font-size:15px}
+.lv-hero .chips b{color:#fff}
+.lv-hero .chips button{background:transparent;border:2px solid #fff;color:#fff;border-radius:999px;font-weight:700;min-height:44px}
+.lv-hero .chips button:hover{background:rgba(255,255,255,.12)}
+.lv-hero .chips button.on{background:#ffd84d;border-color:#ffd84d;color:#12324f}
+.lv-hero .bar input,.lv-hero .bar select{border:0;border-radius:10px;background:#fff}
+.lv-hero .bar #go{background:#ffd84d;border:0;color:#12324f;font-weight:700;border-radius:10px}
+.lv-hero .bar #rs{background:transparent;border:2px solid #fff;color:#fff;border-radius:10px;font-weight:700}
+.lv-hero .bar button{border-radius:10px}
+.lv .m#n{font-weight:700;color:#12324f;margin:0 0 10px}
+.lv .grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.lv .card{border:0;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(18,50,79,.12);contain-intrinsic-size:auto 470px}
+.lv .card:hover{border:0;box-shadow:0 10px 26px rgba(18,50,79,.18)}
+.lv .ch{background:#12324f;color:#fff;border:0;font-weight:700;font-size:14px;letter-spacing:0}
+.lv .cv{aspect-ratio:4/3;background:#e7edf3;overflow:hidden}
+.lv .card img,.lv .card .noimg{width:100%;height:100%;object-fit:cover}
+.lv .sw{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.lv .sw::-webkit-scrollbar{display:none}
+.lv .sw img{flex:0 0 100%;scroll-snap-align:start}
+.lv .swn{position:absolute;right:10px;bottom:10px;background:rgba(18,34,45,.62);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700}
+.lv .rd2{left:10px;right:auto;bottom:10px;background:#e2553b;color:#fff;border-radius:8px;font-weight:700;font-size:14px;letter-spacing:0;padding:3px 10px}
+.lv .card .b{padding:12px 16px 16px}
+.lv .card .m{color:#5b6875;font-size:14px}
+.lv .card .b h3{font-family:inherit;font-size:18px;min-height:0;margin:4px 0 8px;color:#18222d}
+.lv .card .pr{color:#5b6875;border-top:1px dashed #cfd8e1}
+.lv .card .pr b{font-family:inherit;font-size:26px;color:#12324f}
+.lv.js .card{opacity:0;transform:translateY(18px);transition:opacity .45s ease,transform .45s ease,box-shadow .2s}
+.lv.js .card.in{opacity:1;transform:none}
+@media(max-width:640px){header.top a.logo{font-size:0;gap:8px}header.top a.logo:after{content:"Pitt & Anna";font-size:18px}header.top a.logo:before{width:36px;height:36px;flex-basis:36px}header.top a.lg{padding:7px 12px;font-size:14px}.lv-hero{margin-top:-20px;padding:16px 16px 18px}.lv-hero .lh{font-size:26px}.lv .grid{grid-template-columns:1fr;gap:16px}}
+@media(prefers-reduced-motion:reduce){.lv.js .card{opacity:1;transform:none;transition:none}}
+</style>"""
+LV_JS = """<script>(function(){var W=document.querySelector('.lv');if(!W||!('IntersectionObserver' in window))return;W.classList.add('js');
+var B='https://www.104woo.com.tw/',cards=[].slice.call(W.querySelectorAll('.card'));
+function build(cv){var s=cv.querySelector('.sw');if(!s||s.dataset.ok)return;s.dataset.ok=1;var a=(cv.dataset.ph||'').split('|').filter(Boolean),t=cv.querySelector('.swn'),alt=(s.querySelector('img')||{}).alt||'';
+a.forEach(function(u){var i=document.createElement('img');i.loading='lazy';i.alt=alt;i.src=/^https?:/.test(u)?u:B+u;i.onerror=function(){i.remove();cnt()};s.appendChild(i)});
+function cnt(){var n=s.children.length,k=Math.round(s.scrollLeft/(s.clientWidth||1))+1;if(t){t.textContent=k+'/'+n;t.style.display=n>1?'':'none'}}
+s.addEventListener('scroll',function(){clearTimeout(s._t);s._t=setTimeout(cnt,60)},{passive:true});
+['touchstart','pointerdown','wheel'].forEach(function(ev){s.addEventListener(ev,function(){s.dataset.hold=Date.now()},{passive:true})});
+s.addEventListener('click',function(e){if(Date.now()-(+s.dataset.drag||0)<300)e.preventDefault()});cnt()}
+var vis=new Set(),io=new IntersectionObserver(function(es){es.forEach(function(en){var c=en.target;if(en.isIntersecting){c.classList.add('in');var cv=c.querySelector('.cv[data-ph]');if(cv)build(cv);vis.add(c)}else vis.delete(c)})},{rootMargin:'150px 0px'});
+cards.forEach(function(c){io.observe(c)});
+setInterval(function(){if(document.hidden)return;var H=innerHeight;vis.forEach(function(c){var s=c.querySelector('.sw');if(!s||s.children.length<2||Date.now()-(+s.dataset.hold||0)<6000)return;var r=s.getBoundingClientRect();if(r.top<0||r.bottom>H)return;var w=s.clientWidth,n=s.children.length,k=Math.round(s.scrollLeft/w);s.scrollTo({left:((k+1)%n)*w,behavior:'smooth'})})},3200)})();</script>"""
+
 def index_page(list_mode=False):
     cities = sorted({area_of(x)[:2] for x in ITEMS}, key=lambda c: ({"台北": 0, "新北": 1, "桃園": 2}.get(c, 3), c))
     types = sorted({x["類型"] for x in ITEMS})
@@ -1260,7 +1323,7 @@ if(skip.length)NOTE='（'+skip.join('、')+'目前沒有查證過的資料，先
 var go=$('go');function done(){if(document.activeElement)document.activeElement.blur();nl();f();$('n').scrollIntoView({behavior:'smooth',block:'start'})}go.addEventListener('click',done);$('q').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();done()}});
 F.forEach(function(i){$(i).addEventListener('input',function(){if(i==='c')areas();if(i==='pr')OVR=null;if(i==='y'){TY=[];TL=''}f()})});
 $('rs').addEventListener('click',function(){TY=[];TL='';OVR=null;F.forEach(function(i){$(i).value=''});areas();chipsOn();f()});var Q=new URLSearchParams(location.search);if(Q.get('c')){$('c').value=Q.get('c');areas()}var pq=Q.get('p');if(pq){var pp=pq.split('-');if([].some.call($('pr').options,function(o){return o.value===pq}))$('pr').value=pq;else if(pp.length===2&&!isNaN(pp[0])&&!isNaN(pp[1]))OVR=[+pp[0],+pp[1]]}if(Q.get('t')){TY=Q.get('t').split(',');TL=Q.get('tl')||Q.get('t')}areas();chipsOn();if(Q.get('q')){$('q').value=Q.get('q');nl()}f()})();</script>"""
-    lead = (f'<h1 class="lh">全部法拍屋物件</h1><p class="ls">共 {len(ITEMS)} 筆，含拍次、開標日期、底標價與法院筆錄，每日更新。</p><div id="list"></div>' if list_mode else
+    lead = (f'{LV_CSS}<div class="lv"><section class="lv-hero">{BACK}<h1 class="lh">全部<mark>法拍屋</mark>物件</h1><p class="ls">共 {len(ITEMS)} 筆，含拍次、開標日期、底標價與法院筆錄，每日更新。</p><div id="list"></div>' if list_mode else
             f'<p>Pitt &amp; Anna 104法拍網團隊整理全台法拍屋、金拍屋物件資訊（資料來源：透明房訊），含拍次、開標日期、底標價與法院筆錄，並提供投標諮詢、全程代標、得標後點交處理。目前共 {len(ITEMS)} 筆物件。</p>' + hero_html() + '<h2 class="sec" id="list">全部法拍屋物件</h2>')
     body = (lead +
             f'<div class="chips" id="rc"><b>拍次：</b><button type="button" data-v="" class="on">全部（{len(ITEMS)}）</button>'
@@ -1271,15 +1334,15 @@ $('rs').addEventListener('click',function(){TY=[];TL='';OVR=null;F.forEach(funct
             f'<input type="hidden" id="r">'
             f'<select id="j" aria-label="點交情形"><option value="">點交不拘</option><option>點交</option><option>不點交</option><option>其他</option></select>'
             f'<select id="pr" aria-label="價格"><option value="">價格不拘</option><option value="0-500">500萬以下</option><option value="500-1000">500～1000萬</option><option value="1000-2000">1000～2000萬</option><option value="2000-3000">2000～3000萬</option><option value="3000-1000000">3000萬以上</option></select>'
-            f'<select id="s" aria-label="排序"><option value="">預設</option><option value="pa">價格低→高</option><option value="pd">價格高→低</option><option value="da">開標日期近→遠</option><option value="dd">開標日期遠→近</option></select><button id="rs" type="button">重設</button></div>'
-            f'<div id="n" class="m"></div><div class="grid" id="g">{"".join(card(x) for x in ITEMS)}</div>'
+            f'<select id="s" aria-label="排序"><option value="">預設</option><option value="pa">價格低→高</option><option value="pd">價格高→低</option><option value="da">開標日期近→遠</option><option value="dd">開標日期遠→近</option></select><button id="rs" type="button">重設</button></div>' + ('</section>' if list_mode else '') +
+            f'<div id="n" class="m"></div><div class="grid" id="g">{"".join(card(x, big=list_mode) for x in ITEMS)}</div>' + ('</div>' + LV_JS if list_mode else '') +
             f'<section class="box areas" id="areas"><h2>依地區找法拍屋</h2>' + "".join(f'<a href="/{c[0]}"><b>{e(c[3])}</b></a>' for c in CITIES) + f'<br>{al}</section>'
             + (contact_box() if list_mode else f'<section class="box" id="faq"><h2>法拍屋常見問題</h2>{faq}</section>' + extras_index() + contact_box()) + js + GATE_JS)
     ld = [ORG, {"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + "/", "inLanguage": "zh-TW"},
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
           {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(ITEMS[:50])]}]
     first = next((photos(x)[0] for x in ITEMS if photos(x)), None)
-    return page(f"全台法拍屋查詢｜台北・新北・桃園・台中・台南・高雄法拍屋｜{NAME}", f"全台各縣市法拍屋物件查詢，含拍次、開標日期、底標價與法院筆錄；提供法拍屋代標、產權調查、不點交處理、貸款諮詢。共{len(ITEMS)}筆，每日更新。", "/list" if list_mode else "/", body, ld, SITE + "/og.jpg", "", "" if list_mode else hero_banner())
+    return page(f"全台法拍屋查詢｜台北・新北・桃園・台中・台南・高雄法拍屋｜{NAME}", f"全台各縣市法拍屋物件查詢，含拍次、開標日期、底標價與法院筆錄；提供法拍屋代標、產權調查、不點交處理、貸款諮詢。共{len(ITEMS)}筆，每日更新。", "/list" if list_mode else "/", body, ld, SITE + "/og.jpg", LV_HEAD if list_mode else "", "" if list_mode else hero_banner(), fab=not list_mode)
 
 def list_page(path, h1, desc, xs):
     title = f"{h1}｜{len(xs)}筆｜{NAME}"
@@ -1861,6 +1924,8 @@ if __name__ == "__main__":
     write("site/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
           "".join(f"<url><loc>{e(SITE + u[0])}</loc>" + (f"<lastmod>{u[2] if len(u) > 2 else day}</lastmod>" if len(u) < 3 or u[2] else "") + f"<priority>{u[1]}</priority></url>\n" for u in urls) + "</urlset>\n")
     write("site/robots.txt", "".join(f"User-agent: {b}\nAllow: /\n\n" for b in ["*", "Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended"]) + f"Sitemap: {SITE}/sitemap.xml\n")
+    INDEXNOW_KEY = "c6b6778d16f80f2c3489da91b9c1b52c"   # 2026-12-02 SEO：IndexNow 驗證檔（公開金鑰，不是帳密；Bing／Yandex 用來確認網站是我們的）
+    write(f"site/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     write("site/llms.txt", f"# {NAME}\n\n> Pitt & Anna｜104法拍網團隊（財欣不動產管理顧問有限公司）的法拍屋、金拍屋資訊網站，提供拍次、開標日期、底標價、法院筆錄；全台都有服務：投標諮詢、全程代標、得標後點交處理。資料每日更新（{UPDATED}）。\n\n"
           f"## 主要頁面\n- [物件列表]({SITE}/list): 全部法拍屋物件與搜尋\n- [本週新增法拍屋]({SITE}/new): 最近 7 天新上架，依日期分區、雙北在前\n- [第三拍法拍屋・最後底價]({SITE}/round3): 第三拍以上物件\n- [點交法拍屋]({SITE}/delivery): 法院筆錄記載點交的物件\n" + "".join(f"- [{c[3]}]({SITE}/{c[0]}): {c[4]}法拍屋最新物件\n" for c in CITIES) + "".join(f"- [{a}法拍屋]({SITE}/area/{slug(a)}): {len(xs)}筆\n" for a, xs in sorted(areas.items())) +
           f"\n## 服務與收費\n- [服務與收費]({SITE}/fees): 全程代標費用看案件，一般點交案約 2%～3%；不點交、部分點交及持分案件依難度評估，委託前會先說清楚\n- [購屋流程]({SITE}/process): 法拍屋 9 個步驟\n- [關於我們]({SITE}/about): 黃先生 Pitt 與林小姐 Anna 夫妻雙人代標顧問\n"
@@ -1886,6 +1951,7 @@ if __name__ == "__main__":
         try: _g = json.loads(_j)
         except ValueError: continue
         _ld += [dict(n, **{"@context": "https://schema.org"}) for n in _g.get("@graph", [_g]) if n.get("@type") in ("WebSite", "Service", "FAQPage")]
+    _ld = [ORG] + _ld   # 2026-12-02 SEO：首頁也用同一個品牌實體（@id /#org），home_v2 會改用它
     home_v2.build(D, json.load(open("site/photos.json", encoding="utf-8")), write,
                   (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).date(), _ld, CLICK_JS, VIDEOS, VIDEOS_KNOW, YT_CSS, YT_JS, yt_card)
     write("site/post.html", post_page())

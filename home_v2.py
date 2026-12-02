@@ -148,6 +148,9 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
            "telephone": "+886-986-678-928", "parentOrganization": {"@type": "Organization", "name": "財欣不動產管理顧問有限公司"},
            "employee": [{"@type": "Person", "name": "Pitt", "url": f"{SITE}/team/pitt"}, {"@type": "Person", "name": "Anna", "url": f"{SITE}/team/anna"}],
            "sameAs": [YT, FB]}
+    # 2026-12-02 SEO：全站只留一個品牌實體——有 build.py 傳來的 RealEstateAgent（@id /#org）就用它，避免首頁和內頁變成兩個不同的公司
+    _org = [n for n in OLD_LD if n.get("@type") == "RealEstateAgent"]
+    if _org: ORG = _org[0]; OLD_LD = [n for n in OLD_LD if n is not ORG]
     home = (HEAD("Pitt & Anna 104法拍網團隊｜你的法拍購屋夥伴・雙北桃園 3～14 天內開標", "雙北桃園 3～14 天內開標的法拍屋倒數，每天依透明房訊更新。Pitt & Anna 夫妻雙人顧問，陪你看懂公告、算清總成本、一路到點交。", [ORG] + OLD_LD)
       + TOP +
       '<section class="hero" id="countdown"><div class="wrap">'
