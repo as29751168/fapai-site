@@ -30,13 +30,13 @@ export async function onRequestGet({ request, env }) {
   const key = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!env.ADMIN_KEY || !same(key, env.ADMIN_KEY)) return new Response("Forbidden", { status: 403, headers: NOSTORE });
   const rows = [["日期", "按鈕", "頁面", "次數"]];
-  for (const pre of ["c:", "u:"]) {
+  for (const pre of ["c:", "v:"]) {
     let cursor;
     do {
       const l = await env.LEADS.list({ prefix: pre, cursor });
       for (const k of l.keys) {
         const [, day, t, ...rest] = k.name.split(":");
-        rows.push([day, pre === "u:" ? "utm:" + t : t, rest.join(":"), (await env.LEADS.get(k.name)) || "0"]);
+        rows.push([day, pre === "v:" ? "utm:" + t : t, rest.join(":"), (await env.LEADS.get(k.name)) || "0"]);
       }
       cursor = l.list_complete ? null : l.cursor;
     } while (cursor);
