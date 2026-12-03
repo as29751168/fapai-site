@@ -987,6 +987,45 @@ def video_box(x):
     return (YT_CSS + '<section class="box"><h2>影片介紹</h2><div class="ytw">' + "".join(yt_card(v, t) for v, t in vs) + '</div>'
             '<p style="font-size:13px;color:#666;margin:8px 0 0">影片是製作當時的資訊；底價、拍次、開標日以本頁最新資料與法院公告為準。</p></section>' + YT_JS)
 
+# ---------- 2026-12-03 營運總管／SEO 組：物件頁回答「這間是凶宅嗎？」（Search Console：社區名＋凶宅有曝光、0 點擊） ----------
+# 只照法院公告（透明房訊整理的使用情形、備註＝筆錄）寫；否定句、制式免責條文（瑕疵擔保「如：凶宅…」）不算記載。
+# 有記載 →「法院公告載明：曾發生非自然死亡。」；沒記載 →「法院公告未記載非自然死亡事項。」；判斷不出來（沒筆錄、句子看不準、案名寫凶宅但公告沒寫）→ 不加。
+# 絕不寫「不是凶宅」。句型待 Pitt／Anna 看過，上線要 Anna 本人說「推」。
+_HQ_NEG = re.compile(_HAUNT_NEG.pattern + r"|未聞|未聽聞|瑕疵|擔保|撤銷拍定|如：|如:|例如|諸如|審慎|無擔保|未據陳報|無資訊|尚無|自行查證")
+_HQ_STD = re.compile(r"(並無|尚無|無)(顯著)?資訊可認定|未據陳報有?發生")   # 法院制式「並無資訊可認定…曾發生非自然死亡」＝沒記載
+def haunt_status(x):
+    inf = x.get("資訊", {}); n = inf.get("筆錄", "") or ""
+    if not n.strip(): return None, ""
+    pos, amb = [], []
+    for sent in re.split(r"[。●\n]", n):
+        sent = sent.strip()
+        if not _HAUNT_W.search(sent): continue
+        cls = [c for c in re.split(r"[，；]", sent) if _HAUNT_W.search(c)]
+        if any(_HAUNT_POS.search(c) and not _HQ_NEG.search(c) for c in cls):
+            if _HQ_STD.search(sent): continue          # 制式否定句
+            if _HQ_NEG.search(sent): amb.append(sent)  # 同一句有肯定小句又有否定字：看不準，不寫
+            else: pos.append(sent)
+        elif not _HQ_NEG.search(sent): amb.append(sent)
+    if pos: return "pos", pos[0]
+    if amb: return None, ""
+    if re.search(r"凶宅|兇宅", x.get("地址", "")): return None, ""   # 案名寫凶宅、公告卻沒寫：兩邊對不起來，不寫
+    return "neg", ""
+
+HAUNT_TXT = {"pos": "法院公告載明：曾發生非自然死亡。", "neg": "法院公告未記載非自然死亡事項。"}
+def haunt_qa(x):
+    st, _ = haunt_status(x)
+    if not st: return []
+    return [("這間是凶宅嗎？", HAUNT_TXT[st] + "投標前可傳 LINE@ 請我們幫您看公告。")]
+
+def haunt_box(x):
+    st, ev = haunt_status(x)
+    if not st: return ""
+    return (f'<section class="box" id="haunt"><h2>這間是凶宅嗎？</h2><p><b>{e(HAUNT_TXT[st])}</b></p>'
+            + (f'<p style="color:#444">公告原文：{e(ev[:160])}{"…" if len(ev) > 160 else ""}</p>' if ev else "")
+            + '<p>投標前可傳 LINE@ 請我們幫您看公告。</p>'
+            + f'<p><a class="btn line" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">傳 LINE@ 請我們看公告</a></p>'
+            + f'<p class="lk" style="color:#5b6875;font-size:13px">依法院拍賣公告的使用情形與備註（透明房訊整理，{e(UPDATED)} 更新），實際以法院公告正本為準。</p></section>')
+
 def detail_page(x):
     inf = dict(x.get("資訊", {}))
     notes, sched = inf.pop("筆錄", ""), inf.pop("拍賣紀錄", "")
@@ -1006,7 +1045,7 @@ def detail_page(x):
             + "。以下整理法院公告的拍賣紀錄、筆錄與點交情形，實際內容以法院公告為準。") if (comm or rd) else ""
     _dv = deliver_of(x)
     vline = ((f"點交情形：{_dv}。" if _dv in ("點交", "不點交") else ""))
-    desc = (f'{comm}法拍屋，' if comm else "") + (f'{addr}法拍屋，{area}{x["類型"]}，{x["地址"]}，{x["格局坪數"]}，{x["價格"]}。'
+    desc = (HAUNT_TXT.get(haunt_status(x)[0], "")) + (f'{comm}法拍屋，' if comm else "") + (f'{addr}法拍屋，{area}{x["類型"]}，{x["地址"]}，{x["格局坪數"]}，{x["價格"]}。'
             + (f'案號{inf["案號"]}，' if inf.get("案號") else "") + (f'第{inf["拍次"]}拍，' if inf.get("拍次") else "")
             + (f'開標日期{inf["開標日期"]}。' if inf.get("開標日期") else "") + vline + "提供代標、產權調查、貸款諮詢。")
     gal = ('<div class="gal">' + "".join(f'<img {"fetchpriority=high " if i==0 else "loading=lazy "}src="{e(u)}" alt="{e((comm + " ") if comm else "")}{e(addr)} 法拍屋照片{i+1}" onerror="{e(GAL_FB)}">' for i, u in enumerate(ph)) + "</div>") if ph else (NOPHOTO if ph_all else '<div class="noimg">照片請洽業務</div>')
@@ -1047,7 +1086,7 @@ def detail_page(x):
             f'<section class="box" id="tools" data-price="{price_num(x["價格"])}" data-addr="{e(x["地址"])}" data-map="{e(map_query(x))}" data-id="{e(x["編號"])}"></section>'
             f'<section class="box"><h2>物件資料</h2>{top}</section>'
             + (f'<section class="box"><h2>詳細資料</h2>{det}</section>' if det else "")
-            + (f'<section class="box"><h2>坪數說明</h2>{size}</section>' if size else "") + srows + nsec + (f'<section class="box"><h2>周邊環境</h2><p><a class="btn" href="/map?id={e(x["編號"])}">在地圖上看周邊</a>　附近的捷運、學校、市場與其他法拍物件</p></section>' if x["編號"] in MAP_IDS else "") + faq_html(item_faq(x)) + f'<p class="note">本頁由 {e(NAME)}整理，資料來源：透明房訊（{e(UPDATED)} 更新），實際內容以法院公告為準。</p>' + contact_box() + sim)
+            + (f'<section class="box"><h2>坪數說明</h2>{size}</section>' if size else "") + srows + haunt_box(x) + nsec + (f'<section class="box"><h2>周邊環境</h2><p><a class="btn" href="/map?id={e(x["編號"])}">在地圖上看周邊</a>　附近的捷運、學校、市場與其他法拍物件</p></section>' if x["編號"] in MAP_IDS else "") + faq_html(item_faq(x)) + f'<p class="note">本頁由 {e(NAME)}整理，資料來源：透明房訊（{e(UPDATED)} 更新），實際內容以法院公告為準。</p>' + contact_box() + sim)
     ld = [ORG,
           {"@context": "https://schema.org", "@type": "RealEstateListing", "name": (f"{comm}法拍屋｜{addr}" if comm else f"{addr}法拍屋"), "url": f'{SITE}/h/{x["編號"]}', "description": desc,
            "image": ph[:6] or None, "dateModified": UPDATED.replace(" ", "T") + ":00+08:00",
@@ -1061,7 +1100,7 @@ def detail_page(x):
         bl = ld[-1]["itemListElement"]
         bl.insert(1, {"@type": "ListItem", "position": 2, "name": cc[3], "item": f"{SITE}/{cc[0]}"})
         for i, it in enumerate(bl, 1): it["position"] = i
-    if item_faq(x): ld.append(faq_ld(item_faq(x)))
+    if haunt_qa(x) + item_faq(x): ld.append(faq_ld(haunt_qa(x) + item_faq(x)))
     for o in ld:
         for k in [k for k, v in o.items() if v is None]: del o[k]
     # 2026-11-28 Anna「Line 加入詢問 不用顯示帳號 應該是直覺一鍵式加入」：按鈕改直接開 lin.ee 加好友，同時把「我想問這間＋網址」複製起來，加完貼上就好
