@@ -1,5 +1,5 @@
 """每日同步：透明房訊(104woo.com.tw)林小姐 Anna 的物件 -> 照片 site/photos.json，並補上 104法拍網列表沒有的物件"""
-import json, re, time, datetime, urllib.request, urllib.error, urllib.parse, html as H
+import json, re, time, random, datetime, urllib.request, urllib.error, urllib.parse, html as H
 
 MOBILE = "0986678928"
 BASE = "https://www.104woo.com.tw"
@@ -47,6 +47,7 @@ MASKED_NAME = re.compile(r"[一-鿿](?:[O○〇＊*ＯΟО]{2}|[O○〇＊*ＯΟ
 try: DETAIL = json.load(open(DETAIL_F, encoding="utf-8"))
 except Exception: DETAIL = {}
 DETAIL_STAT = {"沿用": 0, "仍缺": 0, "開頁": 0}
+DETAIL_CAP = 140
 
 def detail_key(c):   # 拍次、開標日、底價都沒變 → 公告沒換，物件頁不用重開
     return f'{c.get("BID_COUNT") or ""}|{c.get("BID_DATE") or ""}|{c.get("TOTAL_PRICE") or ""}'
@@ -148,8 +149,9 @@ def to_item(c):
     parts = t.rsplit(" ", 1)
     if len(parts) == 2 and parts[1] == a and a in parts[0]: t = parts[0].strip()
     if detail_fresh(c): d = ""   # 已存好且公告沒換 → 不開頁，直接沿用 data/detail.json
+    elif DETAIL_STAT["開頁"] >= DETAIL_CAP: d = ""   # 2026-12-03 網站組：改在家用電腦跑，每次最多開 140 頁（一天兩次 ≤ 300 頁），沒開到的沿用 data/detail.json、下次再補
     else:
-        d = get_text(f"/Sales/{MOBILE}/{c['NO']}"); DETAIL_STAT["開頁"] += 1; time.sleep(1.5)
+        d = get_text(f"/Sales/{MOBILE}/{c['NO']}"); DETAIL_STAT["開頁"] += 1; time.sleep(random.uniform(3, 5))   # 每頁間隔 3～5 秒
     g = lambda pat: (re.search(pat, d) or [None, ""])[1]
     total = g(r"總坪數\s*([\d.]+)"); age = g(r"屋齡\s*(\d+)"); fl = g(r"(\d+/\d+)樓"); dj = g(r"●點交情形→([^●\n]+)●")
     bid = c.get("BID_DATE") or ""
