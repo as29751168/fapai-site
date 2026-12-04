@@ -1,34 +1,45 @@
 User-agent: *
 Allow: /
+Disallow: /tag/
 
 User-agent: Googlebot
 Allow: /
+Disallow: /tag/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /tag/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /tag/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /tag/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /tag/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /tag/
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /tag/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /tag/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /tag/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /tag/
 
 Sitemap: https://tomin104.com/sitemap.xml

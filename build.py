@@ -67,6 +67,8 @@ if _name_n: print("案名舊底價改寫:", _name_n, "件")
 _pii_n = 0
 for _x in D.get("104", []):
     _inf = _x.get("資訊") or {}
+    if _inf.get("筆錄") and "\n鄰近資訊\n法拍物件\n" in _inf["筆錄"]:
+        _inf["筆錄"] = _inf["筆錄"].split("\n鄰近資訊\n法拍物件\n")[0].rstrip()
     if _inf.get("筆錄"):
         _new = _hide_pii(_inf["筆錄"])
         if _new != _inf["筆錄"]: _inf["筆錄"] = _new; _pii_n += 1
@@ -434,6 +436,27 @@ def list_faq(label, xs):
     q.append(("可以委託代標嗎？", f"可以。{NAME}全台都有服務，LINE@ {LINKS['LINE']} 或電話 {PHONE_P}（Pitt）、{PHONE_A}（Anna）。"))
     return q
 
+_MOD = {}
+def _mod_all():
+    """每件物件的「資料真的變動日」：拍次、底價、狀態、筆錄任何一項變了才換成今天；第一次建檔沿用新增日／異動日"""
+    if _MOD: return _MOD
+    import hashlib
+    try: old = json.load(open("data/lastmod.json", encoding="utf-8"))
+    except Exception: old = {}
+    today = UPDATED[:10]
+    for x in ITEMS:
+        fp = hashlib.sha1(json.dumps([round_of(x), x.get("價格", ""), x.get("狀態", ""), (x.get("資訊") or {}).get("筆錄", "")], ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+        o = old.get(x["編號"]) or {}
+        if o.get("fp") == fp: d = o.get("d") or today
+        elif o: d = today
+        else: d = lastmod(x) or today
+        _MOD[x["編號"]] = {"fp": fp, "d": d}
+    keep = {k: v for k, v in old.items() if k not in _MOD}   # 下架的保留，重新上架時不會被當成新變動
+    json.dump({**keep, **_MOD}, open("data/lastmod.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
+    return _MOD
+def _mod(x): return (_mod_all().get(x["編號"]) or {}).get("d") or UPDATED[:10]
+def _modmax(xs): return max((_mod(x) for x in xs), default="") or UPDATED[:10]
+
 def collection_page(path, h1, intro, xs, groups=None, crumb=None):
     """自動集合頁：導言、物件卡、FAQ、CollectionPage／ItemList／FAQPage 結構化資料"""
     faq = list_faq(h1, xs)
@@ -443,7 +466,7 @@ def collection_page(path, h1, intro, xs, groups=None, crumb=None):
         cards = f'<div class="grid">{"".join(card(x) for x in ph_first(xs))}</div>'
     mp = {"/new": "new", "/round3": "round3", "/delivery": "delivery"}.get(path)
     body = (f'<nav class="bc"><a href="/">首頁</a> › {e(crumb or h1)}</nav><h1>{e(h1)}（{len(xs)}件）</h1><p>{e(intro)}</p>' + (f'<p><a class="btn" href="/map#{mp}">在地圖上看這些物件</a></p>' if mp else "") + cards + faq_html(faq) + contact_box())
-    ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": SITE + path, "description": intro[:150], "inLanguage": "zh-TW", "dateModified": UPDATED.replace(" ", "T") + ":00+08:00"},
+    ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": SITE + path, "description": intro[:150], "inLanguage": "zh-TW", "dateModified": _modmax(xs)},
           {"@context": "https://schema.org", "@type": "ItemList", "name": h1, "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(xs[:100])]},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": crumb or h1, "item": SITE + path}]}]
     if faq: ld.append(faq_ld(faq))
@@ -519,11 +542,10 @@ def tag_pages():
         h = collection_page(path, h1, intro, xs, crumb=h1)
         sib = tag_links(place, "其他條件的" + place + "法拍屋")
         h = h.replace('<section class="box" id="contact">', sib + '<section class="box" id="contact">', 1) if sib else h
-        if len(xs) < 3:
-            h = h.replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow")
+        h = h.replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow")
         write(f"site/tag/{place}/{code}.html", h)
         out.append((path, len(xs), place, name))
-    write("site/tag.html", tag_index(out))
+    write("site/tag.html", tag_index(out).replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow"))
     return out
 
 def tag_index(out):
@@ -661,9 +683,9 @@ def delivery_page():
 # 2026-12-02 營運總管：排除內部測試。網址帶 ?test（或開過內部地圖 /i/map）的裝置會記 cookie t104_test=1，之後這台裝置的點擊、utm 造訪都不記
 #   要解除：網址帶 ?test=0。/map 的「LINE 問這間」(#aline) 也算 LINE@
 TEST_JS = 'var q=location.search;if(/[?&]test=0(&|$)/.test(q))document.cookie="t104_test=;path=/;max-age=0";else if(/[?&]test(=|&|$)/.test(q))document.cookie="t104_test=1;path=/;max-age=31536000;samesite=lax";'
-CLICK_JS = ('<script>(function(){' + TEST_JS + 'if(/(^|; )t104_test=1/.test(document.cookie))return;function s(t){try{navigator.sendBeacon("/api/click",JSON.stringify({p:location.pathname,t:t}))}catch(e){}}'
+CLICK_JS = ('<script>(function(){' + TEST_JS + 'if(/(^|; )t104_test=1/.test(document.cookie))return;var S="";function s(t){try{navigator.sendBeacon("/api/click",JSON.stringify({p:location.pathname,t:t,s:S}))}catch(e){}}'
             'document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a,button");if(!a)return;'
-            'var h=a.getAttribute("href")||"";if(h.indexOf("lin.ee")>-1||a.id==="aline")s("line@");else if(a.id==="ask")s("ask");else if(h.indexOf("line-login")>-1)s("login")},true)})()</script>')
+            'var h=a.getAttribute("href")||"";S=(a.dataset&&a.dataset.src)||"";if(a.dataset&&a.dataset.ck)s("check");else if(h.indexOf("lin.ee")>-1||a.id==="aline")s("line@");else if(a.id==="ask")s("ask");else if(h.indexOf("line-login")>-1)s("login")},true)})()</script>')
 
 FAB = (f'<div class="fab"><a href="tel:0918313888" aria-label="電話諮詢"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></a>'
        f'<a class="l" href="{LINKS["LINE"]}" target="_blank" rel="noopener" aria-label="LINE 諮詢">LINE</a></div>')
@@ -854,6 +876,7 @@ def community_groups():
     except Exception: seen = {}
     cur_ids = {x["編號"] for x in ITEMS}
     for k, v in seen.items():
+        if not k.startswith("HW"): continue   # 2026-12-04：HH 是 House-Info 上華國峰的刊登，社區頁不列（CLAUDE.md 只能用透明房訊資料；其案名含「凶宅」）
         if k in cur_ids or not v.get("gone") or not v.get("addr") or v.get("twin") in cur_ids: continue
         try:
             if (_today() - datetime.date.fromisoformat(v["gone"])).days > 180: continue
@@ -863,7 +886,7 @@ def community_groups():
             g.setdefault(f"{city}-{_safe(v['comm'])}", {"name": v["comm"], "city": city, "cur": [], "past": []})["past"].append((k, v)); continue
         for grp in g.values():   # 舊紀錄沒存社區名：案名裡有寫到同縣市的社區名才算
             if grp["city"] == city and len(grp["name"]) >= 3 and grp["name"] in v["addr"]: grp["past"].append((k, v)); break
-    _CG = {k: v for k, v in g.items() if k and len(v["cur"]) + len(v["past"]) >= 2}
+    _CG = {k: v for k, v in g.items() if k and (len(v["cur"]) + len(v["past"]) >= 2 or (v["cur"] or v["past"]) and os.path.exists(f"site/c/{k}.html"))}   # 2026-12-04：拿掉 HH 後，原本就有的社區頁只要還有 1 筆透明房訊紀錄就保留
     return _CG
 
 def comm_links(pred, title):
@@ -907,7 +930,7 @@ def community_page(key, g):
             + (f'<h2>{e(name)}法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(cur))}</div>' if cur else "") + vsec + psec
             + faq_html(list_faq(name + "法拍屋", cur)) + f'<section class="box areas"><h2>附近法拍屋</h2>{links}</section>' + contact_box())
     desc = intro[:150]
-    ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{name}法拍屋", "url": f"{SITE}/c/{slug(key)}", "description": desc, "inLanguage": "zh-TW", "dateModified": UPDATED.replace(" ", "T") + ":00+08:00"},
+    ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{name}法拍屋", "url": f"{SITE}/c/{slug(key)}", "description": desc, "inLanguage": "zh-TW", "dateModified": _modmax(cur)},
           {"@context": "https://schema.org", "@type": "ItemList", "name": f"{name}法拍屋", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(cur)]},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": ([{"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"}]
               + ([{"@type": "ListItem", "position": 2, "name": cc[3], "item": f"{SITE}/{cc[0]}"}] if cc else []) + [{"@type": "ListItem", "position": 3 if cc else 2, "name": f"{name}法拍屋"}])}]
@@ -1008,6 +1031,9 @@ def haunt_status(x):
         elif not _HQ_NEG.search(sent): amb.append(sent)
     if pos: return "pos", pos[0]
     if amb: return None, ""
+    # 2026-12-04：公告提到死亡、墜樓、逝世、過世、往生、骨灰（但沒用「非自然死亡」這幾個字）→ 判斷不出來，不寫「未記載」（例：疑似自頂樓墜落宣告死亡、勘查死亡案紀錄）
+    for sent in re.split(r"[。●\n]", n):
+        if re.search(r"死亡|墜樓|墜落|身亡|逝世|過世|往生|屍體|骨灰", sent) and not re.search(r"非自然死亡|有無|是否|無.{0,12}死亡|未.{0,6}死亡", sent): return None, ""
     if re.search(r"凶宅|兇宅", x.get("地址", "")): return None, ""   # 案名寫凶宅、公告卻沒寫：兩邊對不起來，不寫
     return "neg", ""
 
@@ -1025,6 +1051,241 @@ def haunt_box(x):
             + '<p>投標前可傳 LINE@ 請我們幫您看公告。</p>'
             + f'<p><a class="btn line" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">傳 LINE@ 請我們看公告</a></p>'
             + f'<p class="lk" style="color:#5b6875;font-size:13px">依法院拍賣公告的使用情形與備註（透明房訊整理，{e(UPDATED)} 更新），實際以法院公告正本為準。</p></section>')
+
+# ---------- 2026-12-03 營運總管：物件頁「產權健檢（依法院公告整理）」客人版（資料：謄本清冊組 data/check_public/<HW>.json，透明房訊謄本＋法院公告） ----------
+# 委託前點到表面：只放燈號＋一句說明＋一句最值得注意的發現；「要我們幫您查的事」只顯示件數，細節導去 LINE@
+CHECK = {}
+try:
+    for _fn in os.listdir("data/check_public"):
+        if _fn.startswith("HW") and _fn.endswith(".json"):
+            _c = json.load(open("data/check_public/" + _fn, encoding="utf-8"))
+            if _c.get("hw") and _c.get("燈號"): CHECK[_c["hw"]] = _c
+except FileNotFoundError:
+    pass
+LAMP = {"綠": ("#2e8b57", "沒問題"), "黃": ("#d9a400", "要留意"), "紅": ("#d64532", "重大風險"), "灰": ("#9aa3ab", "不適用")}
+CHECK_CSS = ('<style>.ck .ckt{font-size:17px;font-weight:700;color:#12324f;margin:4px 0 12px}.ck ul{list-style:none;padding:0;margin:0}'
+             '.ck li{padding:10px 0;border-top:1px solid #e6e9ec}'
+             '.ck .lp{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}.ck .lp i{width:12px;height:12px;border-radius:50%;display:inline-block}'
+             '.ck .ls{display:block;margin:4px 0 0 18px;color:#444;font-size:15px}.ck .lk{color:#5b6875;font-size:13px;margin-top:10px}</style>')
+
+def check_box(x):
+    c = CHECK.get(x["編號"])
+    if not c: return ""
+    lis = ""
+    for l in c["燈號"]:
+        col, word = LAMP.get(l.get("燈號"), LAMP["灰"])
+        lis += (f'<li><span class="lp"><i style="background:{col}" title="{e(word)}" aria-label="{e(word)}"></i>{e(l.get("項目", ""))}</span>'
+                f'<span class="ls">{e(l.get("說明", ""))}</span></li>')
+    # 2026-12-03 Anna 範本第 8 版：展現判讀能力、給信任，不給可以自己拿去出價的數字，也不引導步驟
+    #   不顯示每坪單價、實價比、保證金、稅費、2%；燈號只寫判讀結果和風險名稱；不點交只用 Anna 原句
+    finds = list(c.get("消除誤會") or [])
+    if "不點交" in (c.get("點交") or ""): finds.append(c.get("點交說明") or "不點交")   # 範本第 8 版：不點交列為一般人看不出的重點之一
+    for want in ("紅", "黃"):
+        for l in c["燈號"]:
+            if l.get("燈號") == want and l.get("說明") and l["說明"] not in finds: finds.append(l["說明"])
+    finds = finds[:4]
+    qs = (c.get("三件事") or c.get("要查的事") or [])[:3]
+    nodeliv = "不點交" in (c.get("點交") or "") or any("不點交" in f for f in finds)
+    days = ""
+    try:
+        dd = (datetime.date.fromisoformat(c.get("開標日") or "") - _today()).days
+        if dd > 0: days = f"距離開標只剩 {dd} 天，越早開始越有把握。"
+    except ValueError:
+        pass
+    return (CHECK_CSS + f'<section class="box ck" id="check"><h2>產權健檢（依法院公告整理）</h2>'
+            + (f'<p class="ckt">我們看過法院公告和謄本，這件有 {len(finds)} 個地方，一般人看不出來：</p><ul class="myth" style="padding-left:1.2em;margin:0 0 10px">'
+               + "".join(f"<li>{e(f)}</li>" for f in finds) + "</ul>" if finds else "")
+            + f'<ul>{lis}</ul><p style="color:#5b6875;margin-top:8px">一般網站只列底價和坪數；這些要看公告、謄本、筆錄才看得出來。</p>'
+            + (('<h3 style="margin:14px 0 4px;font-size:16px">出價前一定要查清楚的 3 件事</h3><ol>' + "".join(f"<li>{e(q)}</li>" for q in qs) + "</ol>"
+                + f'<p>{e(c.get("結尾") or "這 3 件事的答案，委託後我們實際查證，一項一項給您。")}</p>') if qs else "")
+            + ('<p>不點交我們有些處理方式：費用和時間投標前就先跟您說清楚。</p>' if nodeliv else "")
+            + (f'<p>投標保證金 {c["保證金"]:g} 萬（依法院公告）</p>' if isinstance(c.get("保證金"), (int, float)) and c["保證金"] > 0 else "")
+            + (f'<p><b>{e(days)}</b></p>' if days else "")
+            + '<p style="font-weight:700;color:#12324f;margin-top:12px">代標不只是陪您去法院投標：投標前把風險查清楚、成本算好、出價抓準；得標後點交、過戶一路處理到交屋，您只要決定喜不喜歡。</p>'
+            + f'<p><a class="btn line" data-ck="1" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">我要委託，請 Anna 打給我</a>'
+            + '<a class="btn" href="/about#why">看成交案例</a></p>'
+            + '<p style="font-size:14px;color:#12324f;margin:6px 0 0">合法立案公司｜透明房訊品牌深耕法拍逾 40 年｜開立正式發票，日後報稅有憑證</p>'
+            + f'<p class="lk">整理自法院拍賣公告、謄本與筆錄（透明房訊），整理日 {e(c.get("產出日期", ""))}，實際以法院公告正本為準。'
+            + '各項怎麼看，見 <a href="/learn/title-check">產權健檢說明</a>。</p></section>')
+
+def check_api(hw, c):
+    """給阿發的精簡版（公開）：Anna 12/03 拿掉實價比、保證金、每坪土地單價萬，避免整包被抓走"""
+    o = {"hw": hw, "拍次": c.get("拍次"), "開標日": c.get("開標日"), "點交": c.get("點交"), "消除誤會": c.get("消除誤會") or [],
+            "燈號": [{"項目": l.get("項目", ""), "燈號": l.get("燈號", ""), "說明": l.get("說明", "")} for l in c["燈號"]],
+            "要查的事": (c.get("三件事") or c.get("要查的事") or [])[:3],
+            "結尾": c.get("結尾") or "這 3 件事的答案，委託後我們實際查證，一項一項給您。", "產出日期": c.get("產出日期", ""), "聲明": c.get("聲明", "")}
+    if isinstance(c.get("保證金"), (int, float)) and c["保證金"] > 0: o["保證金"] = c["保證金"]   # 12/03 Anna：自備款依法院公告，保證金是公告公開數字
+    return o
+
+def check_props(x):
+    c = CHECK.get(x["編號"])
+    if not c: return []
+    return [{"@type": "PropertyValue", "name": "產權健檢：" + l.get("項目", ""), "value": f'{LAMP.get(l.get("燈號"), LAMP["灰"])[1]}。{l.get("說明", "")}'} for l in c["燈號"]]
+
+# ---------- 2026-12-04 SEO 組「物件頁獨特內容（不碰實價版）」：白話重點、同社區歷次紀錄（不放金額）、影片 VideoObject ----------
+# 營運總管 12/04 定：白話重點只放強打案，每件都要逐句對公告原文核對過才放（data/plain_ok.json，含改了什麼與核對日）；
+# 規則 plain_points() 只產生初稿。同社區歷次紀錄、影片 VideoObject 全部物件頁都放。
+try: PLAIN_OK = json.load(open("data/plain_ok.json", encoding="utf-8"))
+except Exception: PLAIN_OK = {}
+# 物件頁「白話重點」：只照法院公告與筆錄原文改寫成白話；查不到的那列不寫（2026-12-04 SEO 組不碰實價版）
+_PB_BOILER = re.compile(r"已儘量|已盡量|使用情形欄|瑕疵擔保|擔保請求|撤銷拍定|自行查明|自行查證|應自行|請應買人注意是否|是否有積欠|未經鑑界|審慎|如有")
+_PB_NEG = re.compile(r"無|未|沒|不曾|並非|非屬|非增建|非屬增建|是否|不知|不清楚|如有|似|疑似|可能")   # 保守：不確定的說法（似、疑似、可能）也不寫
+def _pb_sents(notes):
+    out = []
+    for s in re.split(r"[●\n]|(?<=。)", notes or ""):
+        s = re.sub(r"^\s*\d+[‧.、]\s*", "", s).strip().rstrip("。")
+        if s and not s.startswith("點交情形→"): out.append(s)
+    return out
+
+def _pb_clauses(s):
+    return [c.strip() for c in re.split(r"[，；,;]", s) if c.strip()]
+
+def _pb_tidy(c):
+    c = re.sub(r"^(另|且|惟|又|經|並|及)", "", c)
+    c = re.sub(r"^.{0,30}?(?<!俗)(稱|表示|陳稱|指稱)[:：]?", "", c)
+    return c.strip(" 「」")
+
+def plain_points(x):
+    inf = x.get("資訊", {}); notes = inf.get("筆錄", "") or ""
+    if not notes.strip(): return []
+    S = _pb_sents(notes); rows = []
+    # 1. 點交（看使用情形；「如備註」不等於不點交）
+    m = re.search(r"點交情形→([^●\n]+)", notes); dv = (m.group(1).strip() if m else "")
+    body = re.sub(r"●點交情形→[^●\n]*●?", "", notes)
+    dk = set()
+    for c in re.split(r"[，。；,;]", body):
+        if "點交" not in c or re.search(r"車位|如有|依法不能|得不點交|(本院|法院|本分署)均不點交|改定|是否|不在點交之列|點交時程|配合", c): continue
+        dk.add("不" if "不點交" in c else "點")
+    mixed = ("部分" in dv or "部份" in dv) or len(dk) > 1
+    who = ""
+    ITEMS_N = [re.sub(r"^\s*\d+[‧.、]\s*", "", t).strip() for t in re.split(r"[●\n]", notes) if t.strip()]
+    for s in ([] if mixed else ITEMS_N):   # 以公告的一整點判斷誰在住；部分點交（有的點交有的不點交）誰住通常也混合，不寫
+        if re.search(r"已儘量|已盡量|使用情形欄", s): continue
+        if re.search(r"不明|原為|不清楚|不知", s) and re.search(r"居住|自住|使用|出租|承租", s): continue   # 保守：公告自己說不明，不寫
+        if re.search(r"大門深鎖|無人應門|均無水電|無水無電", s) and re.search(r"鑑價報告|估價報告|鑑定報告", s): continue   # 查封現場沒人、只有報告說誰住：說法對不上，不寫
+        if re.search(r"未居住|未住|不住在", s) and re.search(r"居住使用|居住", s):
+            if re.search(r"無人(出入|居住|使用)|空屋", s): who = "查封時沒有人住"
+            elif re.search(r"由[^，。；]{1,12}居住|由其居住|其他人", s): who = "查封時屋主沒住在這裡，是其他人住"
+            else: who = "查封時屋主沒住在這裡"
+            break
+        s_ = re.sub(r"[^，。；]{0,12}車位[^，。；]{0,20}承租|(?:向|另向)(?:社區|管委會|管理委員會)承租|[^，。；]*優先(?:承買|購買|承典)[^，。；]*", "", s)   # 車位向社區承租、制式「承租人有優先承買權」都不算房子出租   # 車位向社區承租不算房子出租
+        if re.search(r"(承租|租賃關係|租金每月|出租予)", s_) and re.search(r"終止租約|已搬遷|搬遷|搬離|遷出|租約.{0,6}終止", s_): continue   # 房客已搬走：不寫
+        if re.search(r"(承租|租賃關係|租金每月|出租予)", s_) and not re.search(r"無出租|未出租|並未出租|不得再將房屋出租", s_): who = "查封時有人承租使用"; break
+        if re.search(r"借名|有權占有|主張其為", s): break   # 有人主張借名登記或有權占有：誰在住有爭議，不寫
+        REL = r"(養父|養母|岳父|岳母|公公|婆婆|媳婦|女婿|外祖母|外祖父|祖母|祖父|父親|母親|弟弟|妹妹|哥哥|姊姊|姐姐|二姊|大姊|兒子|女兒|配偶|太太|先生|阿姨|姑姑|舅舅|叔叔|伯伯|姪子|外甥|親戚|親屬|親友|弟|妹|兄|哥|姊|姐|父|母|子|女)"
+        if re.search(r"債務人(及|與|和|暨)(其)?(家屬|家人|配偶|子女)", s): who = "查封時是屋主（債務人）自己住"; break   # 「由債務人及其家屬居住」是屋主住
+        if re.search(r"(由|為)債務人之?" + REL + r"[^，。；]{0,10}(居住|使用)", s) or re.search(r"(現|目前)?由其?" + REL + r"[^，。；]{0,6}(居住|使用)", s) or re.search(r"債務人之?" + REL + r"[^。；]{0,40}(係由其|由其)[^，。；]{0,2}(居住|使用)", s):
+            who = "查封時是屋主的家人住"; break
+        if re.search(r"(債務人|所有權人|共有人).{0,20}(自用居住|自住|居住使用)|一家.{0,6}(自用|居住)|債務人[^，。；]{0,12}(係|為)自用", s): who = "查封時是屋主（債務人）自己住"; break
+        if re.search(r"空屋|無人居住|無人使用|閒置", s) and not re.search(r"非空屋", s): who = "查封時沒有人住"; break
+    if dv:
+        if re.search(r"如備註|詳如|如附註|附註", dv):
+            pd = "備註寫有的部分點交、有的部分不點交" if len(dk) > 1 else ("備註寫拍定後不點交" if dk == {"不"} else ("備註寫拍定後點交" if dk else ""))
+            t = "公告寫「如備註」，不等於不點交" + (f"，{pd}" if pd else "，要看備註寫哪些部分點交")
+        elif "部分" in dv or "部份" in dv: t = "法院記載部分點交、部分不點交，要看備註哪些部分點交"
+        elif "不點交" in dv: t = "法院記載不點交"
+        elif "點交" in dv: t = "法院記載點交"
+        else: t = f"法院記載：{dv[:30]}"
+        rows.append(("點交", t + (f"；{who}" if who else "") + "。"))
+    elif who: rows.append(("點交", who + "。"))
+    # 2. 車位（以公告的一整點為單位，編號和「使用權、不點交」常在不同句）
+    nums, bits = [], []   # 12/04 第 8 輪：編號和「不點交」常在不同點，全部點一起看
+    for s in ITEMS_N:
+        if "車位" not in s or re.search(r"不含車位|未含車位|不包含車位|無車位(?!編號)|沒有車位(?!編號)|無配(屬)?.{0,4}車位", s): continue   # 「謄本並無車位編號」不是沒有車位
+        specific = re.search(r"(?:車位|停車位)編號|編號\s*[A-Za-z一-鿿]{0,6}\d+號?.{0,4}停車位", s)
+        if not specific and re.search(r"是否有積欠|是否.{0,10}停車位|應自行查明.{0,30}停車位|停車位使用權、|使用權.{0,4}(之有無|不明)|車位.{0,6}不明|無.{0,4}車位|未.{0,4}車位", s): continue   # 制式「是否有車位請自行查明」不算
+        nums += re.findall(r"(?:車位|停車位)編號(?:為)?\s*([A-Za-z一-鿿]{0,6}?\d+(?:-\d+)?號?)", s)
+        nums += re.findall(r"編號\s*([A-Za-z一-鿿]{0,6}?\d+號?)停車位", s)
+        nums += [a + b.rstrip("之") + " 編號 " + c for a, b, c in re.findall(r"(B\d)?車位(?:為|位於)\s*(B\d之?)?編號\s*(\d+號?)", s)]   # 強打第 1 批：「車位位於B1編號49」「B1車位為編號14號」
+        nums += re.findall(r"(?:車位|停車位)\s*[（(]編號\s*(\d+)[）)]", s)
+        if re.search(r"(僅具|僅有|只有|屬)[^，。；]{0,6}使用權", s): bits.append("只有使用權")
+        if re.search(r"不在點交|(車位|停車位)[^。；點]{0,20}(不點交|不予點交)", s) or (re.match(r"[^，。；]{0,30}車位", s) and re.search(r"不點交", s) and not re.search(r"其餘|土地|建物拍定後點交", s)): bits.append("不在點交範圍")
+        if re.search(r"含車位[^）)]{0,10}[）)]\s*點交", s): bits = [b for b in bits if b != "不在點交範圍"] + ["一起點交"]   # 「建物（含車位26號）點交、土地不點交」   # 講車位的那一點最後寫「拍定後不點交」
+        elif re.search(r"(車位|停車位)[^。；]{0,30}(一併點交|併予點交|拍定後點交)", s): bits.append("一起點交")
+        if re.search(r"無優先承買", s) and re.search(r"車位[^。]{0,40}無優先承買", s): bits.append("共有人對車位沒有優先承買權")
+    nums = list(dict.fromkeys(nums)); bits = list(dict.fromkeys(bits))
+    if "不在點交範圍" in bits and "一起點交" in bits: bits.remove("一起點交")
+    if nums or bits:
+        rows.append(("車位", ("、".join(nums) if nums else "有車位") + ("，" + "，".join(bits) if bits else "") + "。"))
+    # 3. 特別條件
+    sp = []
+    if re.search(r"公同共有人.{0,10}優先承買", notes): sp.append("這是分割遺產的拍賣，公同共有人可以用同樣條件優先承買")
+    elif any(re.search(r"共有人[^。；]{0,30}優先承買", t) and not re.search(r"無優先承買", t) for t in ITEMS_N): sp.append(("這是變價分割共有物，" if re.search(r"變價分割共有物|共有物變價分割|變賣共有物", notes) else "") + "共有人可以用同樣條件優先承買")   # 12/04 第 11 輪：只照公告寫的「共有人／公同共有人」，不自己改成繼承人
+    if re.search(r"未保存登記|未辦(理)?保存登記", notes): sp.append("有未保存登記的建物一起拍賣（沒有權狀）")
+    if re.search(r"未辦理?建築物所有權第一次登記|無法逕持不動產權利移轉證書", notes): sp.append("有沒登記的增建，得標後這部分不能辦所有權移轉")
+    if any(re.search(r"列管拆除|拆除之風險|被拆除", t) and not re.search(r"倘有增建|如有增建|若有增建", t) for t in ITEMS_N): sp.append("公告提到增建有被拆除的風險")   # 制式「倘有增建…需承擔被拆除之風險」不算
+    if not any("增建" in t for t in sp) and any(re.search(r"增建|加蓋|頂加", c) and not _PB_NEG.search(c) and not re.search(r"是否|有無|如有", c) and not re.search(r"非在本次拍賣範圍|不在(本次)?拍賣範圍|倘有增建|如有增建|若有增建", t) for t in S for c in _pb_clauses(t)):
+        sp.append("公告記載有增建")
+    if sp: rows.append(("特別條件", "；".join(sp) + "。"))
+    # 4. 屋況紀錄（筆錄寫到的漏水、裂痕、增建；否定句不算）
+    cond = []
+    for s in S:
+        if _PB_BOILER.search(s) or re.search(r"海砂屋|輻射屋", s): continue
+        cls_ = _pb_clauses(s)
+        cls_ = [(cls_[i - 1] + "，" + c) if i and re.match(r"(已|且|並|亦)", c) else c for i, c in enumerate(cls_)]   # 「天花板為木製，已一半塌陷」主詞在前一小句
+        for c in cls_:
+            if re.search(r"漏水|滲水|壁癌|裂痕|裂縫|龜裂|破損|破裂|剝落|塌陷|坍塌|燒燬|燒毀|燒焦|發生火災", c) and not re.search(r"增建|加蓋|違建|租約|租賃", c) and not _PB_NEG.search(c.replace("無人", "")):   # 12/04 第 6 輪：增建移到特別條件一句帶過，屋況只寫損壞
+                c2 = re.sub(r"^但", "", _pb_tidy(c))
+                if re.search(r"[（(][0-9一二三四五][）)]|地政人員|協助測量|到場|指界", c2) or re.match(r"(嗣)?本院|經本院|查看|地政人員|由地政|拍定後", c2) or re.search(r"除.{0,20}外$|時$|可否|能否", c2): continue   # 保守：程序句、半句話不寫
+                if re.match(r"(為|其中有|就該|就此)", c2) or re.search(r"因[^，。；]{0,4}$", c2): continue
+                if 5 <= len(c2) <= 50 and not any(c2 in y or y in c2 for y in cond): cond.append(c2)
+    if cond: rows.append(("屋況紀錄", "筆錄記載：" + "；".join(cond[:4]) + "。"))
+    # 5. 得標後要處理的
+    after = []
+    for s in S:
+        if re.search(r"動產", s) and re.search(r"保管|遺留物|搬遷|搬離", s):
+            it = re.search(r"(?:查有|有|堆放)([^，；。]{2,30}?)等(?:物品|動產|物)", s)
+            after.append(("屋內有" + it.group(1) + "等動產" if it else "屋內有動產") + "不在拍賣範圍，債務人沒搬走的話，得標人要先代為保管"); break
+    for s in S:   # 以小句判斷，「沒有欠繳管理費」「正常繳納」不算
+        if any(re.search(r"已積欠|積欠管理費.{0,3}\d|累積積欠|沒繳|未繳.{0,6}管理費|欠繳管理費|積欠.{0,4}管理費", c) and "管理費" in c and not re.search(r"有、無|有無|如有|是否|應注意|自行查明|沒有欠|無欠|未欠|正常繳納|並未有欠", c) for c in _pb_clauses(s)):
+            after.append("公告記載有積欠管理費，得標後要自行處理"); break
+    if after: rows.append(("得標後要處理的", "；".join(after) + "。"))
+    return rows
+
+PB_CSS = '<style>.pb{margin:12px 0 4px;padding:12px 14px;border:1px solid #e3e7eb;border-radius:12px;background:#fafbfc}.pb h2{font-size:17px;margin:0 0 6px}.pb dl{margin:0}.pb dt{font-weight:700;color:#12324f;margin-top:6px}.pb dd{margin:2px 0 0}.pb .lk{color:#5b6875;font-size:13px;margin:8px 0 0}</style>'
+def plain_box(x):
+    rows = (PLAIN_OK.get(x["編號"]) or {}).get("rows") or []   # 只用逐句核對過的定稿
+    if not rows: return ""
+    return (PB_CSS + '<div class="pb" id="plain"><h2>白話重點（依法院公告）</h2><dl>' + "".join(f"<dt>{e(k)}</dt><dd>{e(v)}</dd>" for k, v in rows) + "</dl>"
+            + f'<p class="lk">整理自法院拍賣公告與查封筆錄（透明房訊，{e(UPDATED)} 更新），實際以法院公告正本為準。</p></div>')
+
+# 同社區歷次法拍紀錄（只列開標日、拍次、結果，不放金額；只用透明房訊）
+def comm_hist_rows(x):
+    c = community_of(x); city = area_of(x)[:2]
+    if not c: return []
+    rows = []
+    for y in ITEMS:
+        if y["編號"] != x["編號"] and community_of(y) == c and area_of(y)[:2] == city:
+            rows.append((y["資訊"].get("開標日期", ""), str(round_of(y) or ""), "流標，待下一拍公告" if is_flow(y) else "待拍", y["編號"]))
+    try: seen = json.load(open("data/seen.json", encoding="utf-8"))
+    except Exception: seen = {}
+    ids = {x["編號"]} | {r[3] for r in rows}
+    for k, v in seen.items():
+        if not k.startswith("HW") or k in ids or not v.get("gone"): continue
+        if str(v.get("area", ""))[:2] != city: continue
+        if (re.sub(r"[（(].*$", "", v.get("comm") or "").strip() or "") != c and not (len(c) >= 3 and c in v.get("addr", "")): continue
+        sd = SOLD.get(k) or {}
+        rows.append((v.get("date", ""), str(v.get("rd") or ""), (sd["status"] if sd.get("status") else "已下架（拍定、停拍或撤回，以法院公告為準）"), ""))
+    def dk(r):
+        try: y, m, d = (int(t) for t in r[0].split("/")); return y * 10000 + m * 100 + d
+        except ValueError: return 0
+    return sorted(rows, key=dk, reverse=True)
+
+def comm_hist_box(x):
+    rows = comm_hist_rows(x)
+    if not rows: return ""
+    c = community_of(x)
+    tr = "".join(f'<tr><td>{e(d)}</td><td>{e(("第" + r + "拍") if r else "")}</td><td>' + (f'<a href="/h/{e(k)}">{e(res)}</a>' if k else e(res)) + "</td></tr>" for d, r, res, k in rows)
+    return (f'<section class="box"><h2>{e(c)}歷次法拍紀錄</h2><table class="tbl"><tr><th>開標日</th><th>拍次</th><th>結果</th></tr>{tr}</table>'
+            '<p class="note" style="text-align:left">同社區其他物件，依透明房訊整理的法院公告；開標日為民國年，實際以法院公告為準。</p></section>')
+
+# 我們頻道影片的 VideoObject（上傳日期從 YouTube 頁面取一次，存 data/video_dates.json）
+try: VIDEO_DATES = json.load(open("data/video_dates.json", encoding="utf-8"))
+except Exception: VIDEO_DATES = {}
+def video_ld(x):
+    return [{"@context": "https://schema.org", "@type": "VideoObject", "name": t, "description": t, "thumbnailUrl": [f"https://i.ytimg.com/vi/{v}/hqdefault.jpg"],
+             "uploadDate": VIDEO_DATES[v], "embedUrl": f"https://www.youtube.com/embed/{v}", "url": f"https://www.youtube.com/watch?v={v}"}
+            for v, t in VIDEOS.get(x["編號"], [])[:3] if v in VIDEO_DATES]
 
 def detail_page(x):
     inf = dict(x.get("資訊", {}))
@@ -1082,16 +1343,16 @@ def detail_page(x):
     sim = related_box(x, comm, area)
     cc = city_of(x)
     body = (f'<nav class="bc"><a href="/">首頁</a> › ' + (f'<a href="/{cc[0]}">{e(cc[3])}</a> › ' if cc else "") + f'<a href="/area/{slug(area)}">{e(area)}法拍屋</a> › {e(x["類型"])}</nav>'
-            f'<section class="box"><h1>{e(h1)}</h1><p>{e(x["地址"])}</p>' + (f'<p>{e(lead)}</p>' if lead else "") + f'<div>{tags}</div>{countdown(x)}<div class="price">{pr}</div>{gal}</section>{video_box(x)}'
+            f'<section class="box"><h1>{e(h1)}</h1><p>{e(x["地址"])}</p>' + (f'<p>{e(lead)}</p>' if lead else "") + plain_box(x) + f'<div>{tags}</div>{countdown(x)}<div class="price">{pr}</div>{gal}</section>{video_box(x)}'
             f'<section class="box" id="tools" data-price="{price_num(x["價格"])}" data-addr="{e(x["地址"])}" data-map="{e(map_query(x))}" data-id="{e(x["編號"])}"></section>'
             f'<section class="box"><h2>物件資料</h2>{top}</section>'
             + (f'<section class="box"><h2>詳細資料</h2>{det}</section>' if det else "")
-            + (f'<section class="box"><h2>坪數說明</h2>{size}</section>' if size else "") + srows + haunt_box(x) + nsec + (f'<section class="box"><h2>周邊環境</h2><p><a class="btn" href="/map?id={e(x["編號"])}">在地圖上看周邊</a>　附近的捷運、學校、市場與其他法拍物件</p></section>' if x["編號"] in MAP_IDS else "") + faq_html(item_faq(x)) + f'<p class="note">本頁由 {e(NAME)}整理，資料來源：透明房訊（{e(UPDATED)} 更新），實際內容以法院公告為準。</p>' + contact_box() + sim)
+            + (f'<section class="box"><h2>坪數說明</h2>{size}</section>' if size else "") + check_box(x) + srows + comm_hist_box(x) + haunt_box(x) + nsec + (f'<section class="box"><h2>周邊環境</h2><p><a class="btn" href="/map?id={e(x["編號"])}">在地圖上看周邊</a>　附近的捷運、學校、市場與其他法拍物件</p></section>' if x["編號"] in MAP_IDS else "") + faq_html(item_faq(x)) + f'<p class="note">本頁由 {e(NAME)}整理，資料來源：透明房訊（{e(UPDATED)} 更新），實際內容以法院公告為準。</p>' + contact_box() + sim)
     ld = [ORG,
           {"@context": "https://schema.org", "@type": "RealEstateListing", "name": (f"{comm}法拍屋｜{addr}" if comm else f"{addr}法拍屋"), "url": f'{SITE}/h/{x["編號"]}', "description": desc,
-           "image": ph[:6] or None, "dateModified": UPDATED.replace(" ", "T") + ":00+08:00",
+           "image": ph[:6] or None, "dateModified": _mod(x),
            "offers": {"@type": "Offer", "price": price_num(x["價格"]), "priceCurrency": "TWD", "availability": "https://schema.org/InStock", "seller": {"@id": SITE + "/#org"}},
-           "about": {"@type": "Place", "name": addr, "address": {"@type": "PostalAddress", "streetAddress": addr, "addressCountry": "TW"}}},
+           "about": {"@type": "Place", "name": addr, "address": {"@type": "PostalAddress", "streetAddress": addr, "addressCountry": "TW"}}, **({"additionalProperty": check_props(x)} if check_props(x) else {})},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"},
               {"@type": "ListItem", "position": 2, "name": area + "法拍屋", "item": f"{SITE}/area/{slug(area)}"},
@@ -1101,6 +1362,7 @@ def detail_page(x):
         bl.insert(1, {"@type": "ListItem", "position": 2, "name": cc[3], "item": f"{SITE}/{cc[0]}"})
         for i, it in enumerate(bl, 1): it["position"] = i
     if haunt_qa(x) + item_faq(x): ld.append(faq_ld(haunt_qa(x) + item_faq(x)))
+    ld.extend(video_ld(x))
     for o in ld:
         for k in [k for k, v in o.items() if v is None]: del o[k]
     # 2026-11-28 Anna「Line 加入詢問 不用顯示帳號 應該是直覺一鍵式加入」：按鈕改直接開 lin.ee 加好友，同時把「我想問這間＋網址」複製起來，加完貼上就好
@@ -1468,7 +1730,7 @@ def area_page(a, xs):
     crumb = f'<a href="/{city[0]}">{e(city[3])}</a> › ' if plus and city else ""
     body = (f'<nav class="bc"><a href="/">首頁</a> › {crumb}{e(a)}法拍屋</nav><h1>{e(a[2:] or a)}法拍屋｜{e(a)}法拍物件整理（{len(xs)}件）</h1>' + (f'<p class="lead"><strong>{e(plus[0])}</strong></p>' if plus else "") + f'<p>{e(intro)}</p>' + (plus[1] if plus else "") +
             f'<p>{e(a)}法拍屋代標、產權調查與點交評估，可電話或 LINE 諮詢。</p>{soon}{comm_links(lambda g, a=a: any(area_of(x) == a for x in g["cur"]), a + "社區法拍屋")}{tag_links(a)}' + (f'<section class="box"><h2>{e(a)}地圖找法拍屋</h2><iframe src="/map?embed=1#area-{slug(a)}" title="{e(a)}地圖找法拍屋" loading="lazy" style="width:100%;height:420px;border:0;border-radius:6px"></iframe><p><a href="/map#area-{slug(a)}">開大地圖看{e(a)}</a></p></section>' if a in MAP_AREAS else "") + f'<h2>{e(a)}全部法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(xs))}</div>' + (plus[2] if plus else "") + faq_html(plus[3] if plus else list_faq(a + "法拍屋", xs)) + (plus[4] if plus else "") + contact_box())
-    ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{a}法拍屋", "url": f"{SITE}/area/{slug(a)}", "description": desc, "inLanguage": "zh-TW", "dateModified": UPDATED.replace(" ", "T") + ":00+08:00"},
+    ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{a}法拍屋", "url": f"{SITE}/area/{slug(a)}", "description": desc, "inLanguage": "zh-TW", "dateModified": _modmax(xs)},
           {"@context": "https://schema.org", "@type": "ItemList", "name": f"{a}法拍屋", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(xs)]}, faq_ld(plus[3] if plus else list_faq(a + "法拍屋", xs))]
     if plus:
         bl = [{"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"}] + ([{"@type": "ListItem", "position": 2, "name": city[3], "item": f"{SITE}/{city[0]}"}] if city else []) + [{"@type": "ListItem", "position": 3 if city else 2, "name": f"{a}法拍屋", "item": f"{SITE}/area/{slug(a)}"}]
@@ -1533,7 +1795,7 @@ def city_page(slug_, short, prefixes, kw, scope):
             f'<section class="box" id="faq"><h2>{e(kw)}常見問題</h2>{fh}</section>'
             f'<section class="box areas"><h2>其他地區</h2>{others}</section>' + know_box() + contact_box())
     ld = [ORG,
-          {"@context": "https://schema.org", "@type": "CollectionPage", "name": kw, "url": f"{SITE}/{slug_}", "description": desc, "inLanguage": "zh-TW", "dateModified": UPDATED.replace(" ", "T") + ":00+08:00"},
+          {"@context": "https://schema.org", "@type": "CollectionPage", "name": kw, "url": f"{SITE}/{slug_}", "description": desc, "inLanguage": "zh-TW", "dateModified": _modmax(xs)},
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
           {"@context": "https://schema.org", "@type": "ItemList", "name": kw, "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(xs[:50])]},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -1611,6 +1873,7 @@ def about_page():
             f'<p>{e(INTRO)}</p><p>本站每天更新法拍物件，實際內容以法院拍賣公告為準。</p>'
             '<section class="box"><h2>我們的團隊</h2><p>黃先生 Pitt 與林小姐 Anna 夫妻雙人顧問，協助產權調查、現場勘查、標價評估、投標、點交與交屋。</p>'
             f'<p>經紀業：{e(COMPANY)}。<a href="/cases">看代標成交案例</a></p></section>'
+            + why_us_box() +
             '<section class="box"><h2>我們提供的服務</h2><ul><li>全程代標：2% 起，實際依案件報價</li></ul><p><a href="/fees">查看服務項目與收費說明</a></p></section>'
             f'<section class="box"><h2>聯絡我們</h2><ul><li>林小姐 Anna：{e(PHONE_A)}</li><li>黃先生 Pitt：{e(PHONE_P)}</li><li>LINE@：<a href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">一鍵加入好友</a></li><li>服務範圍：全台都有服務</li><li>{e(COMPANY)}</li></ul></section>'
             f'<section class="box" id="faq"><h2>常見問題</h2>{fh}</section>' + know_box() + contact_box())
@@ -1622,27 +1885,31 @@ try: SOLD = json.load(open("data/sold.json", encoding="utf-8"))   # 透明房訊
 except Exception: SOLD = {}
 
 def gone_page(k, v):
-    """已從列表消失的物件：保留網址（不讓 Google、FB 舊連結變 404），標示已下架並導到同社區／同區現有物件。
-    2026-11-19：有社區名的下架頁保留收錄並放進 sitemap（社區名＋凶宅／法拍的查詢拍完還是有人搜）；沒社區名的才 noindex"""
-    addr, area = v.get("addr", ""), (v.get("area", "").split("-")[0])
-    x = {"編號": k, "地址": addr, "區域": v.get("area", ""), "類型": v.get("type", ""), "資訊": {"社區/大樓": v.get("comm") or next((g["name"] for g in community_groups().values() if (k, v) in g["past"]), "")}}
-    rows = kv([("案名／地址", addr), ("地區", area), ("最後拍次", ("第%s拍" % v["rd"]) if v.get("rd") else ""), ("最後開標日期", v.get("date", "")),
-               ("最後底價", re.sub(r"^售", "", v.get("ptxt", ""))), ("下架日期", v.get("gone", ""))])
+    """2026-12-04 結案紀錄頁（只放 HW＝透明房訊資料）：頁首「本件已結束」＋結束原因（有開標結果才寫），同社區／同區待拍案。
+    首頁、列表不放；收錄並進 sitemap。標題、摘要不放凶宅字樣"""
+    clean = lambda t: re.sub(r"[【\[(（]?[凶兇]宅[】\])）]?", "", str(t)).strip()
+    addr, area = clean(v.get("addr", "")), (v.get("area", "").split("-")[0])
+    x = {"編號": k, "地址": addr, "區域": v.get("area", ""), "類型": v.get("type", ""), "價格": v.get("ptxt", ""), "資訊": {"社區/大樓": v.get("comm") or next((g["name"] for g in community_groups().values() if (k, v) in g["past"]), "")}}
     sd = SOLD.get(k) or {}
-    tag = "已" + sd["status"] if sd.get("status") else "已下架"
-    gone_msg = (f"這筆物件依透明房訊開標結果，已於 {sd.get('date', '')} {sd['status']}，實際結果以法院公告為準。" if sd.get("status")
-                else "這筆物件已從列表下架，可能已拍定、停拍或撤回，實際結果請以法院公告為準。")
-    body = (f'<nav class="bc"><a href="/">首頁</a> › <a href="/area/{slug(area)}">{e(area)}法拍屋</a> › {tag}物件</nav>'
-            f'<section class="box"><h1>{e(addr)}（{tag}）</h1><p>{e(gone_msg)}下面可以看同社區與附近其他現有物件，歡迎 LINE@ 或電話詢問。</p>{rows}'
-            f'<p><a class="btn line" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">LINE 詢問</a> <a class="btn" href="tel:0918313888">電話洽詢</a> <a class="btn" href="/area/{slug(area)}">看{e(area)}現有物件</a></p></section>'
-            + related_box(x, _comm(x), area))
+    st = sd.get("status", "")
+    reason = (f"依透明房訊開標結果，本件已於 {sd.get('date', '')} {st}。" if st else "本件已不在待拍名單。") + "實際結果以法院公告為準。"
+    rows = kv([("案名／地址", addr), ("地區", area), ("結束原因", st), ("最後拍次", ("第%s拍" % v["rd"]) if v.get("rd") else ""), ("最後開標日期", v.get("date", "")),
+               ("最後底價", re.sub(r"^售", "", v.get("ptxt", ""))), ("從待拍名單移除", v.get("gone", ""))])
     comm = _comm(x)
-    if not comm:   # 下架頁來源欄常沒有社區名，改從案名的【】取；排除「頂加」「捷運」「店面」這類不是社區名的字
+    if not comm:   # 來源欄常沒有社區名，改從案名的【】取；排除「頂加」「捷運」「店面」這類不是社區名的字
         m = re.search(r"【([^】]{2,12})】", addr)
         if m and not re.search(r"樓|頂|加蓋|增建|捷運|站|店|車位|透天|邊間|電梯|公園|學區|近|坪|景觀|兇|凶|法拍|點交|持分|別墅|土地|廠|整棟|全棟", m.group(1)): comm = m.group(1)
-    if comm:
-        return page(f"{comm}法拍屋｜{addr}（{tag}）｜{NAME}", f"{comm}（{addr}）法拍物件已下架，可能已拍定、停拍或撤回，結果以法院公告為準；可查看{comm}與{area}其他現有法拍屋。", f"/h/{k}", body)
-    return page(f"{addr}（已下架）｜{area}法拍屋｜{NAME}", f"{addr}已從法拍物件列表下架，結果以法院公告為準；可查看{area}其他現有法拍屋。", f"/h/{k}", body).replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow")
+    tag = "已" + st if st else "已結束"
+    if area in {area_of(y) for y in ITEMS}: al, an = f"/area/{slug(area)}", f"{area}法拍屋"   # 該區沒有待拍就沒有區頁，改連縣市頁
+    else:
+        cc = next((c for c in CITIES if area[:2] in c[2] and c[0] != "greater-taipei"), None)
+        al, an = (f"/{cc[0]}", cc[3]) if cc else ("/list", "法拍物件列表")
+    body = (f'<nav class="bc"><a href="/">首頁</a> › <a href="{al}">{e(an)}</a> › 結案紀錄</nav>'
+            f'<section class="box"><p class="note" style="font-weight:600">本件已結束</p><h1>{e(addr)}（{e(tag)}）</h1><p>{e(reason)}下面是同社區與附近正在待拍的物件。</p>{rows}'
+            f'<p><a class="btn line" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">LINE 詢問</a> <a class="btn" href="tel:0918313888">電話洽詢</a> <a class="btn" href="{al}">看{e(an)}待拍物件</a></p></section>'
+            + (related_box(x, comm, area) if al.startswith("/area/") else re.sub(r'<a href="/area/' + re.escape(slug(area)) + r'">[^<]*</a>', "", related_box(x, comm, area))))
+    name = f"{comm}法拍屋｜{addr}" if comm else f"{addr}法拍屋"
+    return page(f"{name}（{tag}）｜{NAME}", f"{name}：本件已結束。{reason}可查看{comm or area}其他待拍法拍屋。", f"/h/{k}", body)
 
 GONE_URLS = []
 HH_NOMATCH = []
@@ -1682,6 +1949,28 @@ def write_gone(cur_ids, keep_days=365):   # 2026-11-21 Google 建議轉址與舊
         return max(x[0] for x in live)
     HH_NOMATCH.clear()
     LIVE_AREAS = {area_of(x) for x in ITEMS}
+    CG = community_groups()
+    _bad = r"樓|頂|加蓋|增建|捷運|站|店|車位|透天|邊間|電梯|公園|學區|近|坪|景觀|兇|凶|法拍|點交|持分|別墅|土地|廠|整棟|全棟"
+    def _comm_name(v):
+        c = re.sub(r"[（(].*$", "", v.get("comm") or "").strip()
+        if not c:
+            m = re.search(r"【([^】]{2,12})】", v.get("addr", ""))
+            if m and not re.search(_bad, re.sub(r"大樓$|大廈$", "", m.group(1))): c = m.group(1)
+        return c
+    def _hh_area(v):
+        a = str(v.get("area", "")).split("-")[0]
+        cc = next((c for c in CITIES if a[:2] in c[2] and c[0] != "greater-taipei"), None)
+        return f"/area/{slug(a)}" if a in LIVE_AREAS else (f"/{cc[0]}" if cc else "/")
+    def _v2_to(k2, v):
+        c = _comm_name(v); city = str(v.get("area", ""))[:2]
+        if not c: return ""
+        new = sorted((x for x in ITEMS if community_of(x) == c and area_of(x)[:2] == city), key=date_key)
+        if new: return "/h/" + new[0]["編號"]
+        ck = f"{city}-{_safe(c)}"
+        if ck in CG: return f"/c/{slug(ck)}"
+        for ck2, cg in CG.items():   # 社區頁裡本來就列了這件
+            if any(k3 == k2 for k3, _ in cg["past"]): return f"/c/{slug(ck2)}"
+        return ""
     for k in EXCL_IDS - set(seen): red.append(f'/h/{k} / 301')
     for k, v in seen.items():
         if k in EXCL_IDS or str(v.get("area", ""))[:2] in EXCL_CITY:
@@ -1689,14 +1978,30 @@ def write_gone(cur_ids, keep_days=365):   # 2026-11-21 Google 建議轉址與舊
         if k in cur_ids or not v.get("addr"): continue
         if k.startswith("HH"):   # 只轉到「同一件」（門牌＋樓層對得上）；舊的 twin 也要過這關
             tw = _hw_twin(v)
-            if tw: red.append(f'/h/{k} /h/{tw} 301'); continue
+            if tw and tw in cur_ids: red.append(f'/h/{k} /h/{tw} 301'); continue
+            if tw:
+                to = _v2_to(tw, seen.get(tw) or {}) or _v2_to(k, v)
+                if to: red.append(f'/h/{k} {to} 301')
+                HH_NOMATCH.append((k, v.get("addr", ""), v.get("area", ""), to or "404"))
+                continue
         elif v.get("twin") in cur_ids:
             red.append(f'/h/{k} /h/{v["twin"]} 301'); continue
+        if k.startswith("HH"):   # 華國峰刊登：不管下架多久都照同一順序（舊網址還有人點）
+            to = _v2_to(k, v)
+            if to: red.append(f'/h/{k} {to} 301')
+            HH_NOMATCH.append((k, v.get("addr", ""), v.get("area", ""), to or "404")); continue
         if not v.get("gone"): continue
         try:
             if (_today() - datetime.date.fromisoformat(v["gone"])).days > keep_days: continue
         except ValueError: continue
-        if k.startswith("HH"):   # 2026-11-30 Anna 選 C：對不到我們物件的華國峰刊登不再產生頁面，301 到同區列表；該區沒物件就到縣市頁，再沒有才到首頁（來源資料保留不刪）
+        if k.startswith("HW"):   # 2026-12-04 SEO 深入研究：HW 結束後保留結案紀錄頁（透明房訊資料），收錄、進 sitemap
+            write(f"site/h/{k}.html", gone_page(k, v)); n += 1
+            GONE_URLS.append((f"/h/{k}", 0.4, v.get("gone", ""))); continue
+        to = _v2_to(k, v)   # 2026-12-04 v2：透明房訊和華國峰刊登都一樣，對不到新案或社區頁就 404
+        if to: red.append(f'/h/{k} {to} 301')
+        if k.startswith("HH"): HH_NOMATCH.append((k, v.get("addr", ""), v.get("area", ""), to or "404"))
+        continue
+        if k.startswith("HH"):   # 2026-11-30 Anna 選 C（12/04 v2 停用）：對不到我們物件的華國峰刊登不再產生頁面，301 到同區列表；該區沒物件就到縣市頁，再沒有才到首頁（來源資料保留不刪）
             a = str(v.get("area", "")).split("-")[0]
             cc = next((c for c in CITIES if a[:2] in c[2] and c[0] != "greater-taipei"), None)
             to = f"/area/{slug(a)}" if a in LIVE_AREAS else (f"/{cc[0]}" if cc else "/")
@@ -1715,7 +2020,13 @@ def lastmod(x):
     return d if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) else ""
 
 WRITTEN = set()
+def _line_src(path):
+    q = path.replace("\\", "/")
+    return "首頁" if q == "site/index.html" else "h" if q.startswith("site/h/") else "area" if q.startswith("site/area/") else ""
+
 def write(path, s):
+    _src = _line_src(path)   # 2026-12-04 LINE@ 按鈕加 data-src（h／首頁／area），/api/click 分來源計數
+    if _src and isinstance(s, str): s = re.sub(r'<a ((?:(?!data-src)[^>])*?href="https://lin\.ee/Y2bGSIB")', lambda m: f'<a data-src="{_src}" ' + m.group(1), s)
     WRITTEN.add(os.path.normpath(path))
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     open(path, "w", encoding="utf-8").write(s)
@@ -1918,6 +2229,194 @@ def map_files():
     write("site/i/map.html", render("internal", "/i/map.json", gate))
     print("地圖找法拍屋：公開", len(rows), "件；內部版 /i/map（含備註，無座標", miss, "件）")
 
+# ---------- 2026-12-03 營運總管＋SEO 組：/urban 都更、危老潛力法拍屋（資料：謄本清冊組 data/urban_web.json，透明房訊） ----------
+# 規則：只寫「可能符合」「潛力」，不寫會都更、必漲；附法規出處；開標前 2 天（含）不露出；使用分區查不到寫「待查」；土地坪數空白寫「土地持分待謄本核對」
+try:
+    _UW = json.load(open("data/urban_web.json", encoding="utf-8"))
+    URBAN_DATE = _UW.get("判斷日期", "")
+    URBAN = {r["hw"]: r for r in _UW.get("案件", [])}
+except Exception:
+    URBAN_DATE, URBAN = "", {}
+URBAN_LINKS = [("內政部國土管理署 都市更新入口網", "https://twur.nlma.gov.tw/"), ("新北市政府都市更新處", "https://www.uro.ntpc.gov.tw/")]
+URBAN_NOTE = "都更、危老要看基地大小、容積和鄰地整合，不是老房子就會增值。是否劃入更新單元、能否重建，以各縣市都更主管機關公告與審議為準。"
+
+def _urban_ok(x):
+    """雷達有、開標日至少還有 3 天（有效廣告期）"""
+    if x["編號"] not in URBAN or not live(x): return False
+    t = _today() + datetime.timedelta(days=3); tk = (t.year - 1911) * 10000 + t.month * 100 + t.day
+    dk = date_key(x)
+    return is_ying(x) or dk == 99999999 or dk >= tk
+
+def urban_items(): return [x for x in ITEMS if _urban_ok(x)]
+
+def _urban_slug_map(xs):
+    """區頁網址：去掉「區」的短名（永和、板橋），跨縣市同名時加縣市（台北中山區、基隆中山區）"""
+    areas = sorted({area_of(x) for x in xs})
+    short = {a: re.sub(r"^(台北|新北|桃園|台中|台南|高雄|基隆|新竹|苗栗|彰化|南投|雲林|嘉義|屏東|宜蘭|花蓮|台東)(縣|市)?", "", a) for a in areas}
+    short = {a: (n[:-1] if n.endswith("區") and len(n) > 2 else n) for a, n in short.items()}
+    cnt = {}
+    for n in short.values(): cnt[n] = cnt.get(n, 0) + 1
+    return {a: (n if cnt[n] == 1 else a) for a, n in short.items()}
+
+def urban_cell(x):
+    r = URBAN[x["編號"]]
+    land = f'土地 {r["土地坪"]:g} 坪' if r.get("土地坪") else "土地持分待謄本核對"
+    zone = r.get("使用分區") or "待查"
+    laws = "、".join(f'<a href="{e(l["網址"])}" target="_blank" rel="noopener">{e(l["名稱"])}{e(l["條號"])}</a>' for l in (r.get("法規出處") or [])[:2])
+    need = "、".join((r.get("還要看") or [])[:3])
+    return (f'<div class="ub">{card(x)}<div class="ubx"><p class="ubt">{e(r.get("題材類型", ""))}</p>'
+            f'<p>屋齡 {e(str(r.get("屋齡", "")))} 年｜{e(land)}｜使用分區 {e(zone)}</p>'
+            f'<p>基地大小：{e(r.get("基地大小") or "公告未載明")}（要不要整合鄰地，待謄本核對）</p>'
+            f'<p>{e(r.get("題材理由", ""))}</p>' + (f'<p class="ubn">還要看：{e(need)}</p>' if need else "")
+            + (f'<p class="ubn">法規：{laws}</p>' if laws else "") + '</div></div>')
+
+URBAN_CSS = ('<style>.ub{display:flex;flex-direction:column;gap:8px}.ubx{font-size:14px;color:#334;background:#f6f4ef;border-radius:10px;padding:10px 12px}'
+             '.ubx p{margin:2px 0}.ubt{font-weight:700;color:#12324f}.ubn{color:#5b6875;font-size:13px}.ubx a{color:#12324f}'
+             '.unote{background:#fff7d6;border-left:4px solid #e0b400;padding:10px 14px;border-radius:6px}</style>')
+
+URBAN_FAQ = [
+    ("法拍老公寓可以參加都更嗎？", "得標並完成過戶後就是所有權人，可以依都市更新條例參與。但這間房子是否劃入更新單元、能不能整合成功，要看各縣市都更主管機關的公告與審議，買之前先查清楚。"),
+    ("都更和危老差在哪裡？", "都更依都市更新條例，以更新單元整合，依劃定方式需要過半到五分之四的所有權人同意；危老依都市危險及老舊建築物加速重建條例，針對合法建築物，須經結構安全評估，且要全體所有權人同意。"),
+    ("怎麼查一間房子在不在都更範圍裡？", "到內政部國土管理署都市更新入口網，或房子所在縣市的都更處網站查詢已劃定的更新地區與案件。本頁每件附的法規出處可以對照條文。"),
+    ("買法拍屋等都更，要注意哪些風險？", "先看土地有沒有一起拍、是不是持分、有沒有頂樓加蓋或增建、是否點交。基地太小時單獨重建效益有限，要看鄰地能不能整合；這些我們投標前都會幫你核對。"),
+    ("法拍屋得標後，原屋主的都更權利會跟著轉移嗎？", "整理中。這題涉及法律，內容確認後再補上，想先了解可以傳案號到 LINE@ 問我們。"),
+]
+
+def urban_page(path, h1, title, desc, xs, groups, crumb2=None, faq=None):
+    low = min((price_num(x["價格"]) for x in xs if price_num(x["價格"])), default=0)
+    intro = (f"本頁列出{crumb2 or '各地'}屋齡 30 年以上、目前待拍、可能符合都更或危老條件的法拍屋 {len(xs)} 件"
+             + (f"，最低底價 {low / 10000:,.0f} 萬" if low else "") + f"。資料來源：透明房訊，題材判斷日 {URBAN_DATE}。")
+    cards = "".join(f'<h2 id="{e(g_id)}">{e(g)}（{len(gx)}件）</h2>' + (sub or "") + f'<div class="grid">{"".join(urban_cell(x) for x in ph_first(gx))}</div>' for g_id, g, sub, gx in groups if gx)
+    links = "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a></li>' for n, u in URBAN_LINKS)
+    faq = faq or URBAN_FAQ
+    bc = f'<a href="/">首頁</a> › ' + (f'<a href="/urban">都更危老潛力法拍屋</a> › {e(crumb2)}都更潛力' if crumb2 else "都更危老潛力法拍屋")
+    body = (URBAN_CSS + f'<nav class="bc">{bc}</nav><h1>{e(h1)}</h1><p>{e(intro)}</p><p class="unote">{e(URBAN_NOTE)}</p>' + cards
+            + f'<section class="box"><h2>都更、危老條件去哪裡查</h2><p>獎勵與程序會隨法規和各縣市規定調整，以官方公告為準：</p><ul>{links}</ul>'
+            + '<p>每件的「產權健檢」與投標前要看的事，見 <a href="/learn">法拍小教室</a>。</p></section>'
+            + faq_html(faq) + contact_box())
+    crumbs = [{"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "都更危老潛力法拍屋", "item": SITE + "/urban"}]
+    if crumb2: crumbs.append({"@type": "ListItem", "position": 3, "name": f"{crumb2}都更潛力法拍屋", "item": SITE + path})
+    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": SITE + path, "description": desc[:150], "inLanguage": "zh-TW",
+           "publisher": {"@id": SITE + "/#org"}, "dateModified": _modmax(xs)},
+          {"@context": "https://schema.org", "@type": "ItemList", "name": h1, "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(xs[:100])]},
+          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs}, faq_ld(faq)]
+    return page(title, desc, path, body, ld, SITE + "/og.jpg")
+
+def urban_pages():
+    """回傳 [(路徑, 件數)]；區頁 3 件以上才開（SEO 組：避免薄頁）"""
+    xs = urban_items()
+    if not xs: return []
+    by = {}
+    for x in xs: by.setdefault(area_of(x), []).append(x)
+    sm = _urban_slug_map(xs)
+    out = []
+    order = ["台北", "新北", "桃園"]
+    cities = sorted({a[:2] for a in by}, key=lambda c: (order.index(c) if c in order else 9, c))
+    groups = []
+    for c in cities:
+        cx = [x for a, v in by.items() if a[:2] == c for x in v]
+        subs = [a for a in sorted(by) if a[:2] == c and len(by[a]) >= 3]
+        sub = ('<p class="areas">' + "".join(f'<a href="/urban/{slug(sm[a])}">{e(sm[a])}都更潛力（{len(by[a])}）</a>' for a in subs) + '</p>') if subs else ""
+        groups.append((c, _CITY_FULL.get(c, c), sub, cx))
+    os.makedirs("site/urban", exist_ok=True)
+    write("site/urban.html", urban_page("/urban", "都更、危老潛力法拍屋", "都更危老潛力法拍屋｜全台老公寓、透天法拍清單（每日更新）｜" + NAME,
+                                        "全台屋齡 30 年以上的待拍法拍公寓與透天，依區整理底價、拍次、開標日，附都更、危老條件說明與法規出處。是否劃入更新單元，以各縣市都更處公告為準。", xs, groups))
+    out.append(("/urban", len(xs)))
+    for a, ax in by.items():
+        if len(ax) < 3: continue
+        n = sm[a]
+        faq = [(f"{n}有幾件都更、危老潛力法拍屋？", f"目前 {len(ax)} 件，都是屋齡 30 年以上、待拍的公寓或透天；每件的題材理由和法規出處都列在上面，是否能都更以主管機關公告為準。"),
+               (f"{n}的都更、危老條件去哪裡查？", "到內政部國土管理署都市更新入口網或當地縣市都更處網站查詢；本頁每件附的法規條號可以對照。"),
+               URBAN_FAQ[3]]
+        write(f"site/urban/{n}.html", urban_page(f"/urban/{slug(n)}", f"{n}都更潛力法拍屋", f"{n}都更潛力法拍屋｜{n}老公寓、透天法拍清單與都更條件｜{NAME}",
+                                               f"{a}屋齡 30 年以上的待拍法拍公寓與透天 {len(ax)} 件，附都更、危老條件與法規出處。是否劃入更新單元，以都更處公告為準。", ax, [(a, a, "", ax)], crumb2=n, faq=faq))
+        out.append((f"/urban/{slug(n)}", len(ax)))
+    # SEO 組：區頁關掉（不到 3 件）時 301 回 /urban，不留 404；開過的區頁記在 data/urban_slugs.json（每日排程會 commit data/）
+    try: ever = set(json.load(open("data/urban_slugs.json", encoding="utf-8")))
+    except Exception: ever = set()
+    cur = {u for u, _ in out if u != "/urban"}
+    json.dump(sorted(ever | cur), open("data/urban_slugs.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    gone = sorted(ever - cur)
+    if gone: open("site/_redirects", "a", encoding="utf-8").write("".join(f"{u} /urban 301\n" for u in gone))
+    print("都更危老專區：", len(xs), "件；區頁", len(cur), "個；關掉轉址", len(gone), "個")
+    return out
+
+
+# ---------- 2026-12-03 SEO 組：/learn/title-check 產權健檢 9 項指南（和物件頁健檢區塊同名同順序） ----------
+TITLE_CHECK = [
+    ("土地是否一起拍", "拍賣公告的「拍賣標的」、土地謄本標示部", "只拍建物、不拍土地，或只拍土地",
+     "看拍賣公告列出的標的，土地和建物是不是都在裡面。只拍建物的案子，得標後可能和地主有使用土地的爭議，銀行也多半不承作貸款。"),
+    ("持分", "拍賣公告「權利範圍」欄、謄本所有權部", "權利範圍不是「全部」（例如 1/4）",
+     "權利範圍寫「全部」才是整間。持分案的其他共有人有優先承買權，也很難點交、很難貸款；「公同共有 1/1、權利範圍全部」是整筆拍賣，不算持分。"),
+    ("建物登記（含未保存）", "拍賣公告建物附表、建物謄本", "未辦保存登記的建物或增建",
+     "附表若有「未保存登記」或增建，代表那部分沒有權狀，不能單獨過戶，也可能被查報拆除。使用面積看起來大，要分清楚哪些有登記。"),
+    ("他項權利", "謄本他項權利部", "公告載明某項權利「不塗銷」或得標人須承受",
+     "抵押權等多數權利，拍定後由法院囑託塗銷；但公告若寫某項權利不塗銷、或有租約、地上權須承受，得標後就跟著房子走，要算進成本。"),
+    ("查封／限制登記", "謄本其他登記事項", "預告登記、假處分等其他限制登記",
+     "法院查封、假扣押通常拍定後一併塗銷。若還有預告登記等其他限制，要看公告怎麼處理，投標前問清楚。"),
+    ("使用分區", "土地謄本、都市計畫土地使用分區證明", "工業區、農業區等不得作住宅使用的分區",
+     "分區決定這塊地能做什麼。工業區、農業區的房子不得作住宅使用，貸款與轉手都較難；住宅區、商業區最單純。"),
+    ("屋齡與結構", "建物謄本的建築完成日期、主要建材", "屋齡老、無電梯、疑似海砂屋或結構問題",
+     "屋齡和結構影響貸款年限、修繕費和耐震。老屋要預留修繕預算，必要時做結構或氯離子檢測。"),
+    ("基地大小／鄰地整合", "土地謄本面積、權利範圍、地籍圖", "基地很小、形狀不完整",
+     "基地太小時，單獨重建可能蓋不出比現在更多的樓地板，效益有限，要看能不能和鄰地一起整合。"),
+    ("都更／危老潛力", "建物謄本屋齡、使用分區、各縣市都更處公告", "以為老房子就一定能都更",
+     "屋齡 30 年以上可能符合危老的屋齡條件，但還要經結構安全評估、全體所有權人同意；都更要看是否劃入更新單元和同意比例。實際能否重建，以主管機關審議為準。"),
+]
+TITLE_CHECK_LAWS = [("都市危險及老舊建築物加速重建條例", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070249"),
+                    ("都市更新條例", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070008")]
+
+def title_check_page():
+    path = "/learn/title-check"
+    t = "法拍屋產權健檢：投標前要看的 9 件事"
+    lead = ("法拍屋投標前，要對照法院拍賣公告和土地、建物謄本，檢查 9 件事：土地有沒有一起拍、持分、建物有沒有登記、他項權利、"
+            "查封與限制登記、使用分區、屋齡與結構、基地大小與鄰地整合，以及都更、危老潛力。")
+    rows = "".join(f"<tr><td>{e(a)}</td><td>{e(w)}</td><td>{e(r)}</td></tr>" for a, w, r, _ in TITLE_CHECK)
+    secs = "".join(f'<section class="box"><h2>{i + 1}. {e(a)}：要看什麼？</h2><p><b>在哪裡看：</b>{e(w)}</p><p><b>危險訊號：</b>{e(r)}</p><p>{e(d)}</p></section>'
+                   for i, (a, w, r, d) in enumerate(TITLE_CHECK))
+    laws = "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a>（全國法規資料庫）</li>' for n, u in TITLE_CHECK_LAWS)
+    body = (f'<nav class="bc"><a href="/">首頁</a> › <a href="/learn">法拍小教室</a> › 產權健檢</nav><h1>{e(t)}</h1><p>{e(lead)}</p>'
+            f'<section class="box"><h2>9 項一次看</h2><table><tr><th>項目</th><th>在哪裡看</th><th>危險訊號</th></tr>{rows}</table></section>'
+            + secs
+            + f'<section class="box"><h2>法規出處</h2><ul>{laws}</ul><p>資料來源：司法院法拍公告、地政事務所謄本。最後更新：{e(UPDATED[:10])}。</p>'
+            + '<p>作者：Pitt &amp; Anna 104法拍網團隊（財欣不動產管理顧問有限公司），<a href="/about">認識我們</a>。</p></section>'
+            + f'<p style="color:#666;font-size:13px">{e(LEARN_NOTE)}</p>'
+            + '<section class="box"><h2>想知道某一件的健檢結果？</h2><p>每件物件頁都有「產權健檢（依法院公告整理）」，完整健檢請傳案號給我們。</p>'
+            + f'<p><a class="btn line" data-ck="1" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">要完整健檢 → 傳到 LINE@</a><a class="btn" href="/urban">都更危老潛力法拍屋</a></p></section>')
+    faq = [(f"{a}要看什麼？", d) for a, _, _, d in TITLE_CHECK]
+    ld = [{"@context": "https://schema.org", "@type": "Article", "headline": t, "description": lead[:150], "inLanguage": "zh-TW",
+           "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"}, "mainEntityOfPage": SITE + path}, faq_ld(faq)]
+    return page(f"法拍屋怎麼看謄本？產權健檢 9 項清單（含都更潛力判斷）｜{NAME}", lead[:150], path, body, ld)
+
+
+# ---------- 2026-12-03 營運總管（Anna：「我們要有過人本事」）：首頁與 /about「為什麼找我們」六項，每項附證據，數字從資料帶 ----------
+TRACK_N, TRACK_DATE = 14, "12/03"   # 上架助手\data\拍況\追蹤清單.md「- 」開頭的行數；網站組每次推版時更新（GitHub 讀不到本機檔）
+CHECK_SAMPLE = "HW197870"           # 東南街健檢樣本（客人版）
+def why_items():
+    ids = {x["編號"] for x in ITEMS}
+    n_wait = sum(1 for x in ITEMS if x.get("狀態", "").startswith("待標") and live(x))
+    n_urban = len(urban_items())
+    out = [("合法經營、開立發票", f"{COMPANY}（統一編號 22857204）合法立案；透明房訊品牌深耕法拍逾 40 年；服務費開立正式發票，日後報稅有憑證。", "/about", "認識我們")]   # 2026-12-03 Anna 信任點
+    if CHECK_SAMPLE in CHECK and CHECK_SAMPLE in ids:
+        out.append(("每案產權健檢", "謄本和法院公告逐項核對，紅黃綠燈號一看就懂，名字一律遮掉。", f"/h/{CHECK_SAMPLE}#check", "看一件健檢樣本"))
+    if n_urban:
+        out.append(("都更、危老題材雷達", f"全台 {n_urban} 件屋齡 30 年以上、可能符合都更或危老條件的待拍案，每件附法規出處。", "/urban", "看都更危老潛力法拍屋"))
+    out.append(("拍況追到底", f"拍況追蹤中 {TRACK_N} 件（含第三拍流標後的應買期與第四拍），截至 {TRACK_DATE}。", "/round3", "看第三拍物件"))
+    out.append(("不點交也能處理", "金服第三拍得標 590.1 萬、實價登錄 818 萬，原本是不點交案。", "/cases", "看成交案例"))
+    out.append(("新公告當天全平台上架", f"tomin104 目前待標 {n_wait} 件，每天依透明房訊更新（最近更新 {UPDATED}）。", "/list", "看全部物件"))
+    out.append(("LINE@ 24 小時回覆", "智能法拍助理阿發 24 小時即時回覆，09:00～22:00 由 Pitt、Anna 本人接手。", LINKS["LINE"], "加入 LINE@ 問物件"))
+    return out
+
+def why_us_home():
+    cards = "".join(f'<a class="note" href="{e(u)}"' + (' target="_blank" rel="noopener"' if u.startswith("http") else "") + f'><h3 class="hand">{e(t)}</h3><p>{e(d)}</p><span>{e(l)} →</span></a>' for t, d, u, l in why_items())
+    return ('<section class="sec"><div class="wrap"><h2 class="hand">為什麼找我們</h2><p class="lead">每一項都附證據，點進去就看得到。</p><p style="font-weight:700;color:#12324f">代標不只是陪您去法院投標：投標前把風險查清楚、成本算好、出價抓準；得標後點交、過戶一路處理到交屋，您只要決定喜不喜歡。</p>'
+            f'<div class="notes why">{cards}</div></div></section>')
+
+def why_us_box():
+    lis = "".join(f'<li><b>{e(t)}</b>：{e(d)} <a href="{e(u)}"' + (' target="_blank" rel="noopener"' if u.startswith("http") else "") + f'>{e(l)}</a></li>' for t, d, u, l in why_items())
+    return f'<section class="box" id="why"><h2>為什麼找我們</h2><p><b>代標不只是陪您去法院投標：投標前把風險查清楚、成本算好、出價抓準；得標後點交、過戶一路處理到交屋，您只要決定喜不喜歡。</b></p><ul>{lis}</ul></section>'
+
+
 if __name__ == "__main__":
     for d in ("site/h", "site/area"): shutil.rmtree(d, ignore_errors=True)
     write("site/list.html", index_page(True))
@@ -1926,19 +2425,19 @@ if __name__ == "__main__":
     for x in ITEMS:
         write(f'site/h/{x["編號"]}.html', detail_page(x))
         _i = x.get("資訊") or {}
-        if x.get("狀態", "").startswith("待標") and _i.get("總登記坪數") and _i.get("筆錄"): urls.append((f'/h/{x["編號"]}', 0.8, lastmod(x)))   # 2026-12-01 收錄救援：sitemap 只放待拍、資料完整的物件頁
-    ng, nr = write_gone({x["編號"] for x in ITEMS})   # 2026-12-01：已下架頁不再放進 sitemap（頁面照舊可收錄）
+        if x.get("狀態", "").startswith("待標") and _i.get("總登記坪數") and _i.get("筆錄"): urls.append((f'/h/{x["編號"]}', 0.8, _mod(x)))   # 2026-12-01 收錄救援：sitemap 只放待拍、資料完整的物件頁
+    ng, nr = write_gone({x["編號"] for x in ITEMS}); urls += GONE_URLS   # 2026-12-04 HW 結案紀錄頁進 sitemap   # 2026-12-01：已下架頁不再放進 sitemap（頁面照舊可收錄）
     areas = {}
     for x in ITEMS: areas.setdefault(area_of(x), []).append(x)
     shutil.rmtree("site/c", ignore_errors=True)
     for ck, cg in community_groups().items():
         write(f"site/c/{ck}.html", community_page(ck, cg))
-        if cg["cur"]: urls.append((f"/c/{slug(ck)}", 0.8))   # 2026-11-19 沒有待拍物件的社區頁先不送 sitemap
+        if cg["cur"]: urls.append((f"/c/{slug(ck)}", 0.8, _modmax(cg["cur"])))   # 2026-11-19 沒有待拍物件的社區頁先不送 sitemap
     for a, xs in areas.items():
         _ah = area_page(a, xs)[1]
         if len(xs) < 2: _ah = _ah.replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow")   # 2026-11-30 學 91APP：只有 1 件的地區頁內容太薄，頁面保留但先不給 Google 收錄
         write(f"site/area/{a}.html", _ah)
-        if len(xs) >= 2: urls.append((f"/area/{slug(a)}", 0.7))   # 2026-12-01 改成 2 件以上才送 sitemap（1 件的已 noindex）
+        if len(xs) >= 2: urls.append((f"/area/{slug(a)}", 0.7, _modmax(xs)))   # 2026-12-01 改成 2 件以上才送 sitemap（1 件的已 noindex）
     for c in CITIES:
         write(f"site/{c[0]}.html", city_page(*c)); urls.append((f"/{c[0]}", 0.9))
         if c[0] != "greater-taipei":
@@ -1947,8 +2446,10 @@ if __name__ == "__main__":
                     write(f"site/{c[0]}-{t[0]}.html", type_page(c, t)); urls.append((f"/{c[0]}-{t[0]}", 0.8))
     write("site/new.html", week_new_page()); urls.append(("/new", 0.8))
     write("site/round3.html", round3_page()); urls.append(("/round3", 0.8))
+    shutil.rmtree("site/urban", ignore_errors=True)
+    urls += [(u, 0.8) for u, n in urban_pages()]   # 2026-12-03 都更危老潛力專區
     write("site/delivery.html", delivery_page()); urls.append(("/delivery", 0.8))
-    TAGS = tag_pages(); urls += [(t[0], 0.6) for t in TAGS if t[1] >= 3] + [("/tag", 0.7)]
+    TAGS = tag_pages()   # 2026-12-04 標籤頁不進 sitemap
     shutil.rmtree("site/topic", ignore_errors=True)
     write("site/topic.html", topic_index()); urls.append(("/topic", 0.7))
     for t in TOPICS:
@@ -1961,11 +2462,15 @@ if __name__ == "__main__":
     write("site/promo.html", promo_page())
     if _today() <= PROMO_END: urls.append(("/promo", 0.8))
     write_learn(urls)
+    write("site/learn/title-check.html", title_check_page()); urls.append(("/learn/title-check", 0.7))   # 2026-12-03 產權健檢指南
+    shutil.rmtree("site/check", ignore_errors=True); os.makedirs("site/check", exist_ok=True)
+    for _hw, _c in CHECK.items(): json.dump(check_api(_hw, _c), open(f"site/check/{_hw}.json", "w", encoding="utf-8"), ensure_ascii=False)   # 2026-12-03 Anna：只送必要欄位（阿發讀）
+    open("site/_headers", "w", encoding="utf-8").write("/check/*\n  X-Robots-Tag: noindex\n/i/*\n  X-Robots-Tag: noindex\n")   # 2026-12-03 健檢 JSON 與內部頁不收錄
     urls += [("/team/pitt", 0.6), ("/team/anna", 0.6)]   # 2026-11-27 Pitt、Anna 本人頁
     day = UPDATED[:10]
     write("site/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-          "".join(f"<url><loc>{e(SITE + u[0])}</loc>" + (f"<lastmod>{u[2] if len(u) > 2 else day}</lastmod>" if len(u) < 3 or u[2] else "") + f"<priority>{u[1]}</priority></url>\n" for u in urls) + "</urlset>\n")
-    write("site/robots.txt", "".join(f"User-agent: {b}\nAllow: /\n\n" for b in ["*", "Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended"]) + f"Sitemap: {SITE}/sitemap.xml\n")
+          "".join(f"<url><loc>{e(SITE + u[0])}</loc>" + (f"<lastmod>{u[2]}</lastmod>" if len(u) > 2 and u[2] else "") + f"<priority>{u[1]}</priority></url>\n" for u in urls) + "</urlset>\n")
+    write("site/robots.txt", "".join(f"User-agent: {b}\nAllow: /\nDisallow: /tag/\n\n" for b in ["*", "Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended"]) + f"Sitemap: {SITE}/sitemap.xml\n")
     INDEXNOW_KEY = "c6b6778d16f80f2c3489da91b9c1b52c"   # 2026-12-02 SEO：IndexNow 驗證檔（公開金鑰，不是帳密；Bing／Yandex 用來確認網站是我們的）
     write(f"site/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     write("site/llms.txt", f"# {NAME}\n\n> Pitt & Anna｜104法拍網團隊（財欣不動產管理顧問有限公司）的法拍屋、金拍屋資訊網站，提供拍次、開標日期、底標價、法院筆錄；全台都有服務：投標諮詢、全程代標、得標後點交處理。資料每日更新（{UPDATED}）。\n\n"
@@ -1995,7 +2500,7 @@ if __name__ == "__main__":
         _ld += [dict(n, **{"@context": "https://schema.org"}) for n in _g.get("@graph", [_g]) if n.get("@type") in ("WebSite", "Service", "FAQPage")]
     _ld = [ORG] + _ld   # 2026-12-02 SEO：首頁也用同一個品牌實體（@id /#org），home_v2 會改用它
     home_v2.build(D, json.load(open("site/photos.json", encoding="utf-8")), write,
-                  (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).date(), _ld, CLICK_JS, VIDEOS, VIDEOS_KNOW, YT_CSS, YT_JS, yt_card)
+                  (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).date(), _ld, CLICK_JS, VIDEOS, VIDEOS_KNOW, YT_CSS, YT_JS, yt_card, WHY=why_us_home())
     write("site/post.html", post_page())
     write("site/helper.html", helper_page())
     write("site/member.html", member_page())
