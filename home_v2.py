@@ -123,7 +123,7 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
     HEAD = lambda title, desc, ld, path="/": (f'<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{SITE}{path}"><meta property="og:locale" content="zh_TW"><meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/home/assets/pitt_anna.webp"><link rel="icon" href="/home/assets/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#12324f"><meta name="robots" content="index,follow,max-image-preview:large">'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">'
-            f'<style>{CSS}</style>' + "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in ld) + '</head><body>'
+            f'<style>{CSS}</style>' + "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in ld) + '<link rel="alternate" type="application/rss+xml" title="最新法拍物件｜Pitt &amp; Anna 104法拍網團隊" href="https://tomin104.com/feed.xml"></head><body>'
             )
 
     city_cnt = {}

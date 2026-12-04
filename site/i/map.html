@@ -240,7 +240,7 @@ function b0(){var e=document.getElementById("map"),w=e.clientWidth||innerWidth,h
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function rk(x){return x.r==="Y"?"Y":x.r>=3?3:x.r||0}
-function rname(x){return x.r==="Y"?"公告應買":x.r?"第"+x.r+"拍":"拍次洽詢"}
+function rname(x){return x.r==="Y"?"公告應買":x.r==4?"最後一拍":x.r?"第"+x.r+"拍":"拍次洽詢"}
 function money(p){return p>=10000?(p/10000).toFixed(2).replace(/\.?0+$/,"")+" 億":p.toLocaleString()+" 萬"}
 function days(x){if(!x.o)return null;return Math.ceil((new Date(x.o+"T00:00:00+08:00")-Date.now())/864e5)}
 function cdtext(x){if(x.r==="Y")return "先買先贏";var n=days(x);if(n===null)return "";var d=x.o.slice(5).replace("-","/");return n>1?"還有 "+n+" 天開標（"+d+"）":n===1?"明天開標（"+d+"）":n===0?"今天開標":d+" 已開標・待確認"}

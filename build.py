@@ -686,7 +686,7 @@ TEST_JS = 'var q=location.search;if(/[?&]test=0(&|$)/.test(q))document.cookie="t
 CLICK_JS = ('<script>(function(){' + TEST_JS + 'if(/(^|; )t104_test=1/.test(document.cookie))return;var S="";function s(t){try{navigator.sendBeacon("/api/click",JSON.stringify({p:location.pathname,t:t,s:S}))}catch(e){}}'
             'if(/^\\/h\\/H[WH]\\d+/.test(location.pathname)){try{var vk="v"+location.pathname;if(!sessionStorage.getItem(vk)){sessionStorage.setItem(vk,1);s("view")}}catch(e){s("view")}}'
             'document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a,button");if(!a)return;'
-            'var h=a.getAttribute("href")||"";S=(a.dataset&&a.dataset.src)||"";if(a.dataset&&a.dataset.ck)s("check");else if(h.indexOf("lin.ee")>-1||a.id==="aline")s("line@");else if(a.id==="ask")s("ask");else if(h.indexOf("line-login")>-1)s("login")},true)})()</script>')
+            'var h=a.getAttribute("href")||"";S=(a.dataset&&a.dataset.src)||"";if(a.dataset&&a.dataset.ck)s("check");else if(h.indexOf("lin.ee")>-1||h.indexOf("oaMessage")>-1||a.id==="aline")s("line@");else if(a.id==="ask")s("ask");else if(h.indexOf("line-login")>-1)s("login")},true)})()</script>')
 
 FAB = ('<div class="cta"><a class="l" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a class="t" href="tel:0918313888">打電話</a></div>')   # 2026-12-04 Anna：統一底部按鈕，不再用會蓋內文的浮動按鈕
 
@@ -733,7 +733,7 @@ def page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre=""
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(url)}"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(url)}"><meta property="og:locale" content="zh_TW">{og_img}
-<link rel="alternate" type="text/plain" href="{SITE}/llms.txt" title="llms.txt">{extra_head}
+<link rel="alternate" type="text/plain" href="{SITE}/llms.txt" title="llms.txt"><link rel="alternate" type="application/rss+xml" title="最新法拍物件｜Pitt &amp; Anna 104法拍網團隊" href="{SITE}/feed.xml">{extra_head}
 <style>{CSS}</style>{ld}</head><body>
 <header class="top"><div class="hd"><a class="logo2" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="40" height="40"><span><b>Pitt &amp; Anna</b><small>104法拍網團隊</small></span></a><nav class="nv" aria-label="主要選單"><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav><a class="hl" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>
 {pre}<main>{"" if path in ("/", "/list") else BACK}{body}</main>
@@ -1317,14 +1317,42 @@ def loc_box(x):
         h += f'<p><a href="/map?id={e(x["編號"])}">在「地圖找法拍」看周邊與附近法拍物件</a></p>'
     return h + f'<p class="note">{e(L["H"].DISCLAIMER)}</p></section>'
 
+OA_URL = "https://line.me/R/oaMessage/%40635nftwk/?"
+def line_btn(label, msg, src, cls="btn line", hint=None):
+    """LINE@ 按鈕：A 版連 lin.ee 並把訊息複製起來＋顯示提示；B 版（?v=b）直接開 LINE 對話預填 msg"""
+    return (f'<a data-src="{e(src)}" class="{cls} lb" href="{e(LINKS["LINE"])}" data-b="{e(OA_URL + urllib.parse.quote(msg))}" data-msg="{e(msg)}" target="_blank" rel="noopener">{e(label)}</a>'
+            f'<small class="lbh">{e(hint or ("加好友後傳「" + msg.splitlines()[0] + "」"))}</small>')
+COPY_HINT = "按下會複製案名，加好友後貼上送出"
+AB_CSS = ("<style>.lbh{display:block;font-size:12.5px;color:#5b6875;margin:6px 0 0}.ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#f1faf4;border:1px solid #cfe9d8;border-radius:12px;padding:12px 14px;margin:12px 0}"
+          ".ask .t{flex:1 1 180px;font-weight:700;color:#1d3b53;font-size:15px;line-height:1.5}.ask .btn{margin:0;padding:8px 16px;border-radius:999px;font-weight:700}.ask .lbh{flex:1 0 100%;margin:0}"
+          ".rpb .big{font-size:20px;font-weight:800;color:#b3261e;margin:2px 0 6px}.subp{margin:4px 0 14px}.subp .btn{border-radius:999px;font-weight:700}</style>")
+AB_JS = ('<script>(function(){var B=/[?&]v=b/.test(location.search);try{if(B)sessionStorage.setItem("abv","b");else if(sessionStorage.getItem("abv")=="b")B=true}catch(e){}'
+         'document.querySelectorAll("a.lb").forEach(function(a){if(B){a.href=a.dataset.b;var n=a.nextElementSibling;if(n&&n.classList.contains("lbh"))n.remove()}'
+         'else a.addEventListener("click",function(){try{navigator.clipboard.writeText(a.dataset.msg)}catch(e){}})})})()</script>')
+def _short_name(x):
+    addr = (x.get("資訊") or {}).get("完整地址") or x["地址"]
+    sa = re.sub(r"^..[縣市](?=..?[市區鄉鎮])", "", addr); comm = community_of(x)
+    return f"{comm}法拍屋｜{sa}" if comm else f"{sa}法拍屋"
+
 def rp_html(x):
     rp = _loc_init()["rp"].get(x["編號"]) or {}
     if not rp.get("cheaper"): return ""
+    # 公告記載死亡、墜樓、非自然死亡這類事：便宜很可能就是因為這個，不寫「便宜多少」以免誤導
+    _n = (x.get("資訊") or {}).get("筆錄", "")
+    if haunt_status(x)[0] == "pos" or any(re.search(r"死亡|墜樓|墜落|身亡|逝世|過世|往生|屍體|骨灰|自殺|兇殺|凶殺", t) and not re.search(r"非自然死亡|有無|是否|無.{0,12}死亡|未.{0,6}死亡", t) for t in re.split("[。●" + chr(10) + "]", _n)): return ""
+    try: ping = float(re.match(r"[\d.]+", (x.get("資訊") or {}).get("總登記坪數", "")).group())
+    except (AttributeError, ValueError): return ""
+    tot = rp["diff"] * ping
+    tot = int(round(tot, -1)) if tot >= 100 else int(round(tot))
+    if tot <= 0: return ""
     d = area_of(x)[2:] if rp["tier"] == "同區" else ""
     ym = lambda t: f"{t[:3]}/{t[3:5]}"
+    sn = _short_name(x)
     return ('<div class="rpb"><h3>比附近實登便宜多少</h3>'
-            + f'<p>底價換算每坪約 <b>{rp["unit"]:g} 萬</b>{"（含車位）" if rp["park"] else ""}；{e(d)}{e(_TIER[rp["tier"]])}的內政部實價登錄 {rp["n"]} 筆（資料期間 {ym(rp["from"])}～{ym(rp["to"])} 成交），每坪中位數約 <b>{rp["med"]:g} 萬</b>。</p>'
-            + f'<p><b>底價每坪約低 {rp["diff"]:g} 萬（約 {rp["pct"]}%）</b>。法拍底價不是成交價，得標價可能高於底價；每坪以登記總坪數（含公設{"、車位" if rp["park"] else ""}）計算，實際以法院公告正本為準。</p></div>')
+            + f'<p class="big">比附近實登便宜約 {tot:,} 萬</p>'
+            + f'<p class="note" style="text-align:left">依{e(d)}{e(_TIER[rp["tier"]])}的內政部實價登錄 {rp["n"]} 筆（資料期間 {ym(rp["from"])}～{ym(rp["to"])} 成交）每坪中位數換算；法拍底價不是成交價，實際以法院公告正本為準。</p>'
+            + '<div class="ask"><span class="t">詳細算法與筆錄風險重點，傳案名給我們</span>'
+            + line_btn("傳案名", sn + chr(10) + SITE + "/h/" + x["編號"], "detail", hint=COPY_HINT) + '</div></div>')
 
 def env_html(x):
     L = _loc_init()
@@ -1337,6 +1365,14 @@ def env_html(x):
     if has_map: h += f'<p><a class="btn" href="/map?id={e(x["編號"])}">在「地圖找法拍」看周邊與附近法拍物件</a></p>'
     if pts or rp_html(x): h += f'<p class="note" style="text-align:left">{e(L["H"].DISCLAIMER)}</p>'
     return h + "</section>"
+
+GATE_JS = ('<style>#gate{position:fixed;left:12px;right:12px;bottom:76px;max-width:420px;margin:0 auto;background:#fff;border:1px solid #d9d4c7;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:12px 40px 12px 14px;z-index:30}'
+           '#gate p{margin:0 0 8px}#gate .gx{position:absolute;right:6px;top:4px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:#666}@media(min-width:901px){#gate{bottom:20px;right:20px;left:auto;width:360px}}</style>'
+           '<script>(function(){var g=document.getElementById("gate");if(!g)return;var d=new Date(Date.now()+8*3600e3).toISOString().slice(0,10),L;'
+           'try{L=JSON.parse(localStorage.getItem("t104_seen")||"{}")}catch(e){L={}}if(L.d!==d)L={d:d,p:[]};if(L.p.indexOf(location.pathname)<0)L.p.push(location.pathname);'
+           'try{localStorage.setItem("t104_seen",JSON.stringify(L))}catch(e){}if(L.p.length<3||L.x)return;'
+           'function sh(){if(scrollY>document.body.scrollHeight*0.35){g.hidden=false;removeEventListener("scroll",sh)}}addEventListener("scroll",sh,{passive:true});'
+           'g.querySelector(".gx").onclick=function(){g.hidden=true;L.x=1;try{localStorage.setItem("t104_seen",JSON.stringify(L))}catch(e){}}})()</script>')
 
 DCSS = ('<style>.hero .sub{color:#555;margin:0 0 6px}.sl{position:relative;margin-top:12px}.gal.sl{display:block}'
         '.slt{display:flex;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:8px;background:#e8eef2}.slt::-webkit-scrollbar{display:none}'
@@ -1413,6 +1449,7 @@ def detail_page(x):
     cc = city_of(x)
     _sub = x["地址"] if x["地址"] not in h1 and h1 not in x["地址"] else ""
     _cd = countdown(x)
+    _cdq = ('<div class="ask"><span class="t">開標前傳案名，我們當天回覆風險重點</span>' + line_btn("傳案名", _short_name(x) + chr(10) + SITE + "/h/" + x["編號"], "countdown", hint=COPY_HINT) + "</div>") if (_cd and _open_date(x) and not is_ying(x)) else ""
     if _cd and inf.get("開標日期"): tags = tags.replace(f'<span class="tag">開標 {e(inf["開標日期"])}</span>', "")
     _hs = haunt_status(x)[0]
     _key = plain_box(x) + rp_html(x)
@@ -1423,9 +1460,14 @@ def detail_page(x):
     if _ck and _m > 4 and _ck.rstrip().endswith("</section>"):
         _ck = _ck[:_m] + '<details class="fold"><summary>看完整健檢燈號與出價前要查的事</summary>' + _ck.rstrip()[_m:-10] + "</details></section>"
     sim = sim.replace('<div class="grid">', '<div class="grid hs">', 1)
+    _dn = area_of(x)
+    _sb = '<p class="subp">' + line_btn(f"訂閱{_dn}新案", f"訂閱 {_dn}", "sub") + "</p>"
+    sim = re.sub(r"<h2>附近與相似物件[^<]*</h2>", lambda m: m.group(0) + _sb, sim, count=1)
+    _gate = ('<div id="gate" hidden><button type="button" class="gx" aria-label="關閉">×</button><p><b>想看更多好案？</b>加 LINE@ 訂閱這區新案</p>'
+             + line_btn(f"訂閱{_dn}新案", f"訂閱 {_dn}", "gate") + "</div>")
     sim = re.sub(r"<h2>附近與相似物件（[^<]*）</h2>", "<h2>附近與相似物件</h2>", sim)
     body = (DCSS + f'<nav class="bc"><a href="/">首頁</a> › ' + (f'<a href="/{cc[0]}">{e(cc[3])}</a> › ' if cc else "") + f'<a href="/area/{slug(area)}">{e(area)}法拍屋</a> › {e(x["類型"])}</nav>'
-            f'<section class="box hero"><h1>{e(h1)}</h1>' + (f'<p class="sub">{e(_sub)}</p>' if _sub else "") + f'<div>{tags}</div>{_cd}<div class="price">{pr}</div>{gal}'
+            f'<section class="box hero"><h1>{e(h1)}</h1>' + (f'<p class="sub">{e(_sub)}</p>' if _sub else "") + f'<div>{tags}</div>{_cd}<div class="price">{pr}</div>' + _cdq + f'{gal}'
             + (f'<p style="margin:12px 0 0">{e(lead)}</p>' if lead else "") + '</section>'
             + (f'<section class="box" id="key"><h2>重點整理</h2>{_key}</section>' if _key else "") + video_box(x)
             + f'<section class="box" id="tools" data-price="{price_num(x["價格"])}" data-addr="{e(x["地址"])}" data-map="{e(map_query(x))}" data-id="{e(x["編號"])}"></section>'
@@ -1437,7 +1479,7 @@ def detail_page(x):
                + f'<p><a class="btn line" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">傳 LINE@ 請我們看公告</a></p></section>' if (notes or _hs) else "")
             + env_html(x)
             + (f'<section class="box" id="faq"><details class="fold"><summary>常見問題（{len(_faq)} 題）</summary>' + "".join(f"<details open><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in _faq) + "</details></section>" if _faq else "")
-            + f'<p class="note">本頁由 {e(NAME)}整理，資料來源：透明房訊（{e(UPDATED)} 更新），實際內容以法院公告為準。</p>' + sim + SL_JS)
+            + f'<p class="note">本頁由 {e(NAME)}整理，資料來源：透明房訊（{e(UPDATED)} 更新），實際內容以法院公告為準。</p>' + sim + _gate + AB_CSS + GATE_JS + AB_JS + SL_JS)
     ld = [ORG,
           {"@context": "https://schema.org", "@type": "RealEstateListing", "name": (f"{comm}法拍屋｜{addr}" if comm else f"{addr}法拍屋"), "url": f'{SITE}/h/{x["編號"]}', "description": desc,
            "image": ph[:6] or None, "dateModified": _mod(x),
@@ -2114,7 +2156,20 @@ def _line_src(path):
     q = path.replace("\\", "/")
     return "首頁" if q == "site/index.html" else "h" if q.startswith("site/h/") else "area" if q.startswith("site/area/") else ""
 
+def _sub_insert(path, s):
+    q = path.replace("\\", "/")
+    if not isinstance(s, str) or not (q.startswith("site/area/") or q.startswith("site/c/")) or "</h1>" not in s: return s
+    if q.startswith("site/area/"):
+        n = os.path.splitext(os.path.basename(q))[0]; lab, msg, src = f"訂閱{n}新案", f"訂閱 {n}", "sub-area"
+    else:
+        m = re.search(r"<h1>([^<｜]+?)法拍屋", s)
+        if not m: return s
+        n = m.group(1).strip(); lab, msg, src = f"訂閱{n}新案", f"訂閱 {n}", "sub-comm"
+    return s.replace("</h1>", "</h1>" + AB_CSS + '<p class="subp">' + line_btn(lab, msg, src) + "</p>", 1).replace("</body>", AB_JS + "</body>", 1)
+
 def write(path, s):
+    s = _sub_insert(path, s)
+    if isinstance(s, str) and path.endswith((".html", ".xml")): s = s.replace("第4拍以上", "最後一拍").replace("第4拍", "最後一拍")   # 12/04 Anna：第四拍改成最後一拍
     _src = _line_src(path)   # 2026-12-04 LINE@ 按鈕加 data-src（h／首頁／area），/api/click 分來源計數
     if _src and isinstance(s, str): s = re.sub(r'<a ((?:(?!data-src)[^>])*?href="https://lin\.ee/Y2bGSIB")', lambda m: f'<a data-src="{_src}" ' + m.group(1), s)
     WRITTEN.add(os.path.normpath(path))
@@ -2535,7 +2590,7 @@ def why_items():
         out.append(("每案產權健檢", "謄本和法院公告逐項核對，紅黃綠燈號一看就懂，名字一律遮掉。", f"/h/{CHECK_SAMPLE}#check", "看一件健檢樣本"))
     if n_urban:
         out.append(("都更、危老題材雷達", f"全台 {n_urban} 件屋齡 30 年以上、可能符合都更或危老條件的待拍案，每件附法規出處。", "/urban", "看都更危老潛力法拍屋"))
-    out.append(("拍況追到底", f"拍況追蹤中 {TRACK_N} 件（含第三拍流標後的應買期與第四拍），截至 {TRACK_DATE}。", "/round3", "看第三拍物件"))
+    out.append(("拍況追到底", f"拍況追蹤中 {TRACK_N} 件（含第三拍流標後的應買期與最後一拍），截至 {TRACK_DATE}。", "/round3", "看第三拍物件"))
     out.append(("不點交也能處理", "金服第三拍得標 590.1 萬、實價登錄 818 萬，原本是不點交案。", "/cases", "看成交案例"))
     out.append(("新公告當天全平台上架", f"tomin104 目前待標 {n_wait} 件，每天依透明房訊更新（最近更新 {UPDATED}）。", "/list", "看全部物件"))
     out.append(("LINE@ 24 小時回覆", "智能法拍助理阿發 24 小時即時回覆，09:00～22:00 由 Pitt、Anna 本人接手。", LINKS["LINE"], "加入 LINE@ 問物件"))
@@ -2604,7 +2659,16 @@ if __name__ == "__main__":
     day = UPDATED[:10]
     write("site/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
           "".join(f"<url><loc>{e(SITE + u[0])}</loc>" + (f"<lastmod>{u[2]}</lastmod>" if len(u) > 2 and u[2] else "") + f"<priority>{u[1]}</priority></url>\n" for u in urls) + "</urlset>\n")
-    write("site/i/clicks.html", DASH_HTML)   # 2026-12-04 Anna：客人在看哪些案子（內部、不收錄）
+    write("site/i/clicks.html", DASH_HTML)
+    _fx = sorted([x for x in ITEMS if x["編號"].startswith("HW") and x.get("狀態", "").startswith("待標")], key=lambda x: (_mod(x), x["編號"]), reverse=True)[:60]
+    def _rfc(dd):
+        try: return datetime.datetime.strptime(dd, "%Y-%m-%d").strftime("%a, %d %b %Y 09:00:00 +0800")
+        except ValueError: return ""
+    write("site/feed.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>最新法拍物件｜Pitt &amp; Anna 104法拍網團隊</title>'
+          f'<link>{SITE}/</link><description>透明房訊每日更新的待標法拍物件：新上架、改拍次、降價。實際內容以法院公告為準。</description><language>zh-TW</language>'
+          + "".join(f'<item><title>{e(_short_name(x))}</title><link>{SITE}/h/{x["編號"]}</link><guid isPermaLink="true">{SITE}/h/{x["編號"]}</guid>'
+                    f'<pubDate>{_rfc(_mod(x))}</pubDate><description>{e(("第" + x["資訊"].get("拍次", "") + "拍・") if x["資訊"].get("拍次") else "")}{e("開標 " + x["資訊"].get("開標日期", "") + "・" if x["資訊"].get("開標日期") else "")}底價 {e(re.sub("^售", "", x["價格"]))}・{e(area_of(x))}</description></item>' for x in _fx)
+          + "</channel></rss>\n")   # 2026-12-04 Anna：客人在看哪些案子（內部、不收錄）
     write("site/robots.txt", "".join(f"User-agent: {b}\nAllow: /\nDisallow: /tag/\n\n" for b in ["*", "Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended"]) + f"Sitemap: {SITE}/sitemap.xml\n")
     INDEXNOW_KEY = "c6b6778d16f80f2c3489da91b9c1b52c"   # 2026-12-02 SEO：IndexNow 驗證檔（公開金鑰，不是帳密；Bing／Yandex 用來確認網站是我們的）
     write(f"site/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)

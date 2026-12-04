@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
     const n = parseInt((await env.LEADS.get(k)) || "0", 10) || 0;
     await env.LEADS.put(k, String(n + 1), { expirationTtl: 400 * 86400 });
     // 2026-12-04 來源標記：按鈕帶 data-src（h／首頁／area）時，另記 c:<日期>:line@來源:<來源>，CSV 按鈕欄＝line@來源
-    const src = t === "line@" && ["h", "首頁", "area"].includes(b.s) ? b.s : "";
+    const src = t === "line@" && ["h", "首頁", "area", "sub", "sub-area", "sub-comm", "gate", "detail", "countdown"].includes(b.s) ? b.s : "";   // 12/04 加訂閱、提醒小卡、詳細算法、開標前
     if (src) {
       const k2 = `c:${day}:line@來源:${src}`;
       const n2 = parseInt((await env.LEADS.get(k2)) || "0", 10) || 0;
