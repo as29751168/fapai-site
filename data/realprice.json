@@ -850,18 +850,6 @@
 "to": "11506",
 "unit": 18.7
 },
-"HW197808": {
-"cheaper": true,
-"diff": 6.2,
-"from": "11408",
-"med": 28.7,
-"n": 27,
-"park": false,
-"pct": 21,
-"tier": "同路段",
-"to": "11509",
-"unit": 22.5
-},
 "HW197816": {
 "cheaper": true,
 "diff": 5.1,

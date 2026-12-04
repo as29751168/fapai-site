@@ -60,7 +60,7 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
 
     TOP = ('<header class="hd"><div class="wrap hd-in"><a class="logo" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="44" height="44">'
            '<span><b>Pitt &amp; Anna</b><small>104法拍網團隊</small></span></a>'
-           '<nav><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/fees">收費</a><a href="/team/pitt">認識我們</a></nav>'
+           '<nav aria-label="主要選單"><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav>'
            f'<a class="hd-line" href="{LINE}" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>')
     FOOT = ('<footer class="ft"><div class="wrap"><p><b>Pitt &amp; Anna 104法拍網團隊</b>｜你的法拍購屋夥伴</p>'
             '<p>黃先生 Pitt <a href="tel:0918313888">0918-313-888</a>　林小姐 Anna <a href="tel:0986678928">0986-678-928</a>　'
@@ -112,9 +112,9 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
     .cities a.hot{background:#12324f;color:#fff}.cities a.hot b{color:#ffd84d}
     .ask{background:#f2f6fa}.ask-in{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.ask-in h2{margin:0}
     .btn-line{background:#06c755;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:12px 24px;font-size:17px}
-    .ft{background:#12324f;color:#c8d6e5;padding:24px 0;font-size:14px}.ft a{color:#fff}.ft b{color:#fff}.ft-s{font-size:12px;opacity:.85}
+    .ft{background:#12324f;color:#c8d6e5;padding:24px 0 96px;font-size:14px}.cta{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;padding:8px 12px;display:flex;gap:8px;z-index:9}.cta a{flex:1;text-align:center;padding:12px;border-radius:8px;font-size:16px;color:#fff;text-decoration:none;font-weight:700}.cta .l{background:#06c755}.cta .t{background:#12324f}@media(min-width:901px){.cta{display:none}.ft{padding-bottom:24px}}.ft a{color:#fff}.ft b{color:#fff}.ft-s{font-size:12px;opacity:.85}
     .pv{background:#e2553b;color:#fff;text-align:center;font-size:13px;padding:4px}
-    @media(max-width:900px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.duo{grid-template-columns:1fr}.duo img{max-width:260px;margin:0 auto;display:block}.notes{grid-template-columns:1fr}.hd nav{display:none}.hero-k{margin-left:0}}
+    @media(max-width:900px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.duo{grid-template-columns:1fr}.duo img{max-width:260px;margin:0 auto;display:block}.notes{grid-template-columns:1fr}.hd-in{flex-wrap:wrap;row-gap:6px;padding-top:6px}.hd nav{order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none;gap:8px;padding:0 0 6px}.hd nav::-webkit-scrollbar{display:none}.hd nav a{flex:0 0 auto;border:1px solid #c9d3dc;border-radius:999px;padding:5px 12px;font-size:14px}.hd-line{margin-left:auto}.hero-k{margin-left:0}}
     @media(max-width:520px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chips button{white-space:nowrap;padding:3px 10px;font-size:14px}.hero-sub{font-size:13px}.hero{padding:16px 0 22px}.hero-k a b{font-size:20px}.cd-head{margin:14px 0 10px}.tk-left{font-size:12px;padding:2px 7px}.tk-left b{font-size:16px}.tk-meta{font-size:12px}.tk-date{font-size:12px}.hero-k a{min-width:0;flex:1}.hero-k{width:100%}.tk h3{font-size:14px}.tk-price b{font-size:18px}.tk-price{gap:10px}.tk-body{padding:8px 10px 10px}.tk-ask{font-size:12px}.tk-see{font-size:12px;padding:2px 6px}
     .hero h1{font-size:26px}.hero-who img{width:72px;height:72px}.chips{margin-left:0}.ppl{grid-template-columns:1fr}.logo small{display:none}}
     /* 2026-11-28 長輩好讀好按（unslop 健檢第 1 步）：手機改單欄大卡、最小 14px、按鈕至少 44px */
@@ -178,7 +178,7 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
       + "".join(f'<a class="{"hot" if c in TW else ""}" href="/list?c={e(c)}">{e(c)}<b>{n}</b></a>' for c, n in cities) + '</div></div></section>'
       f'<section class="sec ask"><div class="wrap ask-in"><h2 class="hand">看到喜歡的？傳案名給我們</h2><a class="btn-line" href="{LINE}" target="_blank" rel="noopener">加入 LINE@ 問物件</a>'
       '<span>或直接打給 Anna <a href="tel:0986678928"><b>0986-678-928</b></a></span></div></section>'
-      + FOOT +
+      + FOOT + '<div class="cta"><a class="l" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a class="t" href="tel:0918313888">打電話</a></div>' +
       '<script>document.querySelectorAll(".chips button").forEach(function(b){b.onclick=function(){var c=b.dataset.c;'
       'document.querySelectorAll(".chips button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});'
       'document.querySelectorAll("#board .tk").forEach(function(t){t.style.display=(!c||t.dataset.c===c)?"":"none"})}})</script></body></html>')
@@ -219,7 +219,7 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
           f'<p><a class="btn-line" href="{LINE}" target="_blank" rel="noopener">LINE@ 問物件</a>　<a href="tel:{p["tel"].replace("-", "")}"><b>{p["tel"]}</b></a></p>'
           f'<p>服務範圍：全台（金門、澎湖、連江除外）｜品牌：透明房訊品牌深耕法拍逾 40 年</p>'
           f'<p>看我們的法拍影片：<a href="{YT}" target="_blank" rel="noopener">YouTube「我的法拍屋最新情報」</a>｜另一位顧問：<a href="/team/{other}">{PEOPLE[other]["zh"]} {PEOPLE[other]["n"]}</a></p>'
-          '</div></div></section>' + FOOT + '</body></html>')
+          '</div></div></section>' + FOOT + '<div class="cta"><a class="l" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a class="t" href="tel:0918313888">打電話</a></div>' + '</body></html>')
         write(f"site/team/{k}.html", pg.replace("</body>", CLICK_JS + "</body>", 1))
     print("新首頁 3～14 天內開標雙北桃園（有實拍照）", len(soon), cnt)
     return len(soon)

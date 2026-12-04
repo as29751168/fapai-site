@@ -9,13 +9,14 @@ function same(a, b) {
   return d === 0;
 }
 const NOSTORE = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
-const TYPES = new Set(["line@", "ask", "login", "check"]);   // 2026-12-03 加 check：物件頁「要完整健檢」按鈕
+const TYPES = new Set(["line@", "ask", "login", "check", "view"]);   // 2026-12-04 加 view：物件頁瀏覽（儀表板 /i/clicks）   // 2026-12-03 加 check：物件頁「要完整健檢」按鈕
 
 export async function onRequestPost({ request, env }) {
   try {
     const b = JSON.parse((await request.text()).slice(0, 500) || "{}");
     const t = TYPES.has(b.t) ? b.t : "";
     const p = typeof b.p === "string" && b.p.startsWith("/") ? b.p.slice(0, 120) : "";
+    if (t === "view" && !/^\/h\/H[WH]\d+(\.html)?$/.test(p)) return new Response(null, { status: 204, headers: NOSTORE });   // 瀏覽只記物件頁
     if (!t || !p || !env.LEADS) return new Response(null, { status: 204, headers: NOSTORE });
     // 2026-12-02 營運總管：內部測試裝置（cookie t104_test=1）不記
     if (/(^|;\s*)t104_test=1/.test(request.headers.get("Cookie") || "")) return new Response(null, { status: 204, headers: NOSTORE });

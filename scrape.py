@@ -120,6 +120,7 @@ if __name__ == "__main__":
     try: CARRY = json.load(open("data/carry.json", encoding="utf-8"))
     except Exception: CARRY = {}
     _cur = {x["編號"] for x in data["104"]}
+    UNM = None   # 公開清單沒對到的物件編號（清單抓取失敗時為 None，維持原本做法）
     for k, c in CARRY.items():
         if k.startswith("HW") and k not in _cur and c.get("item"):
             x = json.loads(json.dumps(c["item"], ensure_ascii=False)); x["_carry"] = 1; data["104"].append(x)
@@ -127,6 +128,7 @@ if __name__ == "__main__":
         import scrape_public
         rows = scrape_public.collect()
         data["104"], st = scrape_public.apply(data["104"], rows)
+        if "skipped" not in st: UNM = set(st.get("ids", []))
         print("公開資料校正：", {k: (len(v) if k == "sold" else v) for k, v in st.items() if k != "ids"})
         if st.get("sold"):   # 透明房訊顯示拍定／承受／撤回的物件：記下來，下架頁顯示「已拍定」
             try: sold = json.load(open("data/sold.json", encoding="utf-8"))
@@ -154,6 +156,9 @@ if __name__ == "__main__":
     for x in data["104"]:
         if not x.pop("_carry", None): kept.append(x); continue
         carried.add(x["編號"])
+        _d0 = _od(x)
+        if UNM is not None and x["編號"] in UNM and not CARRY.get(x["編號"], {}).get("flow") and _d0 and today <= _d0 <= today + datetime.timedelta(days=45):
+            carried.discard(x["編號"]); continue   # 清單範圍內卻查不到場次：無法確認仍待標，不留
         c = CARRY.get(x["編號"], {}); d = _od(x)
         if x.get("狀態", "").startswith("流標"): c["flow"] = c.get("flow") or str(today)
         elif c.get("flow") and d and (today - d).days <= 180 and not x.get("狀態", "").startswith(("待標", "停拍")):   # 已知流標、清單 8 天後查不到：繼續當流標宣傳
