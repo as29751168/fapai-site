@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>客人在看哪些案子｜內部儀表板</title><style>body{font-family:system-ui,"Noto Sans TC",sans-serif;margin:0;background:#f6f4ef;color:#222}main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 12px}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.bar button{padding:7px 14px;border:1px solid #c9c2b2;background:#fff;border-radius:999px;cursor:pointer}.bar button.on{background:#1d3b53;color:#fff;border-color:#1d3b53}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.cards div{background:#fff;border:1px solid #e2e2de;border-radius:10px;padding:12px}.cards b{display:block;font-size:24px;color:#1d3b53}.cards span{font-size:13px;color:#666}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2e2de;border-radius:10px;overflow:hidden;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid #f0eee8;text-align:left;vertical-align:top}th{background:#faf9f6;font-weight:600;cursor:pointer;white-space:nowrap}td.n{text-align:right;font-variant-numeric:tabular-nums}
+a{color:#1d3b53}.note{font-size:13px;color:#666;margin:10px 0}#login{background:#fff;border:1px solid #e2e2de;border-radius:10px;padding:16px;max-width:420px}#login input{width:100%;padding:9px;font-size:16px;margin:8px 0;box-sizing:border-box}
+.small{font-size:12px;color:#888}h2{font-size:16px;margin:18px 0 8px}</style></head><body><main>
+<h1>客人在看哪些案子</h1>
+<div id="login"><p>請輸入管理密碼（Cloudflare 設定的 ADMIN_KEY）。只存在這台裝置，不會傳到其他地方。</p><input id="k" type="password" autocomplete="current-password"><button id="go">查看</button><p id="err" class="note"></p></div>
+<div id="app" hidden>
+<div class="bar"><button data-d="1">今天</button><button data-d="7" class="on">近 7 天</button><button data-d="30">近 30 天</button><button data-d="0">全部</button><span class="small" id="upd"></span></div>
+<div class="cards"><div><b id="cv">0</b><span>物件頁瀏覽</span></div><div><b id="cl">0</b><span>按 LINE@</span></div><div><b id="cc">0</b><span>要健檢</span></div><div><b id="cn">0</b><span>被看過的案子</span></div></div>
+<table id="t"><thead><tr><th data-s="name">案子</th><th data-s="view">瀏覽</th><th data-s="line">LINE@</th><th data-s="check">健檢</th><th data-s="last">最後一次</th></tr></thead><tbody></tbody></table>
+<h2>LINE@ 按鈕從哪類頁面按的</h2><table id="src"><tbody></tbody></table>
+<h2>從哪裡來（網址帶 utm 的造訪）</h2><table id="utm"><tbody></tbody></table>
+<p class="note">瀏覽數從 12/04 改版上線後開始記（同一個分頁同一頁只算一次；網址帶 ?test 的內部測試裝置不算）。LINE@ 點擊從 11/25 開始記。數字每次打開這頁都是最新的。</p>
+<p class="small"><a href="#" id="out">登出這台裝置</a></p></div>
+<script>
+var KEY="t104_admin",rows=[],days=7,sortK="view",names={};
+function $(i){return document.getElementById(i)}
+function csv(t){var o=[],r=[],c="",q=false;for(var i=0;i<t.length;i++){var ch=t[i];if(q){if(ch=='"'&&t[i+1]=='"'){c+='"';i++}else if(ch=='"')q=false;else c+=ch}else if(ch=='"')q=true;else if(ch==","){r.push(c);c=""}else if(ch=="\n"){r.push(c.replace(/\r$/,""));o.push(r);r=[];c=""}else c+=ch}if(c||r.length){r.push(c);o.push(r)}return o}
+function load(k){fetch("/api/click",{headers:{Authorization:"Bearer "+k}}).then(function(r){if(r.status==403)throw "密碼不對";if(!r.ok)throw "讀取失敗（"+r.status+"）";return r.text()}).then(function(t){localStorage.setItem(KEY,k);rows=csv(t.replace(/^﻿/,"")).slice(1).filter(function(r){return r.length>=4});$("login").hidden=true;$("app").hidden=false;$("upd").textContent="讀取時間 "+new Date().toLocaleString("zh-TW");draw()}).catch(function(e){$("err").textContent=e;localStorage.removeItem(KEY)})}
+fetch("/map.json").then(function(r){return r.json()}).then(function(j){(j.items||[]).forEach(function(x){names[x.i]=(x.m?x.m+"｜":"")+x.a+"｜第"+x.r+"拍 "+x.o})}).catch(function(){}).then(draw);
+function since(){if(!days)return "0000";var d=new Date(Date.now()+8*3600e3-(days-1)*864e5);return d.toISOString().slice(0,10)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function draw(){if(!rows.length&&$("app").hidden)return;var s0=since(),m={},src={},utm={},tv=0,tl=0,tc=0;
+rows.forEach(function(r){var d=r[0],b=r[1],p=r[2],n=+r[3]||0;if(d<s0)return;
+if(b.indexOf("utm:")==0){var k=b.slice(4)+"｜"+p;utm[k]=(utm[k]||0)+n;return}
+if(b=="line@來源"){src[p]=(src[p]||0)+n;return}
+var h=(p.match(/^\/h\/(H[WH]\d+)/)||[])[1];if(b=="line@")tl+=n;if(b=="check")tc+=n;if(b=="view")tv+=n;if(!h)return;
+var o=m[h]=m[h]||{id:h,view:0,line:0,check:0,last:""};if(b=="view")o.view+=n;if(b=="line@")o.line+=n;if(b=="check")o.check+=n;if(d>o.last)o.last=d});
+var list=Object.values(m);list.forEach(function(o){o.name=names[o.id]||o.id});
+list.sort(function(a,b){return sortK=="name"?a.name.localeCompare(b.name):(b[sortK]>a[sortK]?1:b[sortK]<a[sortK]?-1:b.view-a.view)});
+$("cv").textContent=tv;$("cl").textContent=tl;$("cc").textContent=tc;$("cn").textContent=list.length;
+$("t").tBodies[0].innerHTML=list.map(function(o){return "<tr><td><a href='/h/"+o.id+"' target='_blank'>"+esc(o.name)+"</a><div class='small'>"+o.id+"</div></td><td class='n'>"+o.view+"</td><td class='n'>"+o.line+"</td><td class='n'>"+o.check+"</td><td>"+o.last+"</td></tr>"}).join("")||"<tr><td colspan=5>這段期間還沒有資料</td></tr>";
+var S={"h":"物件頁","首頁":"首頁","area":"區頁"};$("src").tBodies[0].innerHTML=Object.keys(src).map(function(k){return "<tr><td>"+esc(S[k]||k)+"</td><td class='n'>"+src[k]+"</td></tr>"}).join("")||"<tr><td>還沒有資料</td></tr>";
+$("utm").tBodies[0].innerHTML=Object.entries(utm).sort(function(a,b){return b[1]-a[1]}).slice(0,30).map(function(e){return "<tr><td>"+esc(e[0])+"</td><td class='n'>"+e[1]+"</td></tr>"}).join("")||"<tr><td>還沒有資料</td></tr>"}
+document.querySelectorAll(".bar button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".bar button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");days=+b.dataset.d;draw()}});
+document.querySelectorAll("#t th").forEach(function(th){th.onclick=function(){sortK=th.dataset.s;draw()}});
+$("go").onclick=function(){load($("k").value.trim())};$("k").onkeydown=function(e){if(e.key=="Enter")load($("k").value.trim())};
+$("out").onclick=function(e){e.preventDefault();localStorage.removeItem(KEY);location.reload()};
+if(localStorage.getItem(KEY))load(localStorage.getItem(KEY));
+</script></main></body></html>

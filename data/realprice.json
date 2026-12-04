@@ -1,0 +1,2209 @@
+{
+"HW114959": {
+"cheaper": true,
+"diff": 7.5,
+"from": "11405",
+"med": 29.2,
+"n": 13,
+"park": false,
+"pct": 26,
+"tier": "同路段",
+"to": "11508",
+"unit": 21.7
+},
+"HW123470": {
+"cheaper": true,
+"diff": 21.3,
+"from": "11309",
+"med": 89.0,
+"n": 72,
+"park": false,
+"pct": 24,
+"tier": "同區",
+"to": "11508",
+"unit": 67.7
+},
+"HW137949": {
+"cheaper": true,
+"diff": 9.5,
+"from": "11402",
+"med": 30.3,
+"n": 62,
+"park": true,
+"pct": 31,
+"tier": "同區",
+"to": "11507",
+"unit": 20.8
+},
+"HW148245": {
+"cheaper": true,
+"diff": 3.5,
+"from": "11406",
+"med": 24.7,
+"n": 38,
+"park": false,
+"pct": 14,
+"tier": "同區",
+"to": "11507",
+"unit": 21.3
+},
+"HW166502": {
+"cheaper": true,
+"diff": 18.9,
+"from": "11401",
+"med": 90.3,
+"n": 9,
+"park": true,
+"pct": 21,
+"tier": "同區",
+"to": "11505",
+"unit": 71.4
+},
+"HW166503": {
+"cheaper": false,
+"n": 5,
+"tier": "同路段"
+},
+"HW172144": {
+"cheaper": true,
+"diff": 5.1,
+"from": "11408",
+"med": 87.5,
+"n": 21,
+"park": true,
+"pct": 6,
+"tier": "同區",
+"to": "11507",
+"unit": 82.4
+},
+"HW177385": {
+"cheaper": true,
+"diff": 20.1,
+"from": "11405",
+"med": 62.9,
+"n": 24,
+"park": false,
+"pct": 32,
+"tier": "同區",
+"to": "11508",
+"unit": 42.8
+},
+"HW177411": {
+"cheaper": true,
+"diff": 10.5,
+"from": "11409",
+"med": 73.4,
+"n": 6,
+"park": false,
+"pct": 14,
+"tier": "同路段",
+"to": "11502",
+"unit": 62.9
+},
+"HW177599": {
+"cheaper": true,
+"diff": 2.5,
+"from": "11408",
+"med": 31.1,
+"n": 37,
+"park": false,
+"pct": 8,
+"tier": "同區",
+"to": "11507",
+"unit": 28.6
+},
+"HW177613": {
+"cheaper": true,
+"diff": 2.2,
+"from": "11011",
+"med": 40.9,
+"n": 169,
+"park": false,
+"pct": 5,
+"tier": "同區",
+"to": "11508",
+"unit": 38.7
+},
+"HW177635": {
+"cheaper": true,
+"diff": 4.3,
+"from": "11403",
+"med": 27.4,
+"n": 6,
+"park": true,
+"pct": 16,
+"tier": "同區",
+"to": "11505",
+"unit": 23.1
+},
+"HW178802": {
+"cheaper": true,
+"diff": 8.2,
+"from": "11407",
+"med": 53.1,
+"n": 3,
+"park": false,
+"pct": 15,
+"tier": "同路段",
+"to": "11504",
+"unit": 44.9
+},
+"HW178806": {
+"cheaper": true,
+"diff": 10.6,
+"from": "11404",
+"med": 36.2,
+"n": 24,
+"park": false,
+"pct": 29,
+"tier": "同區",
+"to": "11505",
+"unit": 25.5
+},
+"HW178836": {
+"cheaper": true,
+"diff": 11.1,
+"from": "11405",
+"med": 44.9,
+"n": 149,
+"park": false,
+"pct": 25,
+"tier": "同區",
+"to": "11509",
+"unit": 33.8
+},
+"HW178839": {
+"cheaper": true,
+"diff": 11.3,
+"from": "11410",
+"med": 38.3,
+"n": 5,
+"park": false,
+"pct": 29,
+"tier": "同路段",
+"to": "11506",
+"unit": 27.0
+},
+"HW178841": {
+"cheaper": true,
+"diff": 9.0,
+"from": "11405",
+"med": 49.0,
+"n": 123,
+"park": false,
+"pct": 18,
+"tier": "同區",
+"to": "11509",
+"unit": 40.0
+},
+"HW183549": {
+"cheaper": true,
+"diff": 22.3,
+"from": "11412",
+"med": 75.2,
+"n": 5,
+"park": true,
+"pct": 30,
+"tier": "同路段",
+"to": "11506",
+"unit": 52.9
+},
+"HW186162": {
+"cheaper": true,
+"diff": 6.2,
+"from": "11306",
+"med": 29.1,
+"n": 219,
+"park": true,
+"pct": 21,
+"tier": "同區",
+"to": "11509",
+"unit": 22.9
+},
+"HW186352": {
+"cheaper": true,
+"diff": 4.8,
+"from": "11408",
+"med": 81.2,
+"n": 3,
+"park": false,
+"pct": 6,
+"tier": "同路段",
+"to": "11507",
+"unit": 76.4
+},
+"HW186846": {
+"cheaper": false,
+"n": 7,
+"skip": "差太多，可能不是同類物件",
+"tier": "同路段"
+},
+"HW186857": {
+"cheaper": false,
+"n": 3,
+"skip": "差太多，可能不是同類物件",
+"tier": "同路段"
+},
+"HW186861": {
+"cheaper": true,
+"diff": 9.8,
+"from": "11405",
+"med": 56.8,
+"n": 36,
+"park": false,
+"pct": 17,
+"tier": "同區",
+"to": "11507",
+"unit": 47.1
+},
+"HW186864": {
+"cheaper": true,
+"diff": 5.1,
+"from": "11408",
+"med": 17.5,
+"n": 20,
+"park": false,
+"pct": 29,
+"tier": "同路段",
+"to": "11508",
+"unit": 12.4
+},
+"HW187094": {
+"cheaper": true,
+"diff": 17.3,
+"from": "11410",
+"med": 72.2,
+"n": 3,
+"park": true,
+"pct": 24,
+"tier": "同路段",
+"to": "11412",
+"unit": 54.8
+},
+"HW189257": {
+"cheaper": true,
+"diff": 8.2,
+"from": "11406",
+"med": 35.6,
+"n": 9,
+"park": true,
+"pct": 23,
+"tier": "同社區",
+"to": "11507",
+"unit": 27.4
+},
+"HW190187": {
+"cheaper": false,
+"n": 5,
+"tier": "同路段"
+},
+"HW190546": {
+"cheaper": false,
+"n": 39,
+"tier": "同區"
+},
+"HW190557": {
+"cheaper": true,
+"diff": 1.5,
+"from": "11406",
+"med": 22.0,
+"n": 13,
+"park": false,
+"pct": 7,
+"tier": "同區",
+"to": "11503",
+"unit": 20.6
+},
+"HW190609": {
+"cheaper": true,
+"diff": 4.8,
+"from": "11408",
+"med": 13.9,
+"n": 13,
+"park": false,
+"pct": 35,
+"tier": "同區",
+"to": "11507",
+"unit": 9.1
+},
+"HW190610": {
+"cheaper": true,
+"diff": 3.5,
+"from": "11403",
+"med": 23.0,
+"n": 45,
+"park": true,
+"pct": 15,
+"tier": "同路段",
+"to": "11508",
+"unit": 19.6
+},
+"HW190999": {
+"cheaper": true,
+"diff": 2.6,
+"from": "11407",
+"med": 21.3,
+"n": 21,
+"park": false,
+"pct": 12,
+"tier": "同區",
+"to": "11507",
+"unit": 18.6
+},
+"HW191001": {
+"cheaper": true,
+"diff": 2.3,
+"from": "11408",
+"med": 19.3,
+"n": 3,
+"park": false,
+"pct": 12,
+"tier": "同路段",
+"to": "11409",
+"unit": 17.0
+},
+"HW191004": {
+"cheaper": true,
+"diff": 2.6,
+"from": "11406",
+"med": 33.8,
+"n": 86,
+"park": true,
+"pct": 8,
+"tier": "同區",
+"to": "11508",
+"unit": 31.3
+},
+"HW191007": {
+"cheaper": false,
+"n": 90,
+"tier": "同區"
+},
+"HW191772": {
+"cheaper": false,
+"n": 174,
+"tier": "同區"
+},
+"HW192189": {
+"cheaper": true,
+"diff": 1.8,
+"from": "11312",
+"med": 22.8,
+"n": 168,
+"park": true,
+"pct": 8,
+"tier": "同區",
+"to": "11509",
+"unit": 21.0
+},
+"HW194447": {
+"cheaper": true,
+"diff": 1.7,
+"from": "11407",
+"med": 18.5,
+"n": 36,
+"park": false,
+"pct": 9,
+"tier": "同區",
+"to": "11508",
+"unit": 16.9
+},
+"HW194456": {
+"cheaper": false,
+"n": 81,
+"tier": "同區"
+},
+"HW194648": {
+"cheaper": true,
+"diff": 13.4,
+"from": "11405",
+"med": 43.2,
+"n": 102,
+"park": false,
+"pct": 31,
+"tier": "同區",
+"to": "11508",
+"unit": 29.7
+},
+"HW194650": {
+"cheaper": true,
+"diff": 9.1,
+"from": "11409",
+"med": 39.2,
+"n": 4,
+"park": true,
+"pct": 23,
+"tier": "同路段",
+"to": "11507",
+"unit": 30.1
+},
+"HW194651": {
+"cheaper": true,
+"diff": 17.6,
+"from": "11404",
+"med": 45.3,
+"n": 166,
+"park": false,
+"pct": 39,
+"tier": "同區",
+"to": "11508",
+"unit": 27.7
+},
+"HW194652": {
+"cheaper": true,
+"diff": 2.2,
+"from": "11408",
+"med": 29.1,
+"n": 24,
+"park": false,
+"pct": 8,
+"tier": "同區",
+"to": "11508",
+"unit": 26.9
+},
+"HW195870": {
+"cheaper": false,
+"n": 86,
+"skip": "差太多，可能不是同類物件",
+"tier": "同區"
+},
+"HW196219": {
+"cheaper": true,
+"diff": 4.5,
+"from": "11406",
+"med": 23.1,
+"n": 12,
+"park": false,
+"pct": 19,
+"tier": "同區",
+"to": "11505",
+"unit": 18.6
+},
+"HW196243": {
+"cheaper": true,
+"diff": 23.6,
+"from": "11410",
+"med": 79.4,
+"n": 3,
+"park": false,
+"pct": 30,
+"tier": "同社區",
+"to": "11505",
+"unit": 55.8
+},
+"HW196254": {
+"cheaper": false,
+"n": 4,
+"tier": "同路段"
+},
+"HW196261": {
+"cheaper": false,
+"n": 34,
+"tier": "同區"
+},
+"HW196276": {
+"cheaper": false,
+"n": 3,
+"tier": "同路段"
+},
+"HW197185": {
+"cheaper": true,
+"diff": 3.2,
+"from": "11407",
+"med": 31.5,
+"n": 47,
+"park": true,
+"pct": 10,
+"tier": "同區",
+"to": "11508",
+"unit": 28.3
+},
+"HW197188": {
+"cheaper": true,
+"diff": 11.9,
+"from": "11406",
+"med": 96.1,
+"n": 123,
+"park": false,
+"pct": 12,
+"tier": "同區",
+"to": "11510",
+"unit": 84.2
+},
+"HW197189": {
+"cheaper": true,
+"diff": 8.6,
+"from": "11405",
+"med": 44.1,
+"n": 118,
+"park": false,
+"pct": 19,
+"tier": "同區",
+"to": "11508",
+"unit": 35.6
+},
+"HW197192": {
+"cheaper": true,
+"diff": 17.4,
+"from": "11408",
+"med": 62.9,
+"n": 22,
+"park": false,
+"pct": 28,
+"tier": "同區",
+"to": "11505",
+"unit": 45.5
+},
+"HW197194": {
+"cheaper": true,
+"diff": 8.9,
+"from": "11409",
+"med": 24.3,
+"n": 10,
+"park": false,
+"pct": 37,
+"tier": "同社區",
+"to": "11506",
+"unit": 15.4
+},
+"HW197199": {
+"cheaper": true,
+"diff": 10.9,
+"from": "11406",
+"med": 51.8,
+"n": 5,
+"park": true,
+"pct": 21,
+"tier": "同路段",
+"to": "11501",
+"unit": 41.0
+},
+"HW197202": {
+"cheaper": false,
+"n": 13,
+"tier": "同路段"
+},
+"HW197203": {
+"cheaper": false,
+"n": 48,
+"skip": "差太多，可能不是同類物件",
+"tier": "同區"
+},
+"HW197206": {
+"cheaper": false,
+"n": 8,
+"skip": "差太多，可能不是同類物件",
+"tier": "同區"
+},
+"HW197214": {
+"cheaper": false,
+"n": 12,
+"tier": "同區"
+},
+"HW197215": {
+"cheaper": true,
+"diff": 17.7,
+"from": "11407",
+"med": 44.7,
+"n": 5,
+"park": false,
+"pct": 40,
+"tier": "同路段",
+"to": "11506",
+"unit": 27.0
+},
+"HW197216": {
+"cheaper": true,
+"diff": 5.0,
+"from": "11408",
+"med": 52.7,
+"n": 13,
+"park": true,
+"pct": 9,
+"tier": "同路段",
+"to": "11505",
+"unit": 47.7
+},
+"HW197221": {
+"cheaper": true,
+"diff": 16.2,
+"from": "11405",
+"med": 61.1,
+"n": 16,
+"park": false,
+"pct": 27,
+"tier": "同區",
+"to": "11506",
+"unit": 44.9
+},
+"HW197226": {
+"cheaper": false,
+"n": 138,
+"skip": "差太多，可能不是同類物件",
+"tier": "同區"
+},
+"HW197232": {
+"cheaper": false,
+"n": 8,
+"tier": "同區"
+},
+"HW197234": {
+"cheaper": false,
+"n": 30,
+"skip": "差太多，可能不是同類物件",
+"tier": "同區"
+},
+"HW197255": {
+"cheaper": false,
+"n": 6,
+"tier": "同路段"
+},
+"HW197256": {
+"cheaper": false,
+"n": 6,
+"tier": "同路段"
+},
+"HW197257": {
+"cheaper": false,
+"n": 4,
+"tier": "同社區"
+},
+"HW197259": {
+"cheaper": false,
+"n": 8,
+"tier": "同路段"
+},
+"HW197268": {
+"cheaper": true,
+"diff": 4.5,
+"from": "11408",
+"med": 52.9,
+"n": 7,
+"park": false,
+"pct": 8,
+"tier": "同路段",
+"to": "11503",
+"unit": 48.4
+},
+"HW197270": {
+"cheaper": false,
+"n": 6,
+"skip": "差太多，可能不是同類物件",
+"tier": "同路段"
+},
+"HW197752": {
+"cheaper": true,
+"diff": 8.5,
+"from": "11408",
+"med": 23.0,
+"n": 17,
+"park": false,
+"pct": 37,
+"tier": "同區",
+"to": "11509",
+"unit": 14.4
+},
+"HW197755": {
+"cheaper": true,
+"diff": 4.9,
+"from": "11406",
+"med": 14.4,
+"n": 17,
+"park": false,
+"pct": 34,
+"tier": "同路段",
+"to": "11507",
+"unit": 9.6
+},
+"HW197758": {
+"cheaper": true,
+"diff": 8.5,
+"from": "11408",
+"med": 21.8,
+"n": 16,
+"park": false,
+"pct": 39,
+"tier": "同區",
+"to": "11507",
+"unit": 13.3
+},
+"HW197759": {
+"cheaper": true,
+"diff": 4.7,
+"from": "11407",
+"med": 14.1,
+"n": 4,
+"park": false,
+"pct": 34,
+"tier": "同路段",
+"to": "11504",
+"unit": 9.3
+},
+"HW197760": {
+"cheaper": true,
+"diff": 7.8,
+"from": "11409",
+"med": 23.5,
+"n": 4,
+"park": false,
+"pct": 33,
+"tier": "同社區",
+"to": "11505",
+"unit": 15.8
+},
+"HW197763": {
+"cheaper": true,
+"diff": 28.1,
+"from": "11411",
+"med": 102.3,
+"n": 5,
+"park": true,
+"pct": 27,
+"tier": "同路段",
+"to": "11505",
+"unit": 74.2
+},
+"HW197764": {
+"cheaper": true,
+"diff": 2.6,
+"from": "11410",
+"med": 14.8,
+"n": 4,
+"park": false,
+"pct": 18,
+"tier": "同路段",
+"to": "11503",
+"unit": 12.2
+},
+"HW197771": {
+"cheaper": true,
+"diff": 3.2,
+"from": "11406",
+"med": 24.5,
+"n": 126,
+"park": false,
+"pct": 13,
+"tier": "同區",
+"to": "11510",
+"unit": 21.3
+},
+"HW197773": {
+"cheaper": true,
+"diff": 14.8,
+"from": "11410",
+"med": 37.8,
+"n": 8,
+"park": false,
+"pct": 39,
+"tier": "同區",
+"to": "11507",
+"unit": 23.0
+},
+"HW197782": {
+"cheaper": false,
+"n": 4,
+"tier": "同路段"
+},
+"HW197790": {
+"cheaper": false,
+"n": 124,
+"tier": "同區"
+},
+"HW197792": {
+"cheaper": true,
+"diff": 5.3,
+"from": "11405",
+"med": 21.8,
+"n": 106,
+"park": false,
+"pct": 24,
+"tier": "同區",
+"to": "11509",
+"unit": 16.5
+},
+"HW197793": {
+"cheaper": false,
+"n": 6,
+"tier": "同路段"
+},
+"HW197798": {
+"cheaper": true,
+"diff": 18.2,
+"from": "11504",
+"med": 73.8,
+"n": 3,
+"park": false,
+"pct": 25,
+"tier": "同社區",
+"to": "11505",
+"unit": 55.6
+},
+"HW197803": {
+"cheaper": true,
+"diff": 4.5,
+"from": "11410",
+"med": 23.2,
+"n": 4,
+"park": false,
+"pct": 19,
+"tier": "同路段",
+"to": "11506",
+"unit": 18.7
+},
+"HW197808": {
+"cheaper": true,
+"diff": 6.2,
+"from": "11408",
+"med": 28.7,
+"n": 27,
+"park": false,
+"pct": 21,
+"tier": "同路段",
+"to": "11509",
+"unit": 22.5
+},
+"HW197816": {
+"cheaper": true,
+"diff": 5.1,
+"from": "11408",
+"med": 14.6,
+"n": 6,
+"park": false,
+"pct": 35,
+"tier": "同區",
+"to": "11508",
+"unit": 9.5
+},
+"HW197831": {
+"cheaper": true,
+"diff": 3.9,
+"from": "11407",
+"med": 21.5,
+"n": 8,
+"park": false,
+"pct": 18,
+"tier": "同區",
+"to": "11506",
+"unit": 17.6
+},
+"HW197842": {
+"cheaper": false,
+"n": 26,
+"tier": "同路段"
+},
+"HW197844": {
+"cheaper": true,
+"diff": 7.4,
+"from": "11408",
+"med": 25.0,
+"n": 60,
+"park": false,
+"pct": 29,
+"tier": "同區",
+"to": "11508",
+"unit": 17.6
+},
+"HW197847": {
+"cheaper": false,
+"n": 37,
+"skip": "差太多，可能不是同類物件",
+"tier": "同區"
+},
+"HW197848": {
+"cheaper": false,
+"n": 17,
+"tier": "同區"
+},
+"HW197851": {
+"cheaper": false,
+"n": 105,
+"tier": "同區"
+},
+"HW197852": {
+"cheaper": false,
+"n": 3,
+"tier": "同社區"
+},
+"HW197858": {
+"cheaper": false,
+"n": 4,
+"tier": "同路段"
+},
+"HW197861": {
+"cheaper": true,
+"diff": 4.0,
+"from": "11405",
+"med": 38.9,
+"n": 76,
+"park": true,
+"pct": 10,
+"tier": "同區",
+"to": "11508",
+"unit": 34.9
+},
+"HW197862": {
+"cheaper": false,
+"n": 4,
+"tier": "同路段"
+},
+"HW197864": {
+"cheaper": true,
+"diff": 4.8,
+"from": "11410",
+"med": 19.6,
+"n": 3,
+"park": false,
+"pct": 25,
+"tier": "同路段",
+"to": "11501",
+"unit": 14.7
+},
+"HW197865": {
+"cheaper": false,
+"n": 159,
+"tier": "同區"
+},
+"HW197868": {
+"cheaper": true,
+"diff": 5.1,
+"from": "11409",
+"med": 25.6,
+"n": 5,
+"park": false,
+"pct": 20,
+"tier": "同區",
+"to": "11503",
+"unit": 20.5
+},
+"HW197869": {
+"cheaper": true,
+"diff": 13.3,
+"from": "11501",
+"med": 47.3,
+"n": 5,
+"park": false,
+"pct": 28,
+"tier": "同社區",
+"to": "11506",
+"unit": 34.0
+},
+"HW197871": {
+"cheaper": true,
+"diff": 7.3,
+"from": "11405",
+"med": 23.9,
+"n": 87,
+"park": false,
+"pct": 31,
+"tier": "同區",
+"to": "11508",
+"unit": 16.6
+},
+"HW197877": {
+"cheaper": false,
+"n": 3,
+"tier": "同路段"
+},
+"HW197878": {
+"cheaper": false,
+"n": 5,
+"tier": "同路段"
+},
+"HW197879": {
+"cheaper": false,
+"n": 84,
+"tier": "同區"
+},
+"HW197881": {
+"cheaper": true,
+"diff": 2.6,
+"from": "11402",
+"med": 40.1,
+"n": 173,
+"park": true,
+"pct": 7,
+"tier": "同區",
+"to": "11508",
+"unit": 37.5
+},
+"HW197888": {
+"cheaper": false,
+"n": 93,
+"tier": "同區"
+},
+"HW197890": {
+"cheaper": true,
+"diff": 10.0,
+"from": "11409",
+"med": 38.1,
+"n": 7,
+"park": false,
+"pct": 26,
+"tier": "同區",
+"to": "11501",
+"unit": 28.0
+},
+"HW197893": {
+"cheaper": true,
+"diff": 3.4,
+"from": "11410",
+"med": 25.8,
+"n": 17,
+"park": false,
+"pct": 13,
+"tier": "同區",
+"to": "11508",
+"unit": 22.4
+},
+"HW197903": {
+"cheaper": false,
+"n": 17,
+"tier": "同區"
+},
+"HW197916": {
+"cheaper": false,
+"n": 18,
+"tier": "同區"
+},
+"HW197920": {
+"cheaper": false,
+"n": 37,
+"tier": "同區"
+},
+"HW197921": {
+"cheaper": false,
+"n": 3,
+"tier": "同路段"
+},
+"HW197923": {
+"cheaper": false,
+"n": 29,
+"tier": "同區"
+},
+"HW197945": {
+"cheaper": true,
+"diff": 11.8,
+"from": "11404",
+"med": 73.2,
+"n": 5,
+"park": false,
+"pct": 16,
+"tier": "同路段",
+"to": "11507",
+"unit": 61.4
+},
+"HW197947": {
+"cheaper": false,
+"n": 245,
+"tier": "同區"
+},
+"HW198034": {
+"cheaper": true,
+"diff": 4.1,
+"from": "11409",
+"med": 16.1,
+"n": 13,
+"park": true,
+"pct": 25,
+"tier": "同區",
+"to": "11509",
+"unit": 12.0
+},
+"HW198075": {
+"cheaper": false,
+"n": 11,
+"tier": "同社區"
+},
+"HW198077": {
+"cheaper": true,
+"diff": 2.7,
+"from": "11406",
+"med": 17.7,
+"n": 93,
+"park": false,
+"pct": 15,
+"tier": "同區",
+"to": "11509",
+"unit": 15.0
+},
+"HW198089": {
+"cheaper": true,
+"diff": 4.6,
+"from": "11409",
+"med": 24.7,
+"n": 5,
+"park": false,
+"pct": 19,
+"tier": "同社區",
+"to": "11508",
+"unit": 20.1
+},
+"HW198093": {
+"cheaper": false,
+"n": 5,
+"tier": "同路段"
+},
+"HW198096": {
+"cheaper": false,
+"n": 5,
+"tier": "同區"
+},
+"HW198100": {
+"cheaper": true,
+"diff": 10.2,
+"from": "11403",
+"med": 38.3,
+"n": 174,
+"park": true,
+"pct": 27,
+"tier": "同區",
+"to": "11509",
+"unit": 28.1
+},
+"HW198107": {
+"cheaper": false,
+"n": 109,
+"tier": "同區"
+},
+"HW198110": {
+"cheaper": false,
+"n": 11,
+"tier": "同區"
+},
+"HW198111": {
+"cheaper": false,
+"n": 3,
+"tier": "同路段"
+},
+"HW198114": {
+"cheaper": true,
+"diff": 3.0,
+"from": "11408",
+"med": 26.8,
+"n": 18,
+"park": false,
+"pct": 11,
+"tier": "同區",
+"to": "11507",
+"unit": 23.8
+},
+"HW198115": {
+"cheaper": false,
+"n": 8,
+"tier": "同社區"
+},
+"HW198126": {
+"cheaper": false,
+"n": 35,
+"tier": "同區"
+},
+"HW198144": {
+"cheaper": false,
+"n": 7,
+"tier": "同區"
+},
+"HW198186": {
+"cheaper": false,
+"n": 6,
+"tier": "同路段"
+},
+"HW198198": {
+"cheaper": false,
+"n": 89,
+"tier": "同區"
+},
+"HW198209": {
+"cheaper": false,
+"n": 3,
+"tier": "同路段"
+},
+"HW198214": {
+"cheaper": false,
+"n": 26,
+"tier": "同區"
+},
+"HW198215": {
+"cheaper": false,
+"n": 16,
+"tier": "同區"
+},
+"HW198275": {
+"cheaper": false,
+"n": 7,
+"tier": "同路段"
+},
+"HW198477": {
+"cheaper": true,
+"diff": 6.0,
+"from": "11409",
+"med": 44.0,
+"n": 4,
+"park": true,
+"pct": 14,
+"tier": "同路段",
+"to": "11505",
+"unit": 38.0
+},
+"HW198479": {
+"cheaper": false,
+"n": 4,
+"tier": "同社區"
+},
+"HW198481": {
+"cheaper": false,
+"n": 55,
+"tier": "同區"
+},
+"HW198489": {
+"cheaper": true,
+"diff": 3.1,
+"from": "11407",
+"med": 18.9,
+"n": 55,
+"park": false,
+"pct": 16,
+"tier": "同區",
+"to": "11509",
+"unit": 15.8
+},
+"HW198506": {
+"cheaper": true,
+"diff": 7.8,
+"from": "11409",
+"med": 28.8,
+"n": 9,
+"park": false,
+"pct": 27,
+"tier": "同區",
+"to": "11508",
+"unit": 21.0
+},
+"HW198509": {
+"cheaper": false,
+"n": 4,
+"tier": "同路段"
+},
+"HW198510": {
+"cheaper": true,
+"diff": 10.6,
+"from": "11407",
+"med": 39.8,
+"n": 34,
+"park": false,
+"pct": 27,
+"tier": "同區",
+"to": "11508",
+"unit": 29.2
+},
+"HW198511": {
+"cheaper": true,
+"diff": 2.0,
+"from": "11407",
+"med": 13.2,
+"n": 18,
+"park": false,
+"pct": 15,
+"tier": "同社區",
+"to": "11507",
+"unit": 11.2
+},
+"HW198513": {
+"cheaper": true,
+"diff": 6.6,
+"from": "11409",
+"med": 28.8,
+"n": 3,
+"park": false,
+"pct": 23,
+"tier": "同路段",
+"to": "11411",
+"unit": 22.2
+},
+"HW198525": {
+"cheaper": true,
+"diff": 6.8,
+"from": "11407",
+"med": 32.0,
+"n": 9,
+"park": false,
+"pct": 21,
+"tier": "同路段",
+"to": "11506",
+"unit": 25.1
+},
+"HW198527": {
+"cheaper": true,
+"diff": 8.6,
+"from": "11501",
+"med": 25.3,
+"n": 4,
+"park": false,
+"pct": 34,
+"tier": "同路段",
+"to": "11506",
+"unit": 16.7
+},
+"HW198529": {
+"cheaper": false,
+"n": 37,
+"tier": "同區"
+},
+"HW198530": {
+"cheaper": true,
+"diff": 7.5,
+"from": "11404",
+"med": 24.0,
+"n": 11,
+"park": false,
+"pct": 31,
+"tier": "同路段",
+"to": "11503",
+"unit": 16.5
+},
+"HW198545": {
+"cheaper": false,
+"n": 11,
+"tier": "同區"
+},
+"HW198546": {
+"cheaper": true,
+"diff": 2.3,
+"from": "11406",
+"med": 20.9,
+"n": 63,
+"park": false,
+"pct": 11,
+"tier": "同區",
+"to": "11508",
+"unit": 18.6
+},
+"HW198547": {
+"cheaper": false,
+"n": 20,
+"tier": "同區"
+},
+"HW198548": {
+"cheaper": false,
+"n": 22,
+"tier": "同區"
+},
+"HW198550": {
+"cheaper": true,
+"diff": 2.8,
+"from": "11407",
+"med": 19.5,
+"n": 98,
+"park": false,
+"pct": 14,
+"tier": "同區",
+"to": "11509",
+"unit": 16.7
+},
+"HW198562": {
+"cheaper": true,
+"diff": 1.4,
+"from": "11406",
+"med": 14.2,
+"n": 34,
+"park": false,
+"pct": 10,
+"tier": "同區",
+"to": "11509",
+"unit": 12.8
+},
+"HW198620": {
+"cheaper": false,
+"n": 10,
+"skip": "差太多，可能不是同類物件",
+"tier": "同路段"
+},
+"HW198685": {
+"cheaper": true,
+"diff": 14.8,
+"from": "11408",
+"med": 68.0,
+"n": 6,
+"park": true,
+"pct": 22,
+"tier": "同區",
+"to": "11509",
+"unit": 53.2
+},
+"HW198686": {
+"cheaper": false,
+"n": 7,
+"tier": "同區"
+},
+"HW198687": {
+"cheaper": true,
+"diff": 5.1,
+"from": "11409",
+"med": 23.6,
+"n": 12,
+"park": false,
+"pct": 22,
+"tier": "同路段",
+"to": "11507",
+"unit": 18.4
+},
+"HW198691": {
+"cheaper": true,
+"diff": 7.7,
+"from": "11409",
+"med": 33.8,
+"n": 5,
+"park": true,
+"pct": 23,
+"tier": "同社區",
+"to": "11506",
+"unit": 26.1
+},
+"HW198692": {
+"cheaper": true,
+"diff": 6.6,
+"from": "11408",
+"med": 30.4,
+"n": 8,
+"park": false,
+"pct": 22,
+"tier": "同區",
+"to": "11505",
+"unit": 23.8
+},
+"HW198693": {
+"cheaper": true,
+"diff": 11.0,
+"from": "11501",
+"med": 19.9,
+"n": 3,
+"park": false,
+"pct": 55,
+"tier": "同社區",
+"to": "11505",
+"unit": 8.9
+},
+"HW198695": {
+"cheaper": true,
+"diff": 8.5,
+"from": "11405",
+"med": 48.1,
+"n": 12,
+"park": false,
+"pct": 18,
+"tier": "同區",
+"to": "11507",
+"unit": 39.6
+},
+"HW198696": {
+"cheaper": false,
+"n": 11,
+"tier": "同區"
+},
+"HW198698": {
+"cheaper": false,
+"n": 6,
+"tier": "同區"
+},
+"HW198699": {
+"cheaper": false,
+"n": 11,
+"tier": "同路段"
+},
+"HW198704": {
+"cheaper": false,
+"n": 7,
+"tier": "同路段"
+},
+"HW198706": {
+"cheaper": false,
+"n": 12,
+"tier": "同路段"
+},
+"HW198911": {
+"cheaper": true,
+"diff": 8.5,
+"from": "11406",
+"med": 36.9,
+"n": 26,
+"park": true,
+"pct": 23,
+"tier": "同路段",
+"to": "11506",
+"unit": 28.4
+},
+"HW198916": {
+"cheaper": true,
+"diff": 12.7,
+"from": "11404",
+"med": 37.7,
+"n": 25,
+"park": false,
+"pct": 34,
+"tier": "同區",
+"to": "11509",
+"unit": 25.0
+},
+"HW198919": {
+"cheaper": false,
+"n": 115,
+"tier": "同區"
+},
+"HW199088": {
+"cheaper": true,
+"diff": 3.0,
+"from": "11310",
+"med": 38.8,
+"n": 48,
+"park": false,
+"pct": 8,
+"tier": "同區",
+"to": "11507",
+"unit": 35.8
+},
+"HW199090": {
+"cheaper": true,
+"diff": 8.5,
+"from": "11405",
+"med": 54.0,
+"n": 10,
+"park": false,
+"pct": 16,
+"tier": "同區",
+"to": "11508",
+"unit": 45.5
+},
+"HW199203": {
+"cheaper": false,
+"n": 5,
+"tier": "同路段"
+},
+"HW199204": {
+"cheaper": false,
+"n": 13,
+"tier": "同路段"
+},
+"HW199206": {
+"cheaper": true,
+"diff": 8.2,
+"from": "11407",
+"med": 48.1,
+"n": 6,
+"park": true,
+"pct": 17,
+"tier": "同路段",
+"to": "11507",
+"unit": 39.9
+},
+"HW200084": {
+"cheaper": false,
+"n": 49,
+"tier": "同區"
+},
+"HW200254": {
+"cheaper": true,
+"diff": 12.5,
+"from": "11406",
+"med": 55.9,
+"n": 40,
+"park": false,
+"pct": 22,
+"tier": "同區",
+"to": "11506",
+"unit": 43.4
+},
+"HW200259": {
+"cheaper": true,
+"diff": 4.9,
+"from": "11408",
+"med": 33.7,
+"n": 3,
+"park": true,
+"pct": 15,
+"tier": "同路段",
+"to": "11506",
+"unit": 28.8
+},
+"HW200262": {
+"cheaper": true,
+"diff": 13.0,
+"from": "11404",
+"med": 38.8,
+"n": 97,
+"park": false,
+"pct": 34,
+"tier": "同區",
+"to": "11509",
+"unit": 25.7
+},
+"HW200487": {
+"cheaper": false,
+"n": 5,
+"tier": "同路段"
+},
+"HW200488": {
+"cheaper": true,
+"diff": 5.4,
+"from": "11406",
+"med": 23.2,
+"n": 13,
+"park": false,
+"pct": 23,
+"tier": "同區",
+"to": "11508",
+"unit": 17.8
+},
+"HW200497": {
+"cheaper": false,
+"n": 35,
+"tier": "同區"
+},
+"HW200504": {
+"cheaper": false,
+"n": 94,
+"tier": "同區"
+},
+"HW200518": {
+"cheaper": false,
+"n": 5,
+"skip": "差太多，可能不是同類物件",
+"tier": "同區"
+},
+"HW200524": {
+"cheaper": true,
+"diff": 5.5,
+"from": "11407",
+"med": 28.1,
+"n": 122,
+"park": false,
+"pct": 20,
+"tier": "同區",
+"to": "11510",
+"unit": 22.6
+},
+"HW200532": {
+"cheaper": false,
+"n": 3,
+"tier": "同路段"
+},
+"HW200533": {
+"cheaper": false,
+"n": 48,
+"tier": "同區"
+},
+"HW200534": {
+"cheaper": false,
+"n": 26,
+"tier": "同區"
+},
+"HW200536": {
+"cheaper": false,
+"n": 23,
+"tier": "同區"
+},
+"HW200541": {
+"cheaper": false,
+"n": 34,
+"tier": "同區"
+},
+"HW200544": {
+"cheaper": false,
+"n": 27,
+"tier": "同區"
+},
+"HW200553": {
+"cheaper": true,
+"diff": 8.3,
+"from": "11407",
+"med": 33.4,
+"n": 11,
+"park": true,
+"pct": 25,
+"tier": "同路段",
+"to": "11506",
+"unit": 25.1
+},
+"HW200554": {
+"cheaper": true,
+"diff": 1.6,
+"from": "11408",
+"med": 14.2,
+"n": 12,
+"park": false,
+"pct": 11,
+"tier": "同區",
+"to": "11506",
+"unit": 12.6
+},
+"HW200555": {
+"cheaper": false,
+"n": 3,
+"tier": "同社區"
+},
+"HW200556": {
+"cheaper": true,
+"diff": 2.4,
+"from": "11404",
+"med": 21.4,
+"n": 131,
+"park": false,
+"pct": 11,
+"tier": "同區",
+"to": "11510",
+"unit": 19.0
+},
+"HW200560": {
+"cheaper": false,
+"n": 3,
+"tier": "同路段"
+},
+"HW200566": {
+"cheaper": true,
+"diff": 12.3,
+"from": "11406",
+"med": 32.7,
+"n": 13,
+"park": true,
+"pct": 38,
+"tier": "同區",
+"to": "11507",
+"unit": 20.4
+},
+"HW200568": {
+"cheaper": false,
+"n": 5,
+"tier": "同社區"
+},
+"HW200570": {
+"cheaper": false,
+"n": 5,
+"tier": "同路段"
+},
+"HW200575": {
+"cheaper": false,
+"n": 31,
+"tier": "同路段"
+},
+"HW200577": {
+"cheaper": true,
+"diff": 2.4,
+"from": "11406",
+"med": 12.8,
+"n": 28,
+"park": false,
+"pct": 18,
+"tier": "同路段",
+"to": "11507",
+"unit": 10.5
+},
+"HW200581": {
+"cheaper": false,
+"n": 4,
+"tier": "同社區"
+},
+"HW200583": {
+"cheaper": true,
+"diff": 2.8,
+"from": "11406",
+"med": 14.3,
+"n": 16,
+"park": false,
+"pct": 19,
+"tier": "同路段",
+"to": "11507",
+"unit": 11.5
+},
+"HW200593": {
+"cheaper": false,
+"n": 73,
+"skip": "差太多，可能不是同類物件",
+"tier": "同區"
+},
+"HW200650": {
+"cheaper": false,
+"n": 5,
+"tier": "同社區"
+},
+"HW200668": {
+"cheaper": false,
+"n": 4,
+"tier": "同路段"
+},
+"HW200670": {
+"cheaper": true,
+"diff": 2.9,
+"from": "11503",
+"med": 15.8,
+"n": 3,
+"park": false,
+"pct": 19,
+"tier": "同社區",
+"to": "11507",
+"unit": 12.8
+},
+"HW200675": {
+"cheaper": true,
+"diff": 3.2,
+"from": "11407",
+"med": 20.4,
+"n": 38,
+"park": false,
+"pct": 15,
+"tier": "同區",
+"to": "11508",
+"unit": 17.3
+},
+"HW200723": {
+"cheaper": false,
+"n": 15,
+"tier": "同區"
+},
+"HW200725": {
+"cheaper": false,
+"n": 4,
+"tier": "同社區"
+},
+"HW200728": {
+"cheaper": false,
+"n": 22,
+"tier": "同區"
+},
+"HW200731": {
+"cheaper": false,
+"n": 53,
+"tier": "同區"
+},
+"HW200754": {
+"cheaper": false,
+"n": 66,
+"tier": "同區"
+},
+"HW200790": {
+"cheaper": false,
+"n": 3,
+"tier": "同路段"
+},
+"HW200796": {
+"cheaper": true,
+"diff": 5.3,
+"from": "11407",
+"med": 28.9,
+"n": 74,
+"park": false,
+"pct": 18,
+"tier": "同區",
+"to": "11507",
+"unit": 23.6
+},
+"HW200806": {
+"cheaper": false,
+"n": 12,
+"tier": "同路段"
+},
+"HW200807": {
+"cheaper": false,
+"n": 99,
+"tier": "同區"
+},
+"HW200820": {
+"cheaper": false,
+"n": 5,
+"tier": "同社區"
+},
+"HW200823": {
+"cheaper": false,
+"n": 97,
+"tier": "同區"
+},
+"HW200895": {
+"cheaper": false,
+"n": 22,
+"tier": "同區"
+},
+"HW200902": {
+"cheaper": true,
+"diff": 9.5,
+"from": "11407",
+"med": 24.1,
+"n": 9,
+"park": false,
+"pct": 39,
+"tier": "同區",
+"to": "11507",
+"unit": 14.6
+},
+"HW201509": {
+"cheaper": true,
+"diff": 6.9,
+"from": "11406",
+"med": 18.4,
+"n": 98,
+"park": false,
+"pct": 37,
+"tier": "同區",
+"to": "11509",
+"unit": 11.5
+},
+"HW201540": {
+"cheaper": false,
+"n": 35,
+"tier": "同區"
+},
+"HW201548": {
+"cheaper": true,
+"diff": 4.9,
+"from": "11406",
+"med": 22.2,
+"n": 40,
+"park": false,
+"pct": 22,
+"tier": "同區",
+"to": "11508",
+"unit": 17.3
+},
+"HW201571": {
+"cheaper": false,
+"n": 3,
+"tier": "同路段"
+},
+"HW201577": {
+"cheaper": true,
+"diff": 3.0,
+"from": "11310",
+"med": 14.5,
+"n": 24,
+"park": false,
+"pct": 20,
+"tier": "同區",
+"to": "11509",
+"unit": 11.5
+},
+"HW201587": {
+"cheaper": true,
+"diff": 4.2,
+"from": "11408",
+"med": 14.5,
+"n": 28,
+"park": false,
+"pct": 29,
+"tier": "同路段",
+"to": "11507",
+"unit": 10.3
+},
+"HW201588": {
+"cheaper": false,
+"n": 8,
+"skip": "差太多，可能不是同類物件",
+"tier": "同區"
+},
+"HW201595": {
+"cheaper": false,
+"n": 10,
+"skip": "差太多，可能不是同類物件",
+"tier": "同區"
+},
+"HW201596": {
+"cheaper": true,
+"diff": 1.2,
+"from": "11409",
+"med": 14.6,
+"n": 5,
+"park": false,
+"pct": 8,
+"tier": "同路段",
+"to": "11504",
+"unit": 13.4
+},
+"HW201620": {
+"cheaper": false,
+"n": 15,
+"tier": "同社區"
+},
+"HW201630": {
+"cheaper": false,
+"n": 90,
+"tier": "同區"
+},
+"HW202792": {
+"cheaper": false,
+"n": 10,
+"tier": "同區"
+},
+"HW202793": {
+"cheaper": true,
+"diff": 17.6,
+"from": "11406",
+"med": 73.7,
+"n": 13,
+"park": false,
+"pct": 24,
+"tier": "同區",
+"to": "11507",
+"unit": 56.1
+},
+"HW202794": {
+"cheaper": true,
+"diff": 8.2,
+"from": "11403",
+"med": 83.7,
+"n": 4,
+"park": true,
+"pct": 10,
+"tier": "同社區",
+"to": "11503",
+"unit": 75.5
+},
+"HW202795": {
+"cheaper": false,
+"n": 73,
+"tier": "同區"
+},
+"HW202796": {
+"cheaper": false,
+"n": 26,
+"tier": "同區"
+},
+"HW202946": {
+"cheaper": false,
+"n": 16,
+"tier": "同路段"
+},
+"HW203130": {
+"cheaper": false,
+"n": 6,
+"tier": "同路段"
+},
+"HW203151": {
+"cheaper": false,
+"n": 5,
+"tier": "同區"
+},
+"HW203153": {
+"cheaper": false,
+"n": 38,
+"tier": "同區"
+},
+"HW203155": {
+"cheaper": false,
+"n": 83,
+"tier": "同區"
+},
+"HW203158": {
+"cheaper": false,
+"n": 60,
+"tier": "同區"
+},
+"HW203159": {
+"cheaper": true,
+"diff": 6.7,
+"from": "11407",
+"med": 26.9,
+"n": 4,
+"park": false,
+"pct": 25,
+"tier": "同社區",
+"to": "11502",
+"unit": 20.2
+},
+"HW203160": {
+"cheaper": false,
+"n": 125,
+"tier": "同區"
+},
+"HW203162": {
+"cheaper": false,
+"n": 4,
+"tier": "同路段"
+},
+"HW203164": {
+"cheaper": false,
+"n": 158,
+"tier": "同區"
+},
+"HW203169": {
+"cheaper": true,
+"diff": 11.2,
+"from": "11409",
+"med": 29.3,
+"n": 5,
+"park": false,
+"pct": 38,
+"tier": "同區",
+"to": "11412",
+"unit": 18.0
+},
+"HW203171": {
+"cheaper": true,
+"diff": 5.0,
+"from": "11407",
+"med": 19.1,
+"n": 10,
+"park": false,
+"pct": 26,
+"tier": "同區",
+"to": "11507",
+"unit": 14.1
+},
+"HW203174": {
+"cheaper": false,
+"n": 63,
+"skip": "差太多，可能不是同類物件",
+"tier": "同區"
+},
+"HW203178": {
+"cheaper": false,
+"n": 23,
+"tier": "同區"
+},
+"HW203191": {
+"cheaper": false,
+"n": 89,
+"tier": "同區"
+},
+"HW203209": {
+"cheaper": false,
+"n": 5,
+"tier": "同路段"
+},
+"HW203211": {
+"cheaper": false,
+"n": 12,
+"tier": "同區"
+},
+"HW203216": {
+"cheaper": false,
+"n": 55,
+"tier": "同區"
+},
+"HW203219": {
+"cheaper": false,
+"n": 4,
+"tier": "同路段"
+},
+"HW203220": {
+"cheaper": true,
+"diff": 10.4,
+"from": "11405",
+"med": 42.1,
+"n": 32,
+"park": false,
+"pct": 25,
+"tier": "同區",
+"to": "11508",
+"unit": 31.7
+},
+"HW203222": {
+"cheaper": false,
+"n": 7,
+"tier": "同社區"
+},
+"HW203223": {
+"cheaper": false,
+"n": 53,
+"tier": "同社區"
+},
+"HW203226": {
+"cheaper": false,
+"n": 5,
+"tier": "同路段"
+}
+}

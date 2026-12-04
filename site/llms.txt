@@ -1,6 +1,6 @@
 # Pitt & Anna 104法拍網團隊
 
-> Pitt & Anna｜104法拍網團隊（財欣不動產管理顧問有限公司）的法拍屋、金拍屋資訊網站，提供拍次、開標日期、底標價、法院筆錄；全台都有服務：投標諮詢、全程代標、得標後點交處理。資料每日更新（2026-12-04 13:48）。
+> Pitt & Anna｜104法拍網團隊（財欣不動產管理顧問有限公司）的法拍屋、金拍屋資訊網站，提供拍次、開標日期、底標價、法院筆錄；全台都有服務：投標諮詢、全程代標、得標後點交處理。資料每日更新（2026-12-04 17:33）。
 
 ## 主要頁面
 - [物件列表](https://tomin104.com/list): 全部法拍屋物件與搜尋
@@ -45,7 +45,7 @@
 - [台中太平區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%A4%AA%E5%B9%B3%E5%8D%80): 9筆
 - [台中新社區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E6%96%B0%E7%A4%BE%E5%8D%80): 1筆
 - [台中東勢區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E6%9D%B1%E5%8B%A2%E5%8D%80): 2筆
-- [台中東區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E6%9D%B1%E5%8D%80): 5筆
+- [台中東區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E6%9D%B1%E5%8D%80): 4筆
 - [台中梧棲區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E6%A2%A7%E6%A3%B2%E5%8D%80): 3筆
 - [台中沙鹿區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E6%B2%99%E9%B9%BF%E5%8D%80): 3筆
 - [台中清水區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E6%B8%85%E6%B0%B4%E5%8D%80): 5筆
@@ -178,7 +178,7 @@
 - [新北樹林區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E6%A8%B9%E6%9E%97%E5%8D%80): 8筆
 - [新北永和區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E6%B0%B8%E5%92%8C%E5%8D%80): 6筆
 - [新北汐止區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E6%B1%90%E6%AD%A2%E5%8D%80): 7筆
-- [新北淡水區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E6%B7%A1%E6%B0%B4%E5%8D%80): 14筆
+- [新北淡水區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E6%B7%A1%E6%B0%B4%E5%8D%80): 13筆
 - [新北瑞芳區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E7%91%9E%E8%8A%B3%E5%8D%80): 2筆
 - [新北石門區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E7%9F%B3%E9%96%80%E5%8D%80): 1筆
 - [新北萬里區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E8%90%AC%E9%87%8C%E5%8D%80): 5筆
@@ -224,7 +224,7 @@
 - [苗栗苗栗市法拍屋](https://tomin104.com/area/%E8%8B%97%E6%A0%97%E8%8B%97%E6%A0%97%E5%B8%82): 10筆
 - [苗栗通霄鎮法拍屋](https://tomin104.com/area/%E8%8B%97%E6%A0%97%E9%80%9A%E9%9C%84%E9%8E%AE): 3筆
 - [苗栗銅鑼鄉法拍屋](https://tomin104.com/area/%E8%8B%97%E6%A0%97%E9%8A%85%E9%91%BC%E9%84%89): 1筆
-- [苗栗頭份市法拍屋](https://tomin104.com/area/%E8%8B%97%E6%A0%97%E9%A0%AD%E4%BB%BD%E5%B8%82): 7筆
+- [苗栗頭份市法拍屋](https://tomin104.com/area/%E8%8B%97%E6%A0%97%E9%A0%AD%E4%BB%BD%E5%B8%82): 6筆
 - [苗栗頭屋鄉法拍屋](https://tomin104.com/area/%E8%8B%97%E6%A0%97%E9%A0%AD%E5%B1%8B%E9%84%89): 3筆
 - [雲林古坑鄉法拍屋](https://tomin104.com/area/%E9%9B%B2%E6%9E%97%E5%8F%A4%E5%9D%91%E9%84%89): 1筆
 - [雲林四湖鄉法拍屋](https://tomin104.com/area/%E9%9B%B2%E6%9E%97%E5%9B%9B%E6%B9%96%E9%84%89): 2筆
@@ -343,7 +343,7 @@
 - [南投縣500萬以下法拍屋](https://tomin104.com/tag/%E5%8D%97%E6%8A%95%E7%B8%A3/u500): 8件
 - [台中市1000～2000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/1000-2000): 33件
 - [台中市2000～3000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/2000-3000): 15件
-- [台中市500～1000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/500-1000): 44件
+- [台中市500～1000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/500-1000): 42件
 - [台中市屋齡15年內法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/age15): 29件
 - [台中市公寓法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/apartment): 11件
 - [台中市大樓法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/building): 65件
@@ -352,10 +352,10 @@
 - [台中市3000萬以上法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/o3000): 26件
 - [台中市第一拍法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/round1): 55件
 - [台中市第二拍法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/round2): 33件
-- [台中市第三拍以上法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/round3): 49件
+- [台中市第三拍以上法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/round3): 48件
 - [台中市第三拍點交法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/round3-delivery): 14件
-- [台中市透天法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/townhouse): 55件
-- [台中市500萬以下法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/u500): 19件
+- [台中市透天法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/townhouse): 54件
+- [台中市500萬以下法拍屋](https://tomin104.com/tag/%E5%8F%B0%E4%B8%AD%E5%B8%82/u500): 20件
 - [台北市1000～2000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8C%97%E5%B8%82/1000-2000): 22件
 - [台北市2000～3000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8C%97%E5%B8%82/2000-3000): 24件
 - [台北市500～1000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8C%97%E5%B8%82/500-1000): 6件
@@ -368,8 +368,8 @@
 - [台北市第三拍以上法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8C%97%E5%B8%82/round3): 33件
 - [台北市第三拍點交法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8C%97%E5%B8%82/round3-delivery): 7件
 - [台北市透天法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8C%97%E5%B8%82/townhouse): 6件
-- [台南市1000～2000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/1000-2000): 52件
-- [台南市2000～3000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/2000-3000): 13件
+- [台南市1000～2000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/1000-2000): 53件
+- [台南市2000～3000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/2000-3000): 12件
 - [台南市500～1000萬法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/500-1000): 52件
 - [台南市屋齡15年內法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/age15): 23件
 - [台南市公寓法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/apartment): 8件
@@ -377,8 +377,8 @@
 - [台南市點交法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/delivery): 47件
 - [台南市熱門精選法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/hot): 17件
 - [台南市3000萬以上法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/o3000): 12件
-- [台南市第一拍法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/round1): 51件
-- [台南市第二拍法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/round2): 23件
+- [台南市第一拍法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/round1): 49件
+- [台南市第二拍法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/round2): 25件
 - [台南市第三拍以上法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/round3): 86件
 - [台南市第三拍點交法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/round3-delivery): 23件
 - [台南市透天法拍屋](https://tomin104.com/tag/%E5%8F%B0%E5%8D%97%E5%B8%82/townhouse): 92件
@@ -417,9 +417,9 @@
 - [屏東縣點交法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/delivery): 15件
 - [屏東縣熱門精選法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/hot): 3件
 - [屏東縣第一拍法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/round1): 9件
-- [屏東縣第二拍法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/round2): 7件
-- [屏東縣第三拍以上法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/round3): 23件
-- [屏東縣第三拍點交法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/round3-delivery): 8件
+- [屏東縣第二拍法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/round2): 6件
+- [屏東縣第三拍以上法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/round3): 24件
+- [屏東縣第三拍點交法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/round3-delivery): 9件
 - [屏東縣透天法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/townhouse): 32件
 - [屏東縣500萬以下法拍屋](https://tomin104.com/tag/%E5%B1%8F%E6%9D%B1%E7%B8%A3/u500): 21件
 - [彰化縣1000～2000萬法拍屋](https://tomin104.com/tag/%E5%BD%B0%E5%8C%96%E7%B8%A3/1000-2000): 8件
@@ -437,14 +437,14 @@
 - [彰化縣500萬以下法拍屋](https://tomin104.com/tag/%E5%BD%B0%E5%8C%96%E7%B8%A3/u500): 12件
 - [新北市1000～2000萬法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/1000-2000): 50件
 - [新北市2000～3000萬法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/2000-3000): 17件
-- [新北市500～1000萬法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/500-1000): 35件
+- [新北市500～1000萬法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/500-1000): 34件
 - [新北市屋齡15年內法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/age15): 19件
 - [新北市公寓法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/apartment): 50件
-- [新北市大樓法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/building): 62件
+- [新北市大樓法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/building): 61件
 - [新北市點交法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/delivery): 27件
 - [新北市熱門精選法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/hot): 9件
 - [新北市3000萬以上法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/o3000): 20件
-- [新北市第一拍法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/round1): 30件
+- [新北市第一拍法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/round1): 29件
 - [新北市第二拍法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/round2): 43件
 - [新北市第三拍以上法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/round3): 67件
 - [新北市第三拍點交法拍屋](https://tomin104.com/tag/%E6%96%B0%E5%8C%97%E5%B8%82/round3-delivery): 9件
@@ -474,17 +474,16 @@
 - [花蓮縣第三拍以上法拍屋](https://tomin104.com/tag/%E8%8A%B1%E8%93%AE%E7%B8%A3/round3): 5件
 - [花蓮縣透天法拍屋](https://tomin104.com/tag/%E8%8A%B1%E8%93%AE%E7%B8%A3/townhouse): 16件
 - [花蓮縣500萬以下法拍屋](https://tomin104.com/tag/%E8%8A%B1%E8%93%AE%E7%B8%A3/u500): 7件
-- [苗栗縣1000～2000萬法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/1000-2000): 10件
-- [苗栗縣2000～3000萬法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/2000-3000): 3件
-- [苗栗縣500～1000萬法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/500-1000): 12件
+- [苗栗縣1000～2000萬法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/1000-2000): 11件
+- [苗栗縣500～1000萬法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/500-1000): 11件
 - [苗栗縣屋齡15年內法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/age15): 5件
-- [苗栗縣公寓法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/apartment): 4件
+- [苗栗縣公寓法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/apartment): 3件
 - [苗栗縣大樓法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/building): 6件
 - [苗栗縣點交法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/delivery): 7件
 - [苗栗縣熱門精選法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/hot): 3件
-- [苗栗縣第一拍法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/round1): 6件
+- [苗栗縣第一拍法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/round1): 4件
 - [苗栗縣第二拍法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/round2): 12件
-- [苗栗縣第三拍以上法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/round3): 22件
+- [苗栗縣第三拍以上法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/round3): 23件
 - [苗栗縣第三拍點交法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/round3-delivery): 3件
 - [苗栗縣透天法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/townhouse): 27件
 - [苗栗縣500萬以下法拍屋](https://tomin104.com/tag/%E8%8B%97%E6%A0%97%E7%B8%A3/u500): 13件
