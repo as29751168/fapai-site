@@ -1092,10 +1092,14 @@ def check_box(x):
         if dd > 0: days = f"距離開標只剩 {dd} 天，越早開始越有把握。"
     except ValueError:
         pass
+    # 12/04 謄本清冊組：簡易健檢沒有謄本，不可寫「看過謄本」
+    full = "簡易" not in (c.get("健檢類型") or "")
+    src = "法院公告和謄本" if full else "法院公告和筆錄"
     return (CHECK_CSS + f'<section class="box ck" id="check"><h2>產權健檢（依法院公告整理）</h2>'
-            + (f'<p class="ckt">我們看過法院公告和謄本，這件有 {len(finds)} 個地方，一般人看不出來：</p><ul class="myth" style="padding-left:1.2em;margin:0 0 10px">'
+            + (f'<p class="ckt">我們看過{src}，這件有 {len(finds)} 個地方，一般人看不出來：</p><ul class="myth" style="padding-left:1.2em;margin:0 0 10px">'
                + "".join(f"<li>{e(f)}</li>" for f in finds) + "</ul>" if finds else "")
             + f'<ul>{lis}</ul><p style="color:#5b6875;margin-top:8px">一般網站只列底價和坪數；這些要看公告、謄本、筆錄才看得出來。</p>'
+            + ('' if full else '<p style="color:#5b6875">謄本未取得：委託後我們調謄本逐項核對。</p>')
             + (('<h3 style="margin:14px 0 4px;font-size:16px">出價前一定要查清楚的 3 件事</h3><ol>' + "".join(f"<li>{e(q)}</li>" for q in qs) + "</ol>"
                 + f'<p>{e(c.get("結尾") or "這 3 件事的答案，委託後我們實際查證，一項一項給您。")}</p>') if qs else "")
             + ('<p>不點交我們有些處理方式：費用和時間投標前就先跟您說清楚。</p>' if nodeliv else "")
@@ -1105,7 +1109,7 @@ def check_box(x):
             + f'<p><a class="btn line" data-ck="1" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">我要委託，請 Anna 打給我</a>'
             + '<a class="btn" href="/about#why">看成交案例</a></p>'
             + '<p style="font-size:14px;color:#12324f;margin:6px 0 0">合法立案公司｜透明房訊品牌深耕法拍逾 40 年｜開立正式發票，日後報稅有憑證</p>'
-            + f'<p class="lk">整理自法院拍賣公告、謄本與筆錄（透明房訊），整理日 {e(c.get("產出日期", ""))}，實際以法院公告正本為準。'
+            + f'<p class="lk">整理自法院拍賣公告{"、謄本" if full else ""}與筆錄（透明房訊），整理日 {e(c.get("產出日期", ""))}，實際以法院公告正本為準。'
             + '各項怎麼看，見 <a href="/learn/title-check">產權健檢說明</a>。</p></section>')
 
 def check_api(hw, c):
@@ -1297,7 +1301,7 @@ def _loc_init():
     _LOC["rp"] = realprice.build_all([x for x in ITEMS if x.get("狀態", "").startswith("待標")], _today().year - 1911)
     return _LOC
 
-_TIER = {"同社區": "同社區（同路段同門牌，或同路段同完工年月）", "同路段": "同路段、同類型、屋齡差 5 年內、坪數相近", "同區": "同區、同類型、屋齡差 5 年內、坪數相近"}
+_TIER = {"同社區": "同社區（同路段同門牌、門牌區間含本案，或同路段同完工年月）", "同路段": "同路段、同類型、屋齡差 5 年內、坪數相近", "同區": "同區、同類型、屋齡差 5 年內、坪數相近"}
 def loc_box(x):
     L = _loc_init()
     g = L["geo"].get(L["geocode"].query_addr(x))
@@ -1308,10 +1312,14 @@ def loc_box(x):
     if rp.get("cheaper"):
         d = area_of(x)[2:] if rp["tier"] == "同區" else ""
         ym = lambda t: f"{t[:3]}/{t[3:5]}"
+        land = rp.get("basis") == "土地每坪"
+        tier_txt = _TIER[rp["tier"]].replace("、坪數相近", "") if land else _TIER[rp["tier"]]
         h += ((f"<h3>比附近實登便宜多少</h3>" if pts else "")
-              + f'<p>底價換算每坪約 <b>{rp["unit"]:g} 萬</b>{"（含車位）" if rp["park"] else ""}。'
-              + f'{e(d)}{e(_TIER[rp["tier"]])}的內政部實價登錄共 {rp["n"]} 筆（資料期間 {ym(rp["from"])}～{ym(rp["to"])} 成交），每坪中位數約 <b>{rp["med"]:g} 萬</b>。</p>'
-              + f'<p><b>底價每坪約低 {rp["diff"]:g} 萬（約 {rp["pct"]}%）</b>。法拍底價不是成交價，得標價可能高於底價；每坪都以登記總坪數（含公設{"、車位" if rp["park"] else ""}）計算，實際以法院公告正本為準。</p>')
+              + f'<p>底價換算{"土地" if land else ""}每坪約 <b>{rp["unit"]:g} 萬</b>{"（含車位）" if rp["park"] else ""}。'
+              + f'{e(d)}{e(tier_txt)}的內政部實價登錄共 {rp["n"]} 筆（資料期間 {ym(rp["from"])}～{ym(rp["to"])} 成交），{"土地" if land else ""}每坪中位數約 <b>{rp["med"]:g} 萬</b>。</p>'
+              + f'<p><b>底價{"土地" if land else ""}每坪約低 {rp["diff"]:g} 萬（約 {rp["pct"]}%）</b>。法拍底價不是成交價，得標價可能高於底價；'
+              + (f'屋齡 30 年以上的透天以土地坪數計算（總價 ÷ 土地登記坪數），' if land else f'每坪都以登記總坪數（含公設{"、車位" if rp["park"] else ""}）計算，')
+              + '實際以法院公告正本為準。</p>')
     if pts:
         h += ("<h3>位置亮點</h3>" if rp.get("cheaper") else "") + "<ul>" + "".join(f"<li><b>{e(k)}</b>　{e(t)}</li>" for k, t in pts) + "</ul>"
         h += f'<p><a href="/map?id={e(x["編號"])}">在「地圖找法拍」看周邊與附近法拍物件</a></p>'
@@ -1340,7 +1348,8 @@ def rp_html(x):
     # 公告記載死亡、墜樓、非自然死亡這類事：便宜很可能就是因為這個，不寫「便宜多少」以免誤導
     _n = (x.get("資訊") or {}).get("筆錄", "")
     if haunt_status(x)[0] == "pos" or any(re.search(r"死亡|墜樓|墜落|身亡|逝世|過世|往生|屍體|骨灰|自殺|兇殺|凶殺", t) and not re.search(r"非自然死亡|有無|是否|無.{0,12}死亡|未.{0,6}死亡", t) for t in re.split("[。●" + chr(10) + "]", _n)): return ""
-    try: ping = float(re.match(r"[\d.]+", (x.get("資訊") or {}).get("總登記坪數", "")).group())
+    land = rp.get("basis") == "土地每坪"   # 老透天比土地每坪：價差 × 土地坪數
+    try: ping = rp.get("ping") or float(re.match(r"[\d.]+", (x.get("資訊") or {}).get("土地登記總坪數" if land else "總登記坪數", "")).group())
     except (AttributeError, ValueError): return ""
     tot = rp["diff"] * ping
     tot = int(round(tot, -1)) if tot >= 100 else int(round(tot))
@@ -1350,7 +1359,7 @@ def rp_html(x):
     sn = _short_name(x)
     return ('<div class="rpb"><h3>比附近實登便宜多少</h3>'
             + f'<p class="big">比附近實登便宜約 {tot:,} 萬</p>'
-            + f'<p class="note" style="text-align:left">依{e(d)}{e(_TIER[rp["tier"]])}的內政部實價登錄 {rp["n"]} 筆（資料期間 {ym(rp["from"])}～{ym(rp["to"])} 成交）每坪中位數換算；法拍底價不是成交價，實際以法院公告正本為準。</p>'
+            + f'<p class="note" style="text-align:left">依{e(d)}{e(_TIER[rp["tier"]].replace("、坪數相近", "") if land else _TIER[rp["tier"]])}的內政部實價登錄 {rp["n"]} 筆（資料期間 {ym(rp["from"])}～{ym(rp["to"])} 成交）{"土地" if land else ""}每坪中位數換算；法拍底價不是成交價，實際以法院公告正本為準。</p>'
             + '<div class="ask"><span class="t">詳細算法與筆錄風險重點，傳案名給我們</span>'
             + line_btn("傳案名", sn + chr(10) + SITE + "/h/" + x["編號"], "detail", hint=COPY_HINT) + '</div></div>')
 
