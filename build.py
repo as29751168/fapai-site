@@ -1,7 +1,7 @@
 """由 site/data.json + site/photos.json 產生全站靜態頁面（SEO / AI 搜尋友善）
 輸出：index.html、h/<編號>.html、area/<地區>.html、sitemap.xml、robots.txt、llms.txt
 """
-import html, json, os, re, shutil, urllib.parse, datetime
+import html, json, os, re, shutil, time, urllib.parse, datetime
 
 SITE = "https://tomin104.com"          # 網站正式網址
 NAME = "Pitt & Anna 104法拍網團隊"   # 2026-11-24 Anna 定案品牌名稱（個人名稱＋104法拍網團隊）
@@ -148,11 +148,12 @@ def _fetch_wh(url):
 OG_TRIED = set()
 def og_prefetch(urls):
     """新照片一次並行查完（16 條），查不到的這次就不寫尺寸"""
-    todo = [u for u in dict.fromkeys(urls) if u and u not in OG_DIMS and u not in OG_TRIED][:150]   # 12/05 漏洞 58：透明房訊擋 IP → 單線、每次建置最多查 150 張，剩下的下次再查
+    left = int(os.environ.get("OG_CAP", "150")) - OG_NEW[0]   # 12/05：整次建置合計最多查 150 張（之前每次缺圖都再開一批，一次查了 862 張）
+    todo = [u for u in dict.fromkeys(urls) if u and u not in OG_DIMS and u not in OG_TRIED][:max(0, left)]   # 12/05 漏洞 58：透明房訊擋 IP → 單線、每次建置最多查 150 張，剩下的下次再查
     if not todo: return
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(1) as ex:
-        for u, wh in ex.map(_fetch_wh, todo):
+        for u, wh in ex.map(lambda u: (time.sleep(0.3), _fetch_wh(u))[1], todo):
             OG_TRIED.add(u); OG_NEW[0] += 1
             if wh: OG_DIMS[u] = list(wh)
 def og_dims(url):
@@ -1717,7 +1718,7 @@ def detail_page(x):
            'm.onclick=function(ev){var k=ev.target.dataset&&ev.target.dataset.k;if(ev.target===m||k==="x")m.hidden=true;if(k==="copy"){try{navigator.clipboard.writeText(ST);ev.target.textContent="已複製"}catch(e){prompt("複製這段文字",ST)}}};document.body.appendChild(m)}'
            ''   # 12/05：分享改放照片上與上方固定列（學 591），右下浮動鈕拿掉
            '[].forEach.call(document.querySelectorAll("#share,[data-share]"),function(b){b.onclick=SH});</script>')
-    return page(full_title, desc, f'/h/{x["編號"]}', body + team3_box() + cta, ld, og_pick(live_photos(ph_all)), "<style>footer{padding-bottom:90px}" + CTA_BACK_CSS + "</style>", "", False, f'{x["地址"]} 法拍屋實拍照片')
+    return page(full_title, desc, f'/h/{x["編號"]}', body + team3_box() + cta, ld, og_pick(ph), "<style>footer{padding-bottom:90px}" + CTA_BACK_CSS + "</style>", "", False, f'{x["地址"]} 法拍屋實拍照片')
 
 FAQ = [
     ("什麼是法拍屋的「點交」與「不點交」？", "點交是指拍定後，由法院協助將房屋點交給得標人；不點交則需得標人自行處理占用問題。各物件是否點交，請見該物件的「法院筆錄」與執行公告。"),
