@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>物件頁改版提案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2733;--sub:#5b6773;--line:#e6e2d8;--bg:#f6f4ef;--navy:#1d3b53;--red:#c62828;--gold:#ffd84d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.75 "Noto Sans TC",system-ui,sans-serif}
+.w{max-width:880px;margin:0 auto;padding:16px}h1{font-size:24px;font-weight:900;margin:8px 0 4px}h2{font-size:19px;font-weight:900;margin:28px 0 10px;padding-left:10px;border-left:5px solid var(--gold)}
+.lead{color:var(--sub);margin:0 0 12px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#eef3f7;color:var(--navy)}
+.num{font-variant-numeric:tabular-nums;font-weight:700}.bad{color:var(--red);font-weight:700}.ok{color:#1b7f3b;font-weight:700}
+.phone{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.phone iframe{width:375px;max-width:100%;height:760px;border:10px solid #111;border-radius:28px;background:#fff}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700}
+ol li,ul li{margin:4px 0}
+</style></head><body><div class="w">
+<h1>tomin104 物件頁・列表頁改版提案</h1>
+<p class="lead">2026-12-05 網站組｜依 Anna「文字跟照片超級無敵亂、一直重複」「要先圖、要有設計感」「像 HO 那頁一樣舒服」整理。這是提案，Anna 點頭後才實作，實作完跑 Anna 流程測試全部通過才請她「推」。</p>
+
+<h2>1. 第一優先：重複的內容（程式實測）</h2>
+<div class="card">
+<p>用 <code>dup_count.py</code> 掃 60 件待標物件頁，每頁平均：</p>
+<table><tr><th>項目</th><th>現在每頁平均</th><th>新版目標</th></tr>
+<tr><td>案名（社區名）重複出現</td><td class="bad">2.7 次（最多 5）</td><td class="ok">1 次</td></tr>
+<tr><td>「以法院公告為準／僅供參考」類免責</td><td class="bad">11.0 次（最多 16）</td><td class="ok">1 次（頁尾）</td></tr>
+<tr><td>講到「點交」的區塊數</td><td class="bad">5.3 個（最多 7）</td><td class="ok">1 處（白話重點）</td></tr>
+<tr><td>「透明房訊」資料來源</td><td class="bad">4.3 次</td><td class="ok">1 次（頁尾）</td></tr>
+<tr><td>更新時間</td><td class="bad">2.3 次</td><td class="ok">1 次（頁尾）</td></tr>
+<tr><td>可見字數</td><td>4,186 字（2,976～5,154）</td><td>第一層約 700 字，其餘收合</td></tr>
+<tr><td>區塊數</td><td>10.6 個</td><td>6 個主區塊＋收合</td></tr>
+<tr><td>內文圖片</td><td>25.6 張（輪播＋穿插＋相似物件縮圖）</td><td>一組輪播；相似物件縮圖保留</td></tr></table>
+<p>同一件歐洲桂冠：<b>現在</b>可見文字約 <span class="num">4,889</span> 字、<span class="num">12</span> 個區塊、內文 <span class="num">30</span> 張圖（含相似物件縮圖）；<b>提案</b>第一層（不展開）約 <span class="num">667</span> 字、<span class="num">6</span> 個區塊、一組輪播 <span class="num">5</span> 張。筆錄全文、周邊、健檢細節改成收合，按了才展開，不刪內容。</p>
+</div>
+<div class="card"><b>新版原則：每種資訊只出現一次</b>
+<ul><li>標題 1 次（拿掉 H1 下面重複的案名、導言再講一次地址拍次）</li>
+<li>價格只在價格區 1 次</li>
+<li>點交只在「白話重點」講一句，下面「看筆錄原文」收合；健檢、FAQ 不再重講點交</li>
+<li>「以法院公告為準」、資料來源、更新時間：只在頁尾 1 段</li>
+<li>長段落一律收合，第一屏不放長文</li>
+<li>照片只放一組輪播（外觀→社區→室內→平面圖→地圖），內文中間不再穿插照片</li></ul></div>
+
+<h2>2. 新版物件頁（手機示範）</h2>
+<div class="phone"><iframe src="/proposal/h.html" title="物件頁新版示範"></iframe>
+<div style="flex:1;min-width:260px"><p>黃色號碼＝區塊順序。示範用真案「歐洲桂冠」的資料和透明房訊照片。</p>
+<ol><li><b>大照片</b>：滿版 4:3、可左右滑、下面縮圖列、左上標籤（外觀／社區…）。<br>理由：買方第一眼看房子，HO 舒服就是因為照片先出來。</li>
+<li><b>標題＋價格</b>：【社區】地址；拍次／開標日／倒數膠囊；前次底價劃線→本拍紅色大字＋每坪；LINE@、分享兩顆大按鈕。</li>
+<li><b>短清單</b>：坪數、屋齡樓層、拍次、開標、地址，兩欄小格，一眼看完。</li>
+<li><b>白話重點</b>：點交、車位、屋況各一句；筆錄原文收合。</li>
+<li><b>實登比價</b>：只有真的比較便宜才出現，附內政部出處。</li>
+<li><b>詳細資料</b>：三欄小格（HO 的做法）。</li>
+<li><b>坪數說明</b>：一張小表。</li>
+<li><b>周邊</b>：收合。</li>
+<li><b>更多法拍物件</b>：已做好的分頁。</li>
+<li><b>頁尾</b>：來源、更新時間、免責只寫一次。</li></ol>
+<p><a class="btn" href="/proposal/h.html">全螢幕看示範</a></p></div></div>
+
+<h2>3. 比 HO 更好的地方</h2>
+<table><tr><th>項目</th><th>HO 頁（Anna 提供的範例）</th><th>tomin104 新版</th></tr>
+<tr><td>照片</td><td>大照片＋縮圖、照片有標籤</td><td>同樣做法＋封面自動挑亮的、沒箭頭的（photo_score）＋精修</td></tr>
+<tr><td>看懂風險</td><td>描述文字</td><td>白話重點三句：點交／車位／屋況，原文可展開</td></tr>
+<tr><td>值不值得</td><td>每坪單價</td><td>每坪單價＋前次底價劃線＋附近實登比價（真的便宜才寫）</td></tr>
+<tr><td>急迫感</td><td>開標日</td><td>開標倒數「還有 12 天」</td></tr>
+<tr><td>分享</td><td>—</td><td>一鍵分享（手機原生／LINE／FB），價格旁＋右下固定</td></tr>
+<tr><td>找物件</td><td>—</td><td>列表複選勾選篩選、網址記住條件、返回回到原位（已在預覽站）</td></tr></table>
+<p class="lead">說明：HO 和 104法拍屋.tw 的頁面，House-Info 11/15 要求不要用程式讀取，所以這裡沒有用程式截他們的頁，是依 Anna 提供的範例整理。並排比較圖等 Anna 傳 HO 頁的手機截圖後補上。</p>
+
+<h2>4. 字體與排版規格</h2>
+<table><tr><th>項目</th><th>規格</th></tr>
+<tr><td>字型</td><td>Noto Sans TC（思源黑體，可商用），數字用等寬數字（tabular-nums）</td></tr>
+<tr><td>字級</td><td>標題 20px／900｜價格 34px／900 紅 #c62828｜區塊標題 17px／900｜內文 15px｜小標 12～13px 灰 #5b6773</td></tr>
+<tr><td>行距</td><td>內文 1.7、標題 1.4</td></tr>
+<tr><td>色彩</td><td>深藍 #1d3b53（字、框）｜金黃 #ffd84d（區塊標記）｜紅 #c62828（只用在價格、倒數）｜LINE 綠 #06c755｜底 #f6f4ef、卡片白</td></tr>
+<tr><td>間距</td><td>8／12／16 三種；區塊之間 10px 灰底分隔</td></tr>
+<tr><td>按鈕</td><td>高度至少 44px，主要動作 46px；圓角 10px；不用漸層、不發光</td></tr></table>
+
+<h2>5. 照片質感</h2>
+<div class="card"><ul>
+<li>封面一律用精修版（調亮、去箭頭白塊、去電線，寬 1600 以上）。來源只用透明房訊原檔，以及林元絨刊登照（Anna 12/05 准，要精修）；華先生照片不上 tomin104。</li>
+<li>精修流程：Chrome 修圖專用視窗＋<code>gpt_retouch_web.py</code>。等 Anna 在 Chrome 專用視窗登入一次就能開跑，先做雙北桃園 3～14 天內開標的封面，再做主打。</li>
+<li>還沒精修前：封面用 <code>photo_score.py</code> 挑最亮、沒紅箭頭、沒白塊的那張；都不合格的卡片在首頁排到後面；寬度不夠不拉伸。</li>
+<li>目前狀態：已替 350 張照片打分，184 張判為不合格（標準偏嚴，寧可排後面）。透明房訊目前擋我們的 IP，打分暫停，解除後再補。</li>
+<li>「現在封面 vs 精修後」對比：要等修圖程式能跑（需 Anna 登入 Chrome 專用視窗）才做得出來。</li></ul></div>
+
+<h2>6. 列表頁</h2>
+<div class="card">已在預覽站實作：手機頂部一列（縣市＋搜尋＋篩選）、複選勾選抽屜、「套用（顯示 N 件）」、摘要膠囊、每次 30 件、返回回原位。新版會把卡片字級、價格大字、倒數膠囊統一成上面的規格。<br><a class="btn" href="/list?c=%E6%96%B0%E5%8C%97&d=3-14&ph=1" style="margin-top:8px">看列表預覽（新北 3～14 天）</a></div>
+
+<h2>7. 下一步</h2>
+<ol><li>Anna 看這份提案，點頭或指出要改的地方</li><li>在預覽資料夾實作物件頁新版</li><li>跑 Anna 流程測試（20 項＋新加：第一屏有大照片、每種資訊只出現一次）全部通過</li><li>Anna 說「推」才上線</li></ol>
+</div></body></html>
