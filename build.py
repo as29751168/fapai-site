@@ -695,6 +695,28 @@ CLICK_JS = ('<script>(function(){' + TEST_JS + 'if(/(^|; )t104_test=1/.test(docu
             'document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a,button");if(!a)return;'
             'var h=a.getAttribute("href")||"";S=(a.dataset&&a.dataset.src)||"";if(a.dataset&&a.dataset.ck)s("check");else if(h.indexOf("lin.ee")>-1||h.indexOf("oaMessage")>-1||a.id==="aline")s("line@");else if(a.id==="ask")s("ask");else if(h.indexOf("line-login")>-1)s("login")},true)})()</script>')
 
+# 2026-12-05 Anna「首頁還是沒有返回鍵，使用方式很不流暢」：全站流暢度修正（不改版面）
+# ①返回時回到原本捲動位置 ②首頁縣市篩選記在網址（?c=），返回後還在 ③首頁從站內來時顯示「‹ 回上頁」
+# ④手機往下捲時頁首自動收起、往上捲就出現（頁首＋底部固定列原本佔畫面約 20%） ⑤地圖頁補 LINE@ 按鈕
+UX_JS = ('<script>(function(){var k="sy:"+location.pathname+location.search,d=document;'
+    'try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(e){}'
+    'addEventListener("pagehide",function(){try{sessionStorage.setItem(k,scrollY)}catch(e){}});'
+    'var ch=d.querySelectorAll(".chips button[data-c]");if(ch.length){var q=new URLSearchParams(location.search).get("c");'
+    'ch.forEach(function(b){var o=b.onclick;b.onclick=function(){o&&o.call(b);var c=b.dataset.c;try{history.replaceState(history.state,"",c?"?c="+encodeURIComponent(c):location.pathname);k="sy:"+location.pathname+location.search}catch(e){}}});'
+    'if(q)ch.forEach(function(b){if(b.dataset.c===q)b.onclick()})}'
+    'var nt=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type;'
+    'if(nt==="back_forward"){var y=+(sessionStorage.getItem(k)||0);if(y>0){var n=0,t=setInterval(function(){scrollTo(0,y);if(Math.abs(scrollY-y)<5||++n>30)clearInterval(t)},100)}}'
+    'var r=d.referrer;if(location.pathname==="/"&&r&&r.indexOf(location.host)>-1&&history.length>1){var a=d.createElement("a");a.href="/";a.textContent="‹ 回上頁";'
+    'a.style.cssText="position:fixed;left:12px;bottom:84px;z-index:30;background:#fff;color:#1d3b53;border:1px solid #c9c2b2;border-radius:999px;padding:9px 16px;font-size:15px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.15)";'
+    'a.onclick=function(){history.back();return false};d.body.appendChild(a)}'
+    'if(/^\/map(\.html)?$/.test(location.pathname)&&!d.querySelector("a[href*=\\"lin.ee\\"]")){var l=d.createElement("a");l.href="https://lin.ee/Y2bGSIB";l.target="_blank";l.rel="noopener";l.textContent="LINE@ 問物件";'
+    'l.style.cssText="position:fixed;right:12px;bottom:72px;z-index:30;background:#06c755;color:#fff;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.2)";d.body.appendChild(l)}'
+    'var h=d.querySelector("header.top,header.hd");if(h&&matchMedia("(max-width:768px)").matches){var st=d.createElement("style");'
+    'st.textContent="header.top,header.hd{transition:transform .25s ease}.hd-hide{transform:translateY(-100%)}";d.head.appendChild(st);var ly=scrollY;'
+    'addEventListener("scroll",function(){var y=scrollY;if(y>ly+8&&y>120)h.classList.add("hd-hide");else if(y<ly-8||y<120)h.classList.remove("hd-hide");ly=y},{passive:true})}'
+    '})()</script>')
+CLICK_JS = CLICK_JS + UX_JS
+
 FAB = ('<div class="cta"><a class="l" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a class="t" href="tel:0918313888">打電話</a></div>')   # 2026-12-04 Anna：統一底部按鈕，不再用會蓋內文的浮動按鈕
 
 def contact_box():
@@ -1732,7 +1754,7 @@ def hero_html():
     return h
 
 # 2026-12-02 Anna「點更多物件時畫面要與首頁一致；照片畫面要放大、要有動態瀏覽」：只用在 /list
-LV_HEAD = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">'
+LV_HEAD = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">'
 LV_CSS = """<style>
 html,body{overflow-x:clip}
 body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#18222d}
