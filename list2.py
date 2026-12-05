@@ -18,9 +18,9 @@ DAYS = [("0-7", "7天內"), ("3-14", "3～14天"), ("0-30", "30天內")]
 
 CSS = """<style>
 .l2top{display:flex;gap:6px;align-items:center;margin:8px 0}.l2top select,.l2top input{height:44px;border:1px solid #c9c2b2;border-radius:8px;padding:0 8px;font-size:15px;background:#fff;min-width:0}
-.l2top select{flex:0 0 96px}.l2top input{flex:1 1 auto}.l2top button{flex:0 0 auto;height:44px;padding:0 12px;border-radius:8px;border:1.5px solid #1d3b53;background:#1d3b53;color:#fff;font-size:15px;font-weight:700}
+.l2top select{flex:0 0 96px}.l2top input{flex:1 1 auto}.l2top button{flex:0 0 auto;height:44px;padding:0 12px;border-radius:8px;border:0;background:#ffd84d;color:#12324f;font-size:15px;font-weight:700}
 .l2pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.l2pills button{border:1px solid #1d3b53;background:#eef3f7;color:#1d3b53;border-radius:999px;padding:6px 10px;font-size:14px;min-height:36px}
-.l2pills .n{font-weight:700;color:#1d3b53;margin-right:4px}.l2pills .clr{background:#fff;border-color:#c9c2b2;color:#666}
+.l2pills .n{font-weight:700;color:inherit;margin-right:4px}.lv-hero .goback,.lv-hero .ls{display:none!important}.l2pills .clr{background:#fff;border-color:#c9c2b2;color:#666}
 #l2more{display:block;width:100%;max-width:420px;margin:16px auto;height:48px;border-radius:8px;border:1.5px solid #1d3b53;background:#fff;color:#1d3b53;font-size:16px;font-weight:700}
 #l2dr{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4);display:flex;justify-content:flex-end}#l2dr[hidden]{display:none}
 #l2dr .pn{background:#fff;width:min(420px,100%);height:100%;display:flex;flex-direction:column}#l2dr .hd2{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #eee;font-weight:700;font-size:17px}
