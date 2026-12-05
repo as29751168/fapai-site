@@ -1473,7 +1473,7 @@ GATE_JS = ('<style>#gate{position:fixed;left:12px;right:12px;bottom:76px;max-wid
            'g.querySelector(".gx").onclick=function(){g.hidden=true;L.x=1;try{localStorage.setItem("t104_seen",JSON.stringify(L))}catch(e){}}})()</script>')
 
 D2CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">'
-    '<style>main{font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.7}.hero h1{font-size:21px;line-height:1.4;font-weight:900;letter-spacing:.3px}'
+    '<style>main{font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.7}main h1,main h2,main h3,.hero .price,.kst b{font-family:"Noto Sans TC",system-ui,sans-serif!important}.hero h1{font-size:21px;line-height:1.4;font-weight:900;letter-spacing:.3px}'
     '.gfull{margin:-16px -16px 0}.gfull .gal.sl{margin-top:0}.gfull .slt img{aspect-ratio:4/3;object-fit:cover;width:100%;border-radius:0}'
     '.gth{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}.gth img{flex:0 0 68px;height:51px;object-fit:cover;border-radius:6px;opacity:.6;cursor:pointer}.gth img.on{opacity:1;outline:2px solid #1d3b53}'
     '.hero .price{font-size:34px;font-weight:900;color:#c62828;font-variant-numeric:tabular-nums}.hero .price s{font-size:14px;color:#9aa3ab;font-weight:400}'
