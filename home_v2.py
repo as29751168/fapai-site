@@ -166,7 +166,7 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
       f'<div class="chips" role="group" aria-label="選縣市"><button aria-pressed="true" data-c="">全部 {len(soon)}</button>'
       + "".join(f'<button aria-pressed="false" data-c="{c}">{c} {cnt[c]}</button>' for c in TW) + '</div></div>'
       f'<div class="board" id="board">{board}</div>'
-      f'<p class="more"><a id="soonall" data-n="{len(soon)}" href="/list?d=3-14&cs={",".join(TW)}&ph=1">看全部 {len(soon)} 件 3～14 天內開標 →</a></p>'
+      f'<p class="more"><a id="soonall" data-n="{len(soon)}" href="/list?c={",".join(TW)}&d=3-14&ph=1">看全部雙北桃園 3～14 天內開標 →</a></p>'
       '</div></section>'
       '<section class="sec"><div class="wrap duo"><img src="/home/assets/pitt_anna.webp" alt="Pitt 與 Anna（Q 版）">'
       '<div><h2 class="hand">我們是 Pitt &amp; Anna</h2><p class="lead">夫妻雙人顧問。你只要決定喜不喜歡，公告、筆錄、點交、要準備多少錢，我們幫你拆清楚。</p>'
@@ -187,7 +187,7 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
       'document.querySelectorAll(".chips button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});'
       'document.querySelectorAll("#board .tk").forEach(function(t){t.style.display=(!c||t.dataset.c===c)?"":"none"});'
       # 12/05 Anna：選了新北，「看全部」要跟著變成新北
-      'var m=document.getElementById("soonall");if(m){var n=c?(b.textContent.match(/\d+/)||[""])[0]:m.dataset.n;m.textContent="看全部 "+n+" 件"+(c||"")+" 3～14 天內開標 →";m.href="/list?d=3-14&ph=1&"+(c?"c="+encodeURIComponent(c):"cs="+encodeURIComponent("台北,新北,桃園"))}}})</script></body></html>')
+      'var m=document.getElementById("soonall");if(m){m.textContent="看全部"+(c?c+" ":"雙北桃園 ")+"3～14 天內開標 →";m.href="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1"}}})</script></body></html>')
     # 倒數板放 12 件；篩選縣市時要有該縣市的件，所以板子另外補齊每縣市至少 4 件
     extra = []
     for c in TW:

@@ -719,13 +719,18 @@ UX_JS = ('<script>(function(){var k="sy:"+location.pathname+location.search,d=do
     # 12/05 Anna「一樣沒有返回鍵」：每一頁（含首頁）頁首左上角固定「‹ 返回」（44px、和 Logo 同一列）；站內有上一頁就回上一頁，否則回麵包屑上一層／首頁
     'function gb(){var r=d.referrer;if(r&&r.indexOf(location.host)>-1&&history.length>1){history.back();return false}var b=d.querySelectorAll("nav.bc a");if(b.length){location.href=b[b.length-1].href;return false}if(!/^\/(index\.html)?$/.test(location.pathname)){location.href="/"}else{scrollTo({top:0,behavior:"smooth"})}return false}'
     'var hr=null;["header.top .hd","header.hd .hd-in","header .hd-in","header .wrap","header"].some(function(q){return hr=d.querySelector(q)});var bb=d.createElement("a");bb.href="/";bb.className="hbk";bb.setAttribute("aria-label","返回上一頁");bb.textContent="‹ 返回";bb.onclick=gb;'
-    'var bs=d.createElement("style");bs.textContent=".hbk{order:-1;flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 12px;margin-right:4px;border:1.5px solid #1d3b53;border-radius:999px;color:#1d3b53!important;background:#fff;font-size:15px!important;font-weight:700;text-decoration:none;white-space:nowrap;box-sizing:border-box}.hbk:active{background:#f3efe6}main>.goback{display:none!important}.hbk-fix{position:fixed;left:10px;top:10px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.15)}";d.head.appendChild(bs);'
+    'var bs=d.createElement("style");bs.textContent=".hbk{order:-1;flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 12px;margin-right:4px;border:1.5px solid #1d3b53;border-radius:999px;color:#1d3b53!important;background:#fff;font-size:15px!important;font-weight:700;text-decoration:none;white-space:nowrap;box-sizing:border-box}.hbk:active{background:#f3efe6}main>.goback{display:none!important}.hbk-fix{position:fixed;left:10px;top:10px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.15)}@media(max-width:420px){.hbk{padding:0 10px;margin-right:0}header .logo span,header .logo2 span{display:none}header .hd-in,header.top .hd{gap:8px!important}}";d.head.appendChild(bs);'
     'if(hr&&hr.tagName!=="HEADER"){hr.insertBefore(bb,hr.firstChild)}else if(hr){hr.insertBefore(bb,hr.firstChild);hr.style.display=hr.style.display||""}else{bb.classList.add("hbk-fix");d.body.appendChild(bb)}'
     'if(/^\/map(\.html)?$/.test(location.pathname)&&!d.querySelector("a[href*=\\"lin.ee\\"]")){var l=d.createElement("a");l.href="https://lin.ee/Y2bGSIB";l.target="_blank";l.rel="noopener";l.textContent="LINE@ 問物件";'
     'l.style.cssText="position:fixed;right:12px;bottom:72px;z-index:30;background:#06c755;color:#fff;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.2)";d.body.appendChild(l)}'
     'var h=d.querySelector("header.top,header.hd");if(h&&matchMedia("(max-width:768px)").matches){var st=d.createElement("style");'
-    'st.textContent="header.top,header.hd{transition:transform .25s ease}.hd-hide{transform:translateY(-100%)}";d.head.appendChild(st);var ly=scrollY;'
-    'addEventListener("scroll",function(){var y=scrollY;if(y>ly+8&&y>120)h.classList.add("hd-hide");else if(y<ly-8||y<120)h.classList.remove("hd-hide");ly=y},{passive:true})}'
+    # 12/05 Anna：手機頁首壓成一行（返回｜小頭像｜LINE@），分類鈕列在第二行，往下捲就收起
+    'st.textContent="header.top,header.hd{transition:transform .25s ease}.hd-hide{transform:translateY(-100%)}'
+    'header.top .hd,header.hd .hd-in{flex-wrap:wrap;row-gap:4px;padding-top:6px;padding-bottom:6px;min-height:0}header .logo img,header .logo2 img{width:34px!important;height:34px!important}'
+    'header .hd-line,header.top a.hl{margin-left:auto;padding:8px 12px!important;font-size:14px!important;min-height:40px;display:inline-flex;align-items:center}'
+    'header.hd nav,header.top nav.nv{order:5;flex:1 0 100%;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;scrollbar-width:none}header.hd nav a,header.top nav.nv a{flex:0 0 auto;padding:6px 10px!important;font-size:13px!important;min-height:34px}'
+    'header.sc nav,header.top.sc nav.nv{display:none!important}";d.head.appendChild(st);var ly=scrollY;'
+    'addEventListener("scroll",function(){var y=scrollY;h.classList.toggle("sc",y>40);if(y>ly+8&&y>120)h.classList.add("hd-hide");else if(y<ly-8||y<120)h.classList.remove("hd-hide");ly=y},{passive:true})}'
     # 12/05 Anna 看預覽：底部 LINE@／電話列壓到卡片照片 → 手機縮成約 44px、往下捲收起、停下或往上捲才出現；首頁頂部 LINE@ 看得到時先不顯示
     'var cta=d.querySelector(".cta");if(cta&&matchMedia("(max-width:768px)").matches){var cs=d.createElement("style");'
     'cs.textContent=".cta{padding:4px 8px!important;gap:6px!important;transition:transform .25s ease}.cta a,.cta button{padding:7px 6px!important;font-size:14px!important;line-height:1.4!important}.cta-hide{transform:translateY(110%)}";d.head.appendChild(cs);'
@@ -805,6 +810,10 @@ def member_page():
             f'<script>document.getElementById("mf").onsubmit=function(ev){{ev.preventDefault();var g=function(i){{return document.getElementById(i).value}};var t="【委託留言】\\n姓名："+g("mn")+"\\n電話："+g("mp")+"\\n物件："+g("mo")+"\\n需求："+g("mt")+"\\n說明："+g("mm");try{{navigator.clipboard.writeText(t)}}catch(e){{}};alert("內容已複製，請在 LINE 貼上送出，我們會盡快回覆您。");window.open({jd(LINKS["LINE"])},"_blank")}}</script>')
     return page("會員登入・委託代標留言｜" + NAME, "透明房訊會員專區與法拍屋委託代標留言，專人回覆。", "/member", body)
 
+def _ping(x):
+    """12/05 列表坪數篩選用：總登記坪數，沒有就用格局坪數，取不到回空字串"""
+    m = re.search(r"[\d.]+", (x.get("資訊") or {}).get("總登記坪數") or x.get("格局坪數") or "")
+    return m.group() if m else ""
 def card(x, big=False):
     ph = photos(x)
     inf = x.get("資訊", {})
@@ -820,7 +829,7 @@ def card(x, big=False):
     old = f'<s>{e(re.sub(r"^售", "", x["原價"]))}</s>' if x["原價"] else ""
     top = "｜".join(filter(None, ["先買先贏" if is_ying(x) else inf.get("開標日期", ""), x["狀態"], "新上架" if _within(x.get("新增日", "")) else "", "降價" if _within(x.get("異動日", "")) and x.get("降價前", 0) else ""]))
     text = f'{inf.get("完整地址","")} {x["地址"]} {x["區域"]} {x["類型"]} {inf.get("案號","")}'
-    return (f'<a class="card" href="/h/{e(x["編號"])}" data-t="{e(text)}" data-c="{e(area_of(x)[:2])}" data-a="{e(area_of(x))}" data-y="{e(x["類型"])}" data-p="{price_num(x["價格"])}" data-r="{r}" data-d="{date_key(x)}" data-j="{e(dv)}" data-f="{first_price(x)}">'
+    return (f'<a class="card" href="/h/{e(x["編號"])}" data-t="{e(text)}" data-c="{e(area_of(x)[:2])}" data-a="{e(area_of(x))}" data-y="{e(x["類型"])}" data-p="{price_num(x["價格"])}" data-r="{r}" data-d="{date_key(x)}" data-z="{_ping(x)}" data-j="{e(dv)}" data-f="{first_price(x)}">'
             f'<div class="ch">{e(top)}</div><div class="cv"' + (f' data-ph="{e("|".join(more))}"' if more else '') + f'>{img}{badge}</div>'
             f'<div class="b"><div class="m">{e(x["類型"])}｜{e(x["格局坪數"])}</div><h3>{e(x["地址"] if "號" in x["地址"] else inf.get("完整地址") or x["地址"])}</h3>'
             + ((f'<div class="pr"><span>可能公告應買</span><b>{e(x["_flow"])}</b></div><div class="m">第三拍流標・實際依法院公告為準</div></div></a>' if x.get("_ying3") else
@@ -1463,7 +1472,7 @@ GATE_JS = ('<style>#gate{position:fixed;left:12px;right:12px;bottom:76px;max-wid
            'function sh(){if(scrollY>document.body.scrollHeight*0.35){g.hidden=false;removeEventListener("scroll",sh)}}addEventListener("scroll",sh,{passive:true});'
            'g.querySelector(".gx").onclick=function(){g.hidden=true;L.x=1;try{localStorage.setItem("t104_seen",JSON.stringify(L))}catch(e){}}})()</script>')
 
-DCSS = ('<style>.pinfo{margin:6px 0 4px}.pinfo td:first-child{width:7em;color:#666}.pct{font-size:14px;margin:6px 0 10px}.pct a{font-weight:600}.hero .sub{color:#555;margin:0 0 6px}.sl{position:relative;margin-top:12px}.gal.sl{display:block}'
+DCSS = ('<style>.prw{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.shb{min-height:40px;padding:0 14px;border:1.5px solid #1d3b53;border-radius:999px;background:#fff;color:#1d3b53;font-weight:700;font-size:15px}#shm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}#shm[hidden]{display:none}#shm .shp{background:#fff;width:100%;max-width:420px;border-radius:14px 14px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px}#shm .shp>*{min-height:46px;border-radius:8px;border:1px solid #c9c2b2;background:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#1d3b53}#shm b{border:0;min-height:auto;font-size:17px}.fsh{position:fixed;right:12px;bottom:64px;z-index:35;width:48px;height:48px;border-radius:50%;border:0;background:#1d3b53;color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25)}.pinfo{margin:6px 0 4px}.pinfo td:first-child{width:7em;color:#666}.pct{font-size:14px;margin:6px 0 10px}.pct a{font-weight:600}.hero .sub{color:#555;margin:0 0 6px}.sl{position:relative;margin-top:12px}.gal.sl{display:block}'
         '.slt{display:flex;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:8px;background:#e8eef2}.slt::-webkit-scrollbar{display:none}'
         '.gal.sl .slt img,.gal.sl .slt img:first-child{flex:0 0 100%;width:100%;height:min(66vw,480px);max-height:none;object-fit:contain;scroll-snap-align:center;border-radius:0;display:block;grid-column:auto}'
         '.sl button{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);color:#1d3b53}'
@@ -1549,7 +1558,7 @@ def detail_page(x):
     nsec = f'<section class="box"><h2>法院筆錄</h2><div class="notes nrd">{notes_html(notes)}</div></section>' if notes else ""
     sim = related_box(x, comm, area)
     cc = city_of(x)
-    _sub = x["地址"] if x["地址"] not in h1 and h1 not in x["地址"] else ""
+    _sub = ""   # 12/05 Anna：H1 下面又一行幾乎一樣的案名，拿掉
     _cd = countdown(x)
     _cdq = ('<div class="ask"><span class="t">開標前傳案名，我們當天回覆風險重點</span>' + line_btn("傳案名", _short_name(x) + chr(10) + SITE + "/h/" + x["編號"], "countdown", hint=COPY_HINT) + "</div>") if (_cd and _open_date(x) and not is_ying(x)) else ""
     if _cd and inf.get("開標日期"): tags = tags.replace(f'<span class="tag">開標 {e(inf["開標日期"])}</span>', "")
@@ -1569,7 +1578,7 @@ def detail_page(x):
              + line_btn(f"訂閱{_dn}新案", f"訂閱 {_dn}", "gate") + "</div>")
     sim = re.sub(r"<h2>附近與相似物件（[^<]*）</h2>", "<h2>附近與相似物件</h2>", sim)
     body = (DCSS + f'<nav class="bc"><a href="/">首頁</a> › ' + (f'<a href="/{cc[0]}">{e(cc[3])}</a> › ' if cc else "") + f'<a href="/area/{slug(area)}">{e(area)}法拍屋</a> › {e(x["類型"])}</nav>'
-            f'<section class="box hero"><h1>{e(h1)}</h1>' + (f'<p class="sub">{e(_sub)}</p>' if _sub else "") + f'<div>{tags}</div>{_cd}<div class="price">{pr}</div>{pinfo}{pcontact}' + _cdq + f'{gal}'
+            f'<section class="box hero"><h1>{e(h1)}</h1>' + (f'<p class="sub">{e(_sub)}</p>' if _sub else "") + f'{gal}<div>{tags}</div>{_cd}<div class="prw"><div class="price">{pr}</div><button type="button" class="shb" data-share aria-label="分享這個物件">分享</button></div>{pinfo}{pcontact}' + _cdq
             + (f'<p style="margin:12px 0 0">{e(lead)}</p>' if lead else "") + '</section>'
             + (f'<section class="box" id="key"><h2>重點整理</h2>{_key}</section>' if _key else "") + video_box(x)
             + f'<section class="box" id="tools" data-price="{price_num(x["價格"])}" data-addr="{e(x["地址"])}" data-map="{e(map_query(x))}" data-id="{e(x["編號"])}"></section>'
@@ -1610,7 +1619,14 @@ def detail_page(x):
     cta = (f'<div class="cta"><a class="l" id="ask" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">LINE@ 問物件</a><a class="t" href="tel:0918313888">打電話</a><button class="sh" id="share" type="button">分享</button>{CTA_BACK}</div>'
            f'<script>document.getElementById("ask").onclick=function(){{var t={jd(ask)},s="";try{{s=sessionStorage.getItem("tm_src")||""}}catch(e){{}};if(s)t+=" （來源:"+s+"）";try{{navigator.clipboard.writeText(t)}}catch(e){{}}var m=document.createElement("div");m.className="toast";m.textContent="已複製這間的資料，加好友後貼上送出就好";document.body.appendChild(m);setTimeout(function(){{m.remove()}},4000)}};'
            # 2026-11-27 Anna「這個怎麼不能分享」：手機叫出系統分享（LINE、FB、Messenger…），電腦就複製；內容照 Anna 給的格式＝第一行案名、第二行網址
-           f'document.getElementById("share").onclick=function(){{var b=this,t={jd("我發現這個物件，想跟你分享" + chr(10) + share_name + chr(10) + SITE + "/h/" + x["編號"])};if(navigator.share){{navigator.share({{text:t}}).catch(function(){{}})}}else{{try{{navigator.clipboard.writeText(t);b.textContent="已複製";setTimeout(function(){{b.textContent="分享"}},1500)}}catch(e){{prompt("複製這段文字",t)}}}}}};</script>')
+           f'var ST={jd("我發現這個物件，想跟你分享" + chr(10) + share_name + chr(10) + SITE + "/h/" + x["編號"])},SU={jd(SITE + "/h/" + x["編號"])};'
+           # 12/05 Anna「分享按鍵一下子有、一下子沒有」：價格旁＋右下浮動按鈕永遠看得到；手機原生分享，不支援就跳 複製連結／LINE／FB
+           'function SH(){{if(navigator.share){{navigator.share({{title:document.title,text:ST,url:SU}}).catch(function(){{}});return}}var m=document.getElementById("shm");if(m){{m.hidden=false;return}}'
+           'm=document.createElement("div");m.id="shm";m.setAttribute("role","dialog");m.innerHTML=\'<div class="shp"><b>分享這個物件</b><button type="button" data-k="copy">複製連結</button><a data-k="line" target="_blank" rel="noopener">LINE 分享</a><a data-k="fb" target="_blank" rel="noopener">Facebook 分享</a><button type="button" data-k="x">取消</button></div>\';'
+           'm.querySelector("[data-k=line]").href="https://social-plugins.line.me/lineit/share?url="+encodeURIComponent(SU)+"&text="+encodeURIComponent(ST);m.querySelector("[data-k=fb]").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(SU);'
+           'm.onclick=function(ev){{var k=ev.target.dataset&&ev.target.dataset.k;if(ev.target===m||k==="x")m.hidden=true;if(k==="copy"){{try{{navigator.clipboard.writeText(ST);ev.target.textContent="已複製"}}catch(e){{prompt("複製這段文字",ST)}}}}}};document.body.appendChild(m)}}'
+           'var fb=document.createElement("button");fb.type="button";fb.className="fsh";fb.setAttribute("data-share","");fb.setAttribute("aria-label","分享這個物件");fb.textContent="分享";document.body.appendChild(fb);'
+           '[].forEach.call(document.querySelectorAll("#share,[data-share]"),function(b){{b.onclick=SH}});</script>')
     return page(full_title, desc, f'/h/{x["編號"]}', body + team3_box() + cta, ld, og_pick(ph), "<style>footer{padding-bottom:90px}" + CTA_BACK_CSS + "</style>", "", False, f'{x["地址"]} 法拍屋實拍照片')
 
 FAQ = [
@@ -1877,6 +1893,14 @@ $('rs').addEventListener('click',function(){TY=[];TL='';OVR=null;DR=null;CS=null
             f'<div id="n" class="m"></div><div class="grid" id="g">{"".join(card(x, big=list_mode) for x in ITEMS)}</div>' + ('</div>' + LV_JS if list_mode else '') +
             f'<section class="box areas" id="areas"><h2>依地區找法拍屋</h2>' + "".join(f'<a href="/{c[0]}"><b>{e(c[3])}</b></a>' for c in CITIES) + f'<br>{al}</section>'
             + (contact_box() if list_mode else f'<section class="box" id="faq"><h2>法拍屋常見問題</h2>{faq}</section>' + extras_index() + contact_box()) + js + GATE_JS)
+    if list_mode:   # 2026-12-05 Anna「瀏覽性很差、沒有邏輯」「要像透明房訊有進階勾選」：/list 改用 list2（網址參數＋勾選抽屜＋摘要膠囊＋每次 30 件）
+        import list2
+        _top, _dr, _tail = list2.html_block(ITEMS, area_of, round_of)
+        body = (f'{LV_CSS}<div class="lv"><section class="lv-hero">{BACK}<h1 class="lh" id="l2h">全部<mark>法拍屋</mark>物件</h1>'
+                f'<p class="ls">共 {len(ITEMS)} 筆，含拍次、開標日期、底標價與法院筆錄，每日更新。</p><div id="list"></div>' + _top + '</section>'
+                + f'<div class="grid" id="g">{"".join(card(x, big=True) for x in ITEMS)}</div>' + _tail + '</div>' + LV_JS
+                + f'<section class="box areas" id="areas"><h2>依地區找法拍屋</h2>' + "".join(f'<a href="/{c[0]}"><b>{e(c[3])}</b></a>' for c in CITIES) + f'<br>{al}</section>'
+                + contact_box() + _dr + GATE_JS)
     ld = [ORG, {"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + "/", "inLanguage": "zh-TW"},
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
           {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(ITEMS[:50])]}]
