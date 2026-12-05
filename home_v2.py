@@ -16,12 +16,22 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
     def open_date(x):
         m = re.fullmatch(r"(\d+)/(\d+)/(\d+)", (x.get("資訊") or {}).get("開標日期", ""))
         return datetime.date(int(m[1]) + 1911, int(m[2]), int(m[3])) if m else None
+    try: SCORE = json.load(open("data/photo_score.json", encoding="utf-8"))
+    except FileNotFoundError: SCORE = {}
+    def pst(p):   # 照片狀態：0 打分合格、1 還沒打分、2 不合格（太暗／紅箭頭／白色遮蓋）
+        v = SCORE.get(p)
+        return 1 if not v or "err" in v or v.get("v") != 2 else (2 if v.get("bad") else 0)
+    def cover_bad(x):
+        u = real_photo(x)
+        return bool(u) and pst(urllib.parse.unquote(u[0].replace("https://www.104woo.com.tw/", ""))) == 2
     def real_photo(x):
         """實拍照：跳過海報（Media/… 的 png 多半是我們自己的海報，上面可能是舊底價），用現場照"""
         v = P.get(x["編號"][2:], []) or []
         if isinstance(v, str): v = [v]
         st = [p for p in v if p.startswith("wwwphoto/")]          # 法院／透明房訊現場照，沒有海報字
         v = st or [p for p in v[1:] if not p.lower().endswith(".png")]   # 沒有就跳過第一張（多半是海報）
+        # 12/05 Anna：卡片封面要亮、完整外觀；太暗／紅箭頭／白色遮蓋（photo_score.py 打分）和街景排後面
+        v = sorted(v, key=lambda p: ("street/" in p, pst(p)))
         return ["https://www.104woo.com.tw/" + urllib.parse.quote(p, safe="/") for p in v]
     def price(x): return re.sub(r"^售", "", x.get("價格", ""))
     def name(x):
@@ -33,7 +43,7 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
         d = open_date(x)
         if x["區域"][:2] in TW and d and 3 <= (d - TODAY).days <= 14 and real_photo(x):   # 11/27 營運總管：開標前 2 天不打廣告，且要留時間看房
             soon.append((d, x))
-    soon.sort(key=lambda t: (t[0], TW.index(t[1]["區域"][:2])))
+    soon.sort(key=lambda t: (cover_bad(t[1]), t[0], TW.index(t[1]["區域"][:2])))   # 12/05 Anna：封面難看的卡片排到後面
     cnt = {c: sum(1 for _, x in soon if x["區域"][:2] == c) for c in TW}
 
     def card(d, x):
@@ -122,7 +132,7 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
     """
     HEAD = lambda title, desc, ld, path="/": (f'<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{SITE}{path}"><meta property="og:locale" content="zh_TW"><meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/home/assets/pitt_anna.webp"><link rel="icon" href="/home/assets/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#12324f"><meta name="robots" content="index,follow,max-image-preview:large">'
-            '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">'
+            '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">'
             f'<style>{CSS}</style>' + "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in ld) + '<link rel="alternate" type="application/rss+xml" title="最新法拍物件｜Pitt &amp; Anna 104法拍網團隊" href="https://tomin104.com/feed.xml"></head><body>'
             )
 
@@ -162,7 +172,7 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
       f'<div class="chips" role="group" aria-label="選縣市"><button aria-pressed="true" data-c="">全部 {len(soon)}</button>'
       + "".join(f'<button aria-pressed="false" data-c="{c}">{c} {cnt[c]}</button>' for c in TW) + '</div></div>'
       f'<div class="board" id="board">{board}</div>'
-      f'<p class="more"><a href="/list">看全部 {len(soon)} 件 3～14 天內開標 →</a></p>'
+      f'<p class="more"><a id="soonall" data-n="{len(soon)}" href="/list?c={",".join(TW)}&d=3-14&ph=1">看全部雙北桃園 3～14 天內開標 →</a></p>'
       '</div></section>'
       '<section class="sec"><div class="wrap duo"><img src="/home/assets/pitt_anna.webp" alt="Pitt 與 Anna（Q 版）">'
       '<div><h2 class="hand">我們是 Pitt &amp; Anna</h2><p class="lead">夫妻雙人顧問。你只要決定喜不喜歡，公告、筆錄、點交、要準備多少錢，我們幫你拆清楚。</p>'
@@ -181,7 +191,9 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
       + FOOT + '<div class="cta"><a class="l" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a class="t" href="tel:0918313888">打電話</a></div>' +
       '<script>document.querySelectorAll(".chips button").forEach(function(b){b.onclick=function(){var c=b.dataset.c;'
       'document.querySelectorAll(".chips button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});'
-      'document.querySelectorAll("#board .tk").forEach(function(t){t.style.display=(!c||t.dataset.c===c)?"":"none"})}})</script></body></html>')
+      'document.querySelectorAll("#board .tk").forEach(function(t){t.style.display=(!c||t.dataset.c===c)?"":"none"});'
+      # 12/05 Anna：選了新北，「看全部」要跟著變成新北
+      'var m=document.getElementById("soonall");if(m){m.textContent="看全部"+(c?c+" ":"雙北桃園 ")+"3～14 天內開標 →";m.href="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1"}}})</script></body></html>')
     # 倒數板放 12 件；篩選縣市時要有該縣市的件，所以板子另外補齊每縣市至少 4 件
     extra = []
     for c in TW:
