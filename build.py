@@ -972,7 +972,39 @@ def related_box(x, comm, area):
         if t: links.append(f'<a href="/{cc[0]}-{t[0]}">{e(cc[1] + t[1])}法拍屋</a>')
     head = "附近與相似物件" + (f'（{"、".join(f"{k}{v}筆" for k, v in why.items())}）' if why else "")
     grid = ('<div class="grid">' + "".join(card(y) for y in out) + "</div>") if out else ""
+    tabs = more_tabs(x, cc, grid)
+    if tabs:   # 2026-12-05 Anna 傳透明房訊「更多法拍物件」分頁截圖：學做法自己做，附近／公告應買／第三拍／最後一拍，同縣市各最多 6 筆
+        return f'<section class="box"><h2>更多法拍物件</h2><p class="m">{e(head)}</p>{tabs}<p class="areas">{"".join(links)}</p></section>'
     return f'<section class="box"><h2>{e(head)}</h2>{grid}<p class="areas">{"".join(links)}</p></section>'
+
+_CITY = {}
+def more_tabs(x, cc, near_grid):
+    """純 CSS 分頁（不用 JS）：附近物件｜直購免加價（公告應買）｜三四拍最省錢｜四拍最後機會（12/05 Anna：照透明房訊寫法）。只放同縣市、還在時效內的物件，沒有的分頁不顯示。"""
+    if not cc: return ""
+    if not _CITY:
+        for y in ITEMS:
+            c = city_of(y)
+            if c: _CITY.setdefault(c[0], []).append(y)
+    pool = [y for y in _CITY.get(cc[0], []) if y is not x and live(y)]
+    soon = lambda y: (deliver_of(y) != "點交", date_key(y))
+    sets = [("附近物件", None),
+            ("直購免加價", sorted([y for y in pool if is_ying(y)], key=lambda y: deliver_of(y) != "點交")[:6]),
+            ("三四拍最省錢", sorted([y for y in pool if round_of(y) >= 3 and not is_ying(y)], key=soon)[:6]),
+            ("四拍最後機會", sorted([y for y in pool if round_of(y) >= 4 and not is_ying(y)], key=soon)[:6])]
+    sets = [(n, ys) for n, ys in sets if ys is None and near_grid or ys]
+    if len(sets) < 2: return ""
+    rad, lab, pan = [], [], []
+    for i, (n, ys) in enumerate(sets):
+        rad.append(f'<input type="radio" name="mt" id="mt{i}"{" checked" if i == 0 else ""}>')
+        lab.append(f'<label for="mt{i}">{e(n)}</label>')
+        g = near_grid if ys is None else '<div class="grid">' + "".join(card(y) for y in ys) + "</div>"
+        pan.append(f'<div class="mtp">{g}</div>')
+    css = ("<style>.mt>input{position:absolute;opacity:0;pointer-events:none}.mtl{display:flex;gap:0;border-bottom:1px solid #ddd;margin:8px 0 12px;overflow-x:auto}"
+           ".mtl label{flex:1;min-width:max-content;text-align:center;padding:10px 12px;cursor:pointer;color:#333;border-bottom:3px solid transparent;font-weight:600}"
+           ".mtp{display:none}" + "".join(f"#mt{i}:checked~.mtl label[for=mt{i}]{{color:#1a5fb4;border-bottom-color:#1a5fb4}}#mt{i}:checked~.mtw .mtp:nth-child({i + 1}){{display:block}}" for i in range(len(sets)))
+           + "#mt0:focus-visible~.mtl label[for=mt0],#mt1:focus-visible~.mtl label[for=mt1]{outline:2px solid #1a5fb4}</style>")
+    note = '<p class="m">「直購免加價」指公告應買期間以公告底價申請購買、不用競標；應買條件、拍次與底價以法院拍賣公告為準。</p>'
+    return f'{css}<div class="mt">{"".join(rad)}<div class="mtl">{"".join(lab)}</div><div class="mtw">{"".join(pan)}</div></div>{note}'
 
 def utm(path, source, medium="", campaign="", content=""):
     """各管道連結統一加 UTM：source 用 fb_group、fb_page、marketplace、youtube、line、591、ho（對照表在 部門建議／各管道連結_UTM對照表.md）"""
