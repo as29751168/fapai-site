@@ -162,6 +162,7 @@ def og_dims(url):
 def og_pick(ph):
     """分享圖用前 4 張裡第一張還讀得到的實拍照（照片失效就換下一張）；全部失效改用本站封面圖，FB 不會變無圖字卡"""
     for u in ph[:4]:
+        if _is_street(u): continue   # 2026-12-05：分享圖不用街景
         if og_dims(u): return u
     return SITE + "/og.jpg"
 PHOTO_DEAD = []
@@ -188,7 +189,13 @@ def photos(x):
     if isinstance(v, str): v = [v]
     sk = POSTER_SKIP.get(x["編號"])
     if sk: v = [p for p in v if p not in sk] or v   # 全部被跳過就保留原樣，不讓頁面沒照片
+    v = sorted(v, key=_is_street)   # 2026-12-05：街景與 photo_block.json 列的照片排最後，不當首圖（Python 排序穩定，其他照片順序不變）
     return [(SITE + p if p.startswith("/") else PHOTO_BASE + urllib.parse.quote(p, safe="/")) for p in v]
+try: PHOTO_BLOCK = set(json.load(open("data/photo_block.json", encoding="utf-8")).get("files", []))
+except FileNotFoundError: PHOTO_BLOCK = set()
+def _is_street(p):
+    p = urllib.parse.unquote(p)
+    return "wwwphoto/street/" in p or p.startswith("street/") or p.rsplit("/", 1)[-1] in PHOTO_BLOCK
 def is_ying(x):
     """公告應買（一買）：沒有開標日，先買先贏（2026-11-18 Anna）"""
     return "應買" in (x.get("資訊", {}).get("拍次", "") or "")
@@ -1415,7 +1422,7 @@ GATE_JS = ('<style>#gate{position:fixed;left:12px;right:12px;bottom:76px;max-wid
            'function sh(){if(scrollY>document.body.scrollHeight*0.35){g.hidden=false;removeEventListener("scroll",sh)}}addEventListener("scroll",sh,{passive:true});'
            'g.querySelector(".gx").onclick=function(){g.hidden=true;L.x=1;try{localStorage.setItem("t104_seen",JSON.stringify(L))}catch(e){}}})()</script>')
 
-DCSS = ('<style>.hero .sub{color:#555;margin:0 0 6px}.sl{position:relative;margin-top:12px}.gal.sl{display:block}'
+DCSS = ('<style>.pinfo{margin:6px 0 4px}.pinfo td:first-child{width:7em;color:#666}.pct{font-size:14px;margin:6px 0 10px}.pct a{font-weight:600}.hero .sub{color:#555;margin:0 0 6px}.sl{position:relative;margin-top:12px}.gal.sl{display:block}'
         '.slt{display:flex;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:8px;background:#e8eef2}.slt::-webkit-scrollbar{display:none}'
         '.gal.sl .slt img,.gal.sl .slt img:first-child{flex:0 0 100%;width:100%;height:min(66vw,480px);max-height:none;object-fit:contain;scroll-snap-align:center;border-radius:0;display:block;grid-column:auto}'
         '.sl button{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);color:#1d3b53}'
@@ -1452,14 +1459,27 @@ def detail_page(x):
             + (f'案號{inf["案號"]}，' if inf.get("案號") else "") + (f'第{inf["拍次"]}拍，' if inf.get("拍次") else "")
             + (f'開標日期{inf["開標日期"]}。' if inf.get("開標日期") else "") + vline + "提供代標、產權調查、貸款諮詢。")
     gal = ('<div class="gal sl"><div class="slt">' + "".join(f'<img {"fetchpriority=high " if i==0 else "loading=lazy "}src="{e(u)}" alt="{e((comm + " ") if comm else "")}{e(addr)} 法拍屋照片{i+1}" onerror="{e(GAL_FB)}">' for i, u in enumerate(ph)) + '</div>' + ('<button type="button" class="sp" aria-label="上一張">‹</button><button type="button" class="sn" aria-label="下一張">›</button><span class="sc">1 / %d</span>' % len(ph) if len(ph) > 1 else "") + "</div>") if ph else (NOPHOTO if ph_all else '<div class="noimg">照片請洽業務</div>')
+    if ph and _is_street(ph[0]): gal += '<p class="note" style="text-align:left">目前只有附近街景照片，非本戶實拍，僅供參考。</p>'   # 2026-12-05
     pr = (f'<s>{e(x["原價"])}</s>' if x["原價"] else "") + e(x["價格"])
     if is_flow(x) and x.get("_ying3"):
         pr = (f'第三拍流標，可能進入公告應買 {e(x["_flow"])}<small style="display:block;font-size:14px;font-weight:400;line-height:1.6">（第三拍流標後通常先公告應買，以第三拍底價承買；應買期間與條件尚未公告，實際依法院公告為準）</small>')
     elif is_flow(x):
         pr = (f'下一拍預估 {e(x["_flow"])}<small style="display:block;font-size:14px;font-weight:400;line-height:1.6">（第{e(inf.get("拍次", ""))}拍底價 {e(re.sub("^售", "", x["價格"]))} 流標，八折估算；下一拍日期與底價尚未公告，實際依法院公告為準）</small>')
+    # 2026-12-05 Anna「他網站很清楚，我們的也是要這樣的規格」：價格區學華先生頁版面（前次底價劃線→本拍價、案號、類型、總登記坪數、每坪單價、地址＋聯絡），只用透明房訊資料，沒有的不寫
+    try: _pv = int(x.get("降價前") or 0) / 10000
+    except ValueError: _pv = 0
+    if _pv and price_num(x["價格"]) and price_num(x["價格"]) <= _pv * 10000 * 0.95 and not x["原價"] and not is_flow(x):
+        pr = f'<s>前次底價 {_pv:,.0f}萬</s>' + pr
+    _fl = re.search(r"(\d+)樓(?:之\d+|-\d+)?$", addr) or None
+    _fl2 = re.search(r"(\d+)層樓$", addr)
+    floor_txt = (_fl.group(1) + "樓") if _fl else (f"共 {_fl2.group(1)} 層" if _fl2 else "")
+    pinfo = kv([("案號", inf.get("案號")), ("類型", x["類型"]), ("總登記坪數", inf.get("總登記坪數")),
+                ("每坪單價", (inf.get("每坪單價") + "（總坪數含車位）") if inf.get("每坪單價") and car_gap({**inf, "筆錄": notes}) else inf.get("每坪單價")), ("地址", addr)]).replace("<table>", '<table class="pinfo">', 1)
+    pcontact = ('<p class="pct">林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a>｜'
+                '<a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問這件</a></p>')
     tags = f'<span class="tag">{e(x["狀態"])}</span>' + (f'<span class="tag">第{e(inf["拍次"])}拍</span>' if inf.get("拍次") else "") + (f'<span class="tag">開標 {e(inf["開標日期"])}</span>' if inf.get("開標日期") else "")
-    top = kv([("案號", inf.get("案號")), ("類型", x["類型"]), ("總登記坪數", inf.get("總登記坪數")), ("每坪單價", (inf.get("每坪單價") + "（總坪數含車位）") if inf.get("每坪單價") and car_gap({**inf, "筆錄": notes}) else inf.get("每坪單價")), ("土地坪數", (inf.get("土地登記總坪數") + "坪") if re.fullmatch(r"[\d.]+", inf.get("土地登記總坪數") or "") else inf.get("土地登記總坪數")), ("土地每坪單價", land_unit(x)), ("地址", addr), ("案名", x["地址"] if x["地址"] != addr else ""), ("地區", re.sub(r"-0房$", "", x["區域"])), ("物件編號", x["編號"])])
-    det = kv([(k, inf.get(k)) for k in DETAIL_KEYS if k not in ("銷售狀態", "法拍件", "拍次", "開標日期", "是否凶宅")])
+    top = kv([("土地每坪單價", land_unit(x)), ("案名", x["地址"] if x["地址"] != addr else ""), ("地區", re.sub(r"-0房$", "", x["區域"])), ("物件編號", x["編號"])])
+    det = kv([(k, (floor_txt or inf.get(k)) if k == "所在樓層" else (f'第{inf.get(k)}拍' if k == "拍次" and inf.get(k, "").isdigit() else inf.get(k))) for k in DETAIL_KEYS if k != "是否凶宅"])
     size = kv([(k, (inf.get(k) + "坪") if inf.get(k) and re.fullmatch(r"[\d.]+", inf.get(k)) else inf.get(k)) for k in SIZE_KEYS])
     # 2026-11-29：權狀（總登記）坪數和法院公告坪數不同時，寫清楚差在哪，不讓客人看到兩個數字對不起來
     try:
@@ -1508,11 +1528,12 @@ def detail_page(x):
              + line_btn(f"訂閱{_dn}新案", f"訂閱 {_dn}", "gate") + "</div>")
     sim = re.sub(r"<h2>附近與相似物件（[^<]*）</h2>", "<h2>附近與相似物件</h2>", sim)
     body = (DCSS + f'<nav class="bc"><a href="/">首頁</a> › ' + (f'<a href="/{cc[0]}">{e(cc[3])}</a> › ' if cc else "") + f'<a href="/area/{slug(area)}">{e(area)}法拍屋</a> › {e(x["類型"])}</nav>'
-            f'<section class="box hero"><h1>{e(h1)}</h1>' + (f'<p class="sub">{e(_sub)}</p>' if _sub else "") + f'<div>{tags}</div>{_cd}<div class="price">{pr}</div>' + _cdq + f'{gal}'
+            f'<section class="box hero"><h1>{e(h1)}</h1>' + (f'<p class="sub">{e(_sub)}</p>' if _sub else "") + f'<div>{tags}</div>{_cd}<div class="price">{pr}</div>{pinfo}{pcontact}' + _cdq + f'{gal}'
             + (f'<p style="margin:12px 0 0">{e(lead)}</p>' if lead else "") + '</section>'
             + (f'<section class="box" id="key"><h2>重點整理</h2>{_key}</section>' if _key else "") + video_box(x)
             + f'<section class="box" id="tools" data-price="{price_num(x["價格"])}" data-addr="{e(x["地址"])}" data-map="{e(map_query(x))}" data-id="{e(x["編號"])}"></section>'
-            + f'<section class="box"><h2>物件資料</h2>{top}' + (('<details class="fold"><summary>更多資料（格局、坪數、拍賣紀錄）</summary>' + det + size + (srows.replace('<section class="box"><h2>', "<h3>").replace("</h2>", "</h3>").replace("</section>", "") if srows else "") + '</details>') if (det or size or srows) else "") + '</section>'
+            + f'<section class="box" id="spec"><h2>詳細資料</h2>{det}{top}' + (('<details class="fold"><summary>拍賣紀錄（拍次／日期／底標價）</summary>' + re.sub(r'<section class="box"><h2>.*?</h2>', "", srows).replace("</section>", "") + '</details>') if srows else "") + '</section>'
+            + (f'<section class="box" id="size"><h2>坪數說明</h2>{size}<p class="note" style="text-align:left">坪數依透明房訊整理的法院公告與謄本資料；沒有資料的項目不列，實際以法院公告正本為準。</p></section>' if size else "")
             + _ck + comm_hist_box(x)
             + ('<section class="box" id="notes"><h2>法院筆錄</h2>'
                + (f'<p class="hq" id="haunt"><b>法院公告有沒有記載非自然死亡？</b>{e(HAUNT_TXT[_hs])}</p>' if _hs else "")
