@@ -198,6 +198,11 @@ except FileNotFoundError: PHOTO_BLOCK = set()
 def _is_street(p):
     p = urllib.parse.unquote(p)
     return "wwwphoto/street/" in p or p.startswith("street/") or p.rsplit("/", 1)[-1] in PHOTO_BLOCK
+def real_first(ph):
+    """12/05 Anna：首圖不用海報（上面有舊價格、「已查封・無法看室內」空白圖）。我們帳號上傳的第一張多半是海報 → 有其他照片時排到最後"""
+    if len(ph) > 1 and "/Media/0986678928/" in ph[0]:
+        return ph[1:] + ph[:1]
+    return ph
 def is_ying(x):
     """公告應買（一買）：沒有開標日，先買先贏（2026-11-18 Anna）"""
     return "應買" in (x.get("資訊", {}).get("拍次", "") or "")
@@ -1484,12 +1489,13 @@ D2CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
     'section.box{scroll-margin-top:110px}.note.foot{font-size:12px;color:#5b6773;text-align:left}.intro p{font-size:14px;color:#5b6773}'
     '.gfull{position:relative}.ovl{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;gap:10px;padding:12px}.ovl .sp2{flex:1}'
     '.ob{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1b2733;font:700 16px/44px "Noto Sans TC",sans-serif;text-align:center;text-decoration:none;box-shadow:0 1px 6px rgba(0,0,0,.2);padding:0}'
-    '.ob.bk2{font-size:26px;line-height:42px}.ob.on{background:#e0245e;color:#fff}.ob.pk.on{background:#1d3b53;color:#fff}'
+    '.ob.bk2{font-size:26px;line-height:42px}.ob.hv.on,.db.hv.on{color:#e0245e}.hv.on svg{fill:#e0245e}.ob.pk.on{background:#1d3b53;color:#fff}'
     '.kst{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0 6px;border-top:1px solid #e6e2d8;border-bottom:1px solid #e6e2d8}.kst div{padding:8px 4px;text-align:center}.kst div+div{border-left:1px solid #e6e2d8}'
     '.kst b{display:block;font-size:19px;font-weight:900;color:#c62828;font-variant-numeric:tabular-nums}.kst span{font-size:12px;color:#5b6773}'
     '#pkbar{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;z-index:36;background:#1d3b53;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.3)}#pkbar[hidden]{display:none}'
     '.dbar{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;align-items:center;gap:6px;background:#fff;border-bottom:1px solid #e6e2d8;padding:6px 10px;height:56px}.dbar[hidden]{display:none}'
     '.dbar b{flex:1;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.db{min-width:44px;height:44px;border:0;background:none;font:700 16px "Noto Sans TC",sans-serif;color:#1b2733;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:0}.db.bk3{font-size:28px}.db.on{color:#e0245e}.db.pk.on{color:#fff;background:#1d3b53;border-radius:8px}'
+    '.hero .acts2 a.btn.ntf{color:#06a34a!important;background:#fff!important;border:1.5px solid #06c755!important}.hero .agb a{color:#1d3b53!important;background:#fff!important}.hero .mo a{color:#1a73e8!important;background:none!important;padding:0!important;border:0!important;display:inline!important;min-height:0!important;font-weight:700}'
     '.qch{display:flex;flex-wrap:wrap;gap:8px}.qc{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:#f1f3f5;color:#1b2733;text-decoration:none;font-size:15px}.qc:before{content:"💬";margin-right:6px}'
     '.hsr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.hsr a{flex:0 0 42%;max-width:220px;scroll-snap-align:start;text-decoration:none;color:#1b2733}.hsr img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#eee}.hsr b{display:block;color:#c62828;font-size:18px;font-weight:900}.hsr span,.hsr small{display:block;font-size:13px;color:#5b6773}'
     '.mapb iframe{width:100%;height:220px;border:0;border-radius:10px;background:#eee}.mad{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0}.mad a{color:#1a73e8;font-weight:700;text-decoration:none;white-space:nowrap}'
@@ -1504,7 +1510,7 @@ D2CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
     'var ov=document.querySelector(".ovl");if(ov){var id=ov.dataset.id,G=function(k){try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return []}},P=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};'
     'var hv=ov.querySelector(".hv"),pk=ov.querySelector(".pk"),bar=document.createElement("a");bar.id="pkbar";bar.href="/pk";document.body.appendChild(bar);'
     'var HV=document.querySelectorAll(".hv"),PK=document.querySelectorAll(".pk");'
-    'function sync(){var f=G("fav104"),p=G("pk104"),fo=f.indexOf(id)>-1,po=p.indexOf(id)>-1;[].forEach.call(HV,function(b){b.classList.toggle("on",fo);b.textContent=fo?"♥":"♡"});[].forEach.call(PK,function(b){b.classList.toggle("on",po)});bar.hidden=p.length<1;bar.textContent="比較 "+p.length+" 件 ›"}'
+    'function sync(){var f=G("fav104"),p=G("pk104"),fo=f.indexOf(id)>-1,po=p.indexOf(id)>-1;[].forEach.call(HV,function(b){b.classList.toggle("on",fo)});[].forEach.call(PK,function(b){b.classList.toggle("on",po)});bar.hidden=p.length<1;bar.textContent="比較 "+p.length+" 件 ›"}'
     '[].forEach.call(HV,function(b){b.onclick=function(){var f=G("fav104"),k=f.indexOf(id);k>-1?f.splice(k,1):f.push(id);P("fav104",f);sync()}});'
     '[].forEach.call(PK,function(b){b.onclick=function(){var p=G("pk104"),k=p.indexOf(id);if(k>-1)p.splice(k,1);else{if(p.length>=4)p.shift();p.push(id)}P("pk104",p);sync()}});sync();'
     '[].forEach.call(document.querySelectorAll(".bk2,.bk3"),function(b){b.onclick=function(){var r=document.referrer;if(r&&r.indexOf(location.host)>-1&&history.length>1){history.back();return false}var c=document.querySelectorAll("nav.bc a");location.href=c.length?c[c.length-1].href:"/";return false}});'
@@ -1529,7 +1535,7 @@ SL_JS = ('<script>document.querySelectorAll(".sl").forEach(function(s){var t=s.q
 def detail_page(x):
     inf = dict(x.get("資訊", {}))
     notes, sched = inf.pop("筆錄", ""), inf.pop("拍賣紀錄", "")
-    ph_all = photos(x); ph = live_photos(ph_all)
+    ph_all = photos(x); ph = real_first(live_photos(ph_all))
     if ph_all and not ph: PHOTO_DEAD.append({"編號": x["編號"], "地址": x["地址"], "區域": x.get("區域", ""), "拍次": inf.get("拍次", ""), "開標日期": inf.get("開標日期", ""), "照片數": len(ph_all)})
     area = area_of(x)
     addr = inf.get("完整地址") or x["地址"]
@@ -1631,10 +1637,10 @@ def detail_page(x):
             + f'<div><b>{e(inf.get("總登記坪數") or x.get("格局坪數") or "-")}</b><span>權狀坪數</span></div>'
             + f'<div><b>{e(_uv or "-")}</b><span>每坪單價</span></div></div>')
     _dbar = (f'<div class="dbar" id="dbar" hidden><a class="db bk3" href="/" aria-label="返回">‹</a><b>{e(comm or _short_name(x))}</b>'
-             '<button type="button" class="db pk" aria-label="加入比較">PK</button><button type="button" class="db hv" aria-label="收藏">♡</button><button type="button" class="db" data-share aria-label="分享">⇪</button></div>')
+             '<button type="button" class="db pk" aria-label="加入比較">PK</button><button type="button" class="db hv" aria-label="收藏"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><button type="button" class="db" data-share aria-label="分享"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button></div>')
     _ovl = (f'<div class="ovl" data-id="{e(x["編號"])}"><a class="ob bk2" href="/" aria-label="返回">‹</a><span class="sp2"></span>'
-            '<button type="button" class="ob pk" aria-label="加入比較">PK</button><button type="button" class="ob hv" aria-label="收藏">♡</button>'
-            '<button type="button" class="ob" data-share aria-label="分享">⇪</button></div>')
+            '<button type="button" class="ob pk" aria-label="加入比較">PK</button><button type="button" class="ob hv" aria-label="收藏"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>'
+            '<button type="button" class="ob" data-share aria-label="分享"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button></div>')
     _ntf = line_btn("降價／流標通知我", f"{_short_name(x)} 降價或流標時通知我" + chr(10) + SITE + "/h/" + x["編號"], "notify", cls="btn ntf", hint=None) if not is_ying(x) else ""
     # 12/05 Anna 傳 591：「大家都在問」一鍵問、「搶手物件」橫滑、「周邊配套」地圖＋導航
     _sn = _short_name(x)
@@ -1642,9 +1648,9 @@ def detail_page(x):
              ("點交會順利嗎？", f"想問 {_sn} 點交會不會順利"), ("要準備多少錢？", f"想問 {_sn} 投標要準備多少錢（保證金、尾款、稅費）")]
     _ask = ('<section class="box" id="ask2"><h2>大家都在問</h2><div class="qch">' + "".join(line_btn(q, m + chr(10) + SITE + "/h/" + x["編號"], "faqask", cls="qc", hint=None) for q, m in _asks)
             + '</div><p class="m" style="margin:6px 0 0">按下會複製問題，加 LINE@ 貼上送出，我們回覆。</p></section>')
-    _hot = [y for y in featured_items() if y is not x and live(y)][:8]
+    _hot = [y for y in featured_items() if y is not x and live(y) and len(photos(y)) > 1][:8]
     _hotb = ('<section class="box" id="hot2"><h2>Pitt &amp; Anna 精選強打</h2><div class="hsr">' + "".join(
-        f'<a href="/h/{e(y["編號"])}"><img loading="lazy" src="{e((photos(y) or [""])[0])}" alt=""><b>{e(re.sub("^售", "", y["價格"]))}</b><span>{e((area_of(y)[2:] or area_of(y)) + "｜" + y["類型"])}</span><small>第{e((y.get("資訊") or {}).get("拍次", ""))}拍｜{e((y.get("資訊") or {}).get("開標日期", ""))}</small></a>' for y in _hot)
+        f'<a href="/h/{e(y["編號"])}"><img loading="lazy" src="{e((real_first(photos(y)) or [""])[0])}" alt=""><b>{e(re.sub("^售", "", y["價格"]))}</b><span>{e((area_of(y)[2:] or area_of(y)) + "｜" + y["類型"])}</span><small>第{e((y.get("資訊") or {}).get("拍次", ""))}拍｜{e((y.get("資訊") or {}).get("開標日期", ""))}</small></a>' for y in _hot)
         + '</div></section>') if _hot else ""
     _mq = urllib.parse.quote(map_query(x))
     _mapb = (f'<div class="mapb"><iframe loading="lazy" title="{e(addr)} 位置" src="https://www.google.com/maps?q={_mq}&z=16&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>'
