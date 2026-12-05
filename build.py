@@ -1621,12 +1621,12 @@ def detail_page(x):
            # 2026-11-27 Anna「這個怎麼不能分享」：手機叫出系統分享（LINE、FB、Messenger…），電腦就複製；內容照 Anna 給的格式＝第一行案名、第二行網址
            f'var ST={jd("我發現這個物件，想跟你分享" + chr(10) + share_name + chr(10) + SITE + "/h/" + x["編號"])},SU={jd(SITE + "/h/" + x["編號"])};'
            # 12/05 Anna「分享按鍵一下子有、一下子沒有」：價格旁＋右下浮動按鈕永遠看得到；手機原生分享，不支援就跳 複製連結／LINE／FB
-           'function SH(){{if(navigator.share){{navigator.share({{title:document.title,text:ST,url:SU}}).catch(function(){{}});return}}var m=document.getElementById("shm");if(m){{m.hidden=false;return}}'
+           'function SH(){if(navigator.share){navigator.share({title:document.title,text:ST,url:SU}).catch(function(){});return}var m=document.getElementById("shm");if(m){m.hidden=false;return}'
            'm=document.createElement("div");m.id="shm";m.setAttribute("role","dialog");m.innerHTML=\'<div class="shp"><b>分享這個物件</b><button type="button" data-k="copy">複製連結</button><a data-k="line" target="_blank" rel="noopener">LINE 分享</a><a data-k="fb" target="_blank" rel="noopener">Facebook 分享</a><button type="button" data-k="x">取消</button></div>\';'
            'm.querySelector("[data-k=line]").href="https://social-plugins.line.me/lineit/share?url="+encodeURIComponent(SU)+"&text="+encodeURIComponent(ST);m.querySelector("[data-k=fb]").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(SU);'
-           'm.onclick=function(ev){{var k=ev.target.dataset&&ev.target.dataset.k;if(ev.target===m||k==="x")m.hidden=true;if(k==="copy"){{try{{navigator.clipboard.writeText(ST);ev.target.textContent="已複製"}}catch(e){{prompt("複製這段文字",ST)}}}}}};document.body.appendChild(m)}}'
+           'm.onclick=function(ev){var k=ev.target.dataset&&ev.target.dataset.k;if(ev.target===m||k==="x")m.hidden=true;if(k==="copy"){try{navigator.clipboard.writeText(ST);ev.target.textContent="已複製"}catch(e){prompt("複製這段文字",ST)}}};document.body.appendChild(m)}'
            'var fb=document.createElement("button");fb.type="button";fb.className="fsh";fb.setAttribute("data-share","");fb.setAttribute("aria-label","分享這個物件");fb.textContent="分享";document.body.appendChild(fb);'
-           '[].forEach.call(document.querySelectorAll("#share,[data-share]"),function(b){{b.onclick=SH}});</script>')
+           '[].forEach.call(document.querySelectorAll("#share,[data-share]"),function(b){b.onclick=SH});</script>')
     return page(full_title, desc, f'/h/{x["編號"]}', body + team3_box() + cta, ld, og_pick(ph), "<style>footer{padding-bottom:90px}" + CTA_BACK_CSS + "</style>", "", False, f'{x["地址"]} 法拍屋實拍照片')
 
 FAQ = [
@@ -1898,9 +1898,9 @@ $('rs').addEventListener('click',function(){TY=[];TL='';OVR=null;DR=null;CS=null
         _top, _dr, _tail = list2.html_block(ITEMS, area_of, round_of)
         body = (f'{LV_CSS}<div class="lv"><section class="lv-hero">{BACK}<h1 class="lh" id="l2h">全部<mark>法拍屋</mark>物件</h1>'
                 f'<p class="ls">共 {len(ITEMS)} 筆，含拍次、開標日期、底標價與法院筆錄，每日更新。</p><div id="list"></div>' + _top + '</section>'
-                + f'<div class="grid" id="g">{"".join(card(x, big=True) for x in ITEMS)}</div>' + _tail + '</div>' + LV_JS
+                + f'<div class="grid" id="g">{"".join(card(x, big=True) for x in ITEMS)}</div>' + _dr + _tail + '</div>' + LV_JS
                 + f'<section class="box areas" id="areas"><h2>依地區找法拍屋</h2>' + "".join(f'<a href="/{c[0]}"><b>{e(c[3])}</b></a>' for c in CITIES) + f'<br>{al}</section>'
-                + contact_box() + _dr + GATE_JS)
+                + contact_box() + GATE_JS)
     ld = [ORG, {"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE + "/", "inLanguage": "zh-TW"},
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
           {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(ITEMS[:50])]}]
