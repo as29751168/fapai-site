@@ -189,8 +189,10 @@ def photos(x):
     if isinstance(v, str): v = [v]
     sk = POSTER_SKIP.get(x["編號"])
     if sk: v = [p for p in v if p not in sk] or v   # 全部被跳過就保留原樣，不讓頁面沒照片
-    v = sorted(v, key=_is_street)   # 2026-12-05：街景與 photo_block.json 列的照片排最後，不當首圖（Python 排序穩定，其他照片順序不變）
+    v = sorted(v, key=lambda p: (_is_street(p), PHOTO_SCORE.get(p, {}).get("bad", 0)))   # 2026-12-05：街景／photo_block 排最後；太暗、紅箭頭、白色遮蓋（photo_score.py 打分）排在好照片後面，其他順序不變
     return [(SITE + p if p.startswith("/") else PHOTO_BASE + urllib.parse.quote(p, safe="/")) for p in v]
+try: PHOTO_SCORE = json.load(open("data/photo_score.json", encoding="utf-8"))
+except FileNotFoundError: PHOTO_SCORE = {}
 try: PHOTO_BLOCK = set(json.load(open("data/photo_block.json", encoding="utf-8")).get("files", []))
 except FileNotFoundError: PHOTO_BLOCK = set()
 def _is_street(p):
@@ -702,18 +704,35 @@ UX_JS = ('<script>(function(){var k="sy:"+location.pathname+location.search,d=do
     'try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(e){}'
     'addEventListener("pagehide",function(){try{sessionStorage.setItem(k,scrollY)}catch(e){}});'
     'var ch=d.querySelectorAll(".chips button[data-c]");if(ch.length){var q=new URLSearchParams(location.search).get("c");'
-    'ch.forEach(function(b){var o=b.onclick;b.onclick=function(){o&&o.call(b);var c=b.dataset.c;try{history.replaceState(history.state,"",c?"?c="+encodeURIComponent(c):location.pathname);k="sy:"+location.pathname+location.search}catch(e){}}});'
-    'if(q)ch.forEach(function(b){if(b.dataset.c===q)b.onclick()})}'
+    'ch.forEach(function(b){var o=b.onclick;b.onclick=function(){o&&o.call(b);var c=b.dataset.c;try{history.replaceState(history.state,"",c?"?c="+encodeURIComponent(c):location.pathname);k="sy:"+location.pathname+location.search;sessionStorage.setItem("hc:"+location.pathname,c)}catch(e){}}});'
+    # 12/05 Anna「要有記憶」：重新打開同一頁也記得上次選的縣市（同一次瀏覽內）
+    'if(q==null){try{q=sessionStorage.getItem("hc:"+location.pathname)}catch(e){}}if(q)ch.forEach(function(b){if(b.dataset.c===q)b.onclick()})}'
     'var nt=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type;'
-    'if(nt==="back_forward"){var y=+(sessionStorage.getItem(k)||0);if(y>0){var n=0,t=setInterval(function(){scrollTo(0,y);if(Math.abs(scrollY-y)<5||++n>30)clearInterval(t)},100)}}'
-    'var r=d.referrer;if(location.pathname==="/"&&r&&r.indexOf(location.host)>-1&&history.length>1){var a=d.createElement("a");a.href="/";a.textContent="‹ 回上頁";'
-    'a.style.cssText="position:fixed;left:12px;bottom:84px;z-index:30;background:#fff;color:#1d3b53;border:1px solid #c9c2b2;border-radius:999px;padding:9px 16px;font-size:15px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.15)";'
-    'a.onclick=function(){history.back();return false};d.body.appendChild(a)}'
+    # 12/05 Anna「回上頁要回到瀏覽的畫面，不是重新」：列表頁（/list、縣市、區）的搜尋與篩選條件也記住，返回時原樣還原再捲回原位
+    'var LF=["q","c","a","y","r","j","pr","s"],lk="lf:"+location.pathname+location.search,g0=d.getElementById("g");'
+    'if(g0&&d.getElementById("c")){addEventListener("pagehide",function(){var o={};LF.forEach(function(i){var e=d.getElementById(i);if(e)o[i]=e.value});try{sessionStorage.setItem(lk,JSON.stringify(o))}catch(e){}});'
+    'if(nt==="back_forward"||nt==="reload"){try{var o=JSON.parse(sessionStorage.getItem(lk)||"null");if(o)LF.forEach(function(i){var e=d.getElementById(i);if(e&&o[i]!=null&&e.value!==o[i]){e.value=o[i];e.dispatchEvent(new Event("input"))}})}catch(e){}}}'
+    # 展開過的項目（details）也記住；返回或重新整理都還原
+    'var dk2="dt:"+location.pathname,dts=d.querySelectorAll("details");addEventListener("pagehide",function(){var o=[];dts.forEach(function(x,i){if(x.open)o.push(i)});try{sessionStorage.setItem(dk2,o.join(","))}catch(e){}});'
+    'if(nt==="back_forward"||nt==="reload"){try{(sessionStorage.getItem(dk2)||"").split(",").forEach(function(i){if(i!==""&&dts[+i])dts[+i].open=true})}catch(e){}}'
+    'if(nt==="back_forward"||nt==="reload"){var y=+(sessionStorage.getItem(k)||0);if(y>0){var n=0,t=setInterval(function(){scrollTo(0,y);if(Math.abs(scrollY-y)<5||++n>30)clearInterval(t)},100)}}'
+    # 12/05 Anna「一樣沒有返回鍵」：每一頁（含首頁）頁首左上角固定「‹ 返回」（44px、和 Logo 同一列）；站內有上一頁就回上一頁，否則回麵包屑上一層／首頁
+    'function gb(){var r=d.referrer;if(r&&r.indexOf(location.host)>-1&&history.length>1){history.back();return false}var b=d.querySelectorAll("nav.bc a");if(b.length){location.href=b[b.length-1].href;return false}if(!/^\/(index\.html)?$/.test(location.pathname)){location.href="/"}else{scrollTo({top:0,behavior:"smooth"})}return false}'
+    'var hr=null;["header.top .hd","header.hd .hd-in","header .hd-in","header .wrap","header"].some(function(q){return hr=d.querySelector(q)});var bb=d.createElement("a");bb.href="/";bb.className="hbk";bb.setAttribute("aria-label","返回上一頁");bb.textContent="‹ 返回";bb.onclick=gb;'
+    'var bs=d.createElement("style");bs.textContent=".hbk{order:-1;flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 12px;margin-right:4px;border:1.5px solid #1d3b53;border-radius:999px;color:#1d3b53!important;background:#fff;font-size:15px!important;font-weight:700;text-decoration:none;white-space:nowrap;box-sizing:border-box}.hbk:active{background:#f3efe6}main>.goback{display:none!important}.hbk-fix{position:fixed;left:10px;top:10px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.15)}";d.head.appendChild(bs);'
+    'if(hr&&hr.tagName!=="HEADER"){hr.insertBefore(bb,hr.firstChild)}else if(hr){hr.insertBefore(bb,hr.firstChild);hr.style.display=hr.style.display||""}else{bb.classList.add("hbk-fix");d.body.appendChild(bb)}'
     'if(/^\/map(\.html)?$/.test(location.pathname)&&!d.querySelector("a[href*=\\"lin.ee\\"]")){var l=d.createElement("a");l.href="https://lin.ee/Y2bGSIB";l.target="_blank";l.rel="noopener";l.textContent="LINE@ 問物件";'
     'l.style.cssText="position:fixed;right:12px;bottom:72px;z-index:30;background:#06c755;color:#fff;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.2)";d.body.appendChild(l)}'
     'var h=d.querySelector("header.top,header.hd");if(h&&matchMedia("(max-width:768px)").matches){var st=d.createElement("style");'
     'st.textContent="header.top,header.hd{transition:transform .25s ease}.hd-hide{transform:translateY(-100%)}";d.head.appendChild(st);var ly=scrollY;'
     'addEventListener("scroll",function(){var y=scrollY;if(y>ly+8&&y>120)h.classList.add("hd-hide");else if(y<ly-8||y<120)h.classList.remove("hd-hide");ly=y},{passive:true})}'
+    # 12/05 Anna 看預覽：底部 LINE@／電話列壓到卡片照片 → 手機縮成約 44px、往下捲收起、停下或往上捲才出現；首頁頂部 LINE@ 看得到時先不顯示
+    'var cta=d.querySelector(".cta");if(cta&&matchMedia("(max-width:768px)").matches){var cs=d.createElement("style");'
+    'cs.textContent=".cta{padding:4px 8px!important;gap:6px!important;transition:transform .25s ease}.cta a,.cta button{padding:7px 6px!important;font-size:14px!important;line-height:1.4!important}.cta-hide{transform:translateY(110%)}";d.head.appendChild(cs);'
+    'var top=d.querySelector("header a[href*=\\"lin.ee\\"],.hero a[href*=\\"lin.ee\\"],.hd a[href*=\\"lin.ee\\"]"),topVis=false,cy=scrollY,tm;'
+    'function upd(hide){cta.classList.toggle("cta-hide",hide||topVis)}'
+    'if(top&&"IntersectionObserver" in window){new IntersectionObserver(function(es){topVis=es[0].isIntersecting;upd(false)}).observe(top)}'
+    'addEventListener("scroll",function(){var y=scrollY;if(y>cy+6)upd(true);else if(y<cy-6)upd(false);cy=y;clearTimeout(tm);tm=setTimeout(function(){upd(false)},500)},{passive:true})}'
     '})()</script>')
 CLICK_JS = CLICK_JS + UX_JS
 
@@ -1818,12 +1837,12 @@ def index_page(list_mode=False):
     al = "".join(f'<a href="/area/{slug(a)}">{e(a)}（{len(v)}）</a>' for a, v in sorted(areas.items(), key=lambda t: ({"台北": 0, "新北": 1, "桃園": 2}.get(t[0][:2], 3), t[0])))
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in FAQ)
     js = """<script>(function(){var $=function(i){return document.getElementById(i)},g=$('g'),n=$('n'),cards=[].slice.call(g.children),orig=cards.slice();
-var F=['q','c','a','y','r','j','pr','s'],TY=[],TL='',OVR=null;
+var F=['q','c','a','y','r','j','pr','s'],TY=[],TL='',OVR=null,DR=null,DRL='',CS=null,PH=0;
 function rk(k){return k.indexOf('台北')==0?0:k.indexOf('新北')==0?1:k.indexOf('桃園')==0?2:3}
 function areas(){var c=$('c').value,seen={},o='<option value="">地區不拘</option>';cards.forEach(function(d){if((!c||d.dataset.c===c)&&!seen[d.dataset.a]){seen[d.dataset.a]=1}});Object.keys(seen).sort(function(a,b){return rk(a)-rk(b)||(a<b?-1:1)}).forEach(function(k){o+='<option>'+k+'</option>'});var cur=$('a').value;$('a').innerHTML=o;if(seen[cur])$('a').value=cur}
 function f(){var k=$('q').value.trim(),c=$('c').value,a=$('a').value,y=$('y').value,r=$('r').value,j=$('j').value,pr=$('pr').value,s=$('s').value,cnt=0,lo=0,hi=1e9;if(pr){var p=pr.split('-');lo=+p[0]*10000;hi=+p[1]*10000}else if(OVR){lo=OVR[0]*10000;hi=OVR[1]*10000}
-cards.forEach(function(d){var D=d.dataset,p=+D.p,rr=+D.r,ok=(!k||D.t.indexOf(k)>-1)&&(!c||D.c===c)&&(!a||D.a===a)&&(!y||D.y===y)&&(!r||(r==='4'?rr>=4:r==='3+'?rr>=3:rr===+r))&&(!j||D.j===j)&&((!pr&&!OVR)||(p>=lo&&p<hi))&&(!TY.length||TY.some(function(t){return D.y.indexOf(t)===0}));d.style.display=ok?'':'none';if(ok)cnt++});
-var arr=s?cards.slice().sort(function(x,y){var X=x.dataset,Y=y.dataset;return s==='pa'?X.p-Y.p:s==='pd'?Y.p-X.p:s==='da'?X.d-Y.d:Y.d-X.d}):orig;arr.forEach(function(d){g.appendChild(d)});n.textContent='共 '+cnt+' 筆'+(TY.length?'（類型：'+TL+'）':'')+(typeof NOTE==='string'?NOTE:'')}
+cards.forEach(function(d){var D=d.dataset,p=+D.p,rr=+D.r,ok=(!k||D.t.indexOf(k)>-1)&&(!c||D.c===c)&&(!a||D.a===a)&&(!y||D.y===y)&&(!r||(r==='4'?rr>=4:r==='3+'?rr>=3:rr===+r))&&(!j||D.j===j)&&((!pr&&!OVR)||(p>=lo&&p<hi))&&(!TY.length||TY.some(function(t){return D.y.indexOf(t)===0}))&&(!DR||(+D.d>=DR[0]&&+D.d<=DR[1]))&&(!CS||CS.indexOf(D.c)>-1)&&(!PH||!!d.querySelector('img'));d.style.display=ok?'':'none';if(ok)cnt++});
+var arr=s?cards.slice().sort(function(x,y){var X=x.dataset,Y=y.dataset;return s==='pa'?X.p-Y.p:s==='pd'?Y.p-X.p:s==='da'?X.d-Y.d:Y.d-X.d}):orig;arr.forEach(function(d){g.appendChild(d)});n.textContent='共 '+cnt+' 筆'+(DR?'（'+DRL+'）':'')+(TY.length?'（類型：'+TL+'）':'')+(typeof NOTE==='string'?NOTE:'')}
 [].forEach.call(document.querySelectorAll('.qk button'),function(b){b.addEventListener('click',function(){if(b.dataset.c){$('c').value=b.dataset.c;areas()}if(b.dataset.r){$('r').value=b.dataset.r;chipsOn()}f();$('list').scrollIntoView({behavior:'smooth'})})});
 var rc=$('rc');function chipsOn(){[].forEach.call(rc.querySelectorAll('button'),function(b){b.className=b.dataset.v===$('r').value?'on':''})}rc.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$('r').value=b.dataset.v;chipsOn();f()});
 var NOTE='';function nl(){var t=$('q').value.trim();if(!t)return;NOTE='';t=t.replace(/臺/g,'台');var skip=[];
@@ -1842,7 +1861,7 @@ t=t.replace(/法拍屋?|物件|附近|的|想找|我要|預算|內|以下|左右
 if(skip.length)NOTE='（'+skip.join('、')+'目前沒有查證過的資料，先略過）';chipsOn()}
 var go=$('go');function done(){if(document.activeElement)document.activeElement.blur();nl();f();$('n').scrollIntoView({behavior:'smooth',block:'start'})}go.addEventListener('click',done);$('q').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();done()}});
 F.forEach(function(i){$(i).addEventListener('input',function(){if(i==='c')areas();if(i==='pr')OVR=null;if(i==='y'){TY=[];TL=''}f()})});
-$('rs').addEventListener('click',function(){TY=[];TL='';OVR=null;F.forEach(function(i){$(i).value=''});areas();chipsOn();f()});var Q=new URLSearchParams(location.search);if(Q.get('c')){$('c').value=Q.get('c');areas()}var pq=Q.get('p');if(pq){var pp=pq.split('-');if([].some.call($('pr').options,function(o){return o.value===pq}))$('pr').value=pq;else if(pp.length===2&&!isNaN(pp[0])&&!isNaN(pp[1]))OVR=[+pp[0],+pp[1]]}if(Q.get('t')){TY=Q.get('t').split(',');TL=Q.get('tl')||Q.get('t')}areas();chipsOn();if(Q.get('q')){$('q').value=Q.get('q');nl()}f()})();</script>"""
+$('rs').addEventListener('click',function(){TY=[];TL='';OVR=null;DR=null;CS=null;PH=0;F.forEach(function(i){$(i).value=''});areas();chipsOn();f()});var Q=new URLSearchParams(location.search);if(Q.get('c')){$('c').value=Q.get('c');areas()}var pq=Q.get('p');if(pq){var pp=pq.split('-');if([].some.call($('pr').options,function(o){return o.value===pq}))$('pr').value=pq;else if(pp.length===2&&!isNaN(pp[0])&&!isNaN(pp[1]))OVR=[+pp[0],+pp[1]]}if(Q.get('t')){TY=Q.get('t').split(',');TL=Q.get('tl')||Q.get('t')}if(Q.get('d')){var dd=Q.get('d').split('-'),rk2=function(n){var t=new Date(Date.now()+8*3600e3+n*864e5);return (t.getUTCFullYear()-1911)*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()};DR=[rk2(+dd[0]),rk2(+dd[1])];DRL=dd[0]+'～'+dd[1]+' 天內開標'}if(Q.get('cs'))CS=Q.get('cs').split(',');if(Q.get('ph'))PH=1;areas();chipsOn();if(Q.get('q')){$('q').value=Q.get('q');nl()}f()})();</script>"""
     lead = (f'{LV_CSS}<div class="lv"><section class="lv-hero">{BACK}<h1 class="lh">全部<mark>法拍屋</mark>物件</h1><p class="ls">共 {len(ITEMS)} 筆，含拍次、開標日期、底標價與法院筆錄，每日更新。</p><div id="list"></div>' if list_mode else
             f'<p>Pitt &amp; Anna 104法拍網團隊整理全台法拍屋、金拍屋物件資訊（資料來源：透明房訊），含拍次、開標日期、底標價與法院筆錄，並提供投標諮詢、全程代標、得標後點交處理。目前共 {len(ITEMS)} 筆物件。</p>' + hero_html() + '<h2 class="sec" id="list">全部法拍屋物件</h2>')
     body = (lead +
