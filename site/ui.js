@@ -7,7 +7,7 @@
   function set(a) { try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) {} }
   var css = document.createElement('style');
   css.textContent = '.tg{position:absolute;top:8px;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;color:#fff}.tg.l{left:8px;background:#b8893b}.tg.r{right:8px;top:44px;background:#b3261e}' +
-    '.fv{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:18px;line-height:34px;cursor:pointer;color:#999;padding:0}.fv.on{color:#e0245e}' +
+    '.fv{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:18px;line-height:34px;cursor:pointer;color:#555;padding:0}.fv.on{color:#e0245e}' +
     '.fvbar{padding:9px 14px;border:1px solid #e0245e;background:#fff;color:#e0245e;border-radius:6px;font-size:15px;cursor:pointer;font-family:inherit}.fvbar.on{background:#e0245e;color:#fff}' +
     'body.onlyfav #g .card:not(.isfav){display:none!important}' +
     '#tools h2{margin-bottom:8px}.tl2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tl2 a,.tl2 button{padding:9px 14px;border-radius:8px;border:1px solid #1f3a4d;background:#fff;color:#1f3a4d;font-size:14px;cursor:pointer;text-decoration:none;font-family:inherit}.tl2 .on{background:#e0245e;border-color:#e0245e;color:#fff}' +

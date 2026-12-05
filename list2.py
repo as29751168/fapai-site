@@ -28,7 +28,7 @@ CSS = """<style>
 #l2dr fieldset{border:0;margin:0 0 14px;padding:0}#l2dr legend{font-weight:700;margin:6px 0;font-size:15px}#l2dr .ops{display:flex;flex-wrap:wrap;gap:8px}
 #l2dr label{display:inline-flex;align-items:center;gap:6px;border:1px solid #c9c2b2;border-radius:8px;padding:8px 10px;min-height:40px;font-size:15px;cursor:pointer}#l2dr label:has(input:checked){border-color:#1d3b53;background:#eef3f7;font-weight:700}
 #l2dr input[type=checkbox],#l2dr input[type=radio]{width:18px;height:18px}#l2dr select{height:44px;border:1px solid #c9c2b2;border-radius:8px;padding:0 8px;font-size:15px;width:100%}
-#l2dr .ft{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #eee}#l2dr .ft button{flex:1;height:48px;border-radius:8px;font-size:16px;font-weight:700}#l2dr .rs{background:#fff;border:1px solid #c9c2b2;color:#333}#l2dr .ap{background:#06c755;border:0;color:#fff;flex:2!important}
+#l2dr .ft{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #eee}#l2dr .ft button{flex:1;height:48px;border-radius:8px;font-size:16px;font-weight:700}#l2dr .rs{background:#fff;border:1px solid #c9c2b2;color:#333}#l2dr .ap{background:#05a14b;border:0;color:#fff;flex:2!important}
 </style>"""
 
 
