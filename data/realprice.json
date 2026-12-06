@@ -2826,5 +2826,10 @@
 "cheaper": false,
 "n": 3,
 "tier": "同社區"
+},
+"HW203585": {
+"cheaper": false,
+"n": 5,
+"tier": "同路段"
 }
 }
