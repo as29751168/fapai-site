@@ -16,6 +16,8 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
     def open_date(x):
         m = re.fullmatch(r"(\d+)/(\d+)/(\d+)", (x.get("資訊") or {}).get("開標日期", ""))
         return datetime.date(int(m[1]) + 1911, int(m[2]), int(m[3])) if m else None
+    try: RT = json.load(open("data/retouch.json", encoding="utf-8"))
+    except FileNotFoundError: RT = {}
     try: SCORE = json.load(open("data/photo_score.json", encoding="utf-8"))
     except FileNotFoundError: SCORE = {}
     def pst(p):   # 照片狀態：0 打分合格、1 還沒打分、2 不合格（太暗／紅箭頭／白色遮蓋）
@@ -23,7 +25,7 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
         return 1 if not v or "err" in v or v.get("v") != 2 else (2 if v.get("bad") else 0)
     def cover_bad(x):
         u = real_photo(x)
-        return bool(u) and pst(urllib.parse.unquote(u[0].replace("https://www.104woo.com.tw/", ""))) == 2
+        return bool(u) and "tomin104.com/rt/" not in u[0] and pst(urllib.parse.unquote(u[0].replace("https://www.104woo.com.tw/", ""))) == 2
     def real_photo(x):
         """實拍照：跳過海報（Media/… 的 png 多半是我們自己的海報，上面可能是舊底價），用現場照"""
         v = P.get(x["編號"][2:], []) or []
@@ -32,7 +34,8 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
         v = st or [p for p in v[1:] if not p.lower().endswith(".png")]   # 沒有就跳過第一張（多半是海報）
         # 12/05 Anna：卡片封面要亮、完整外觀；太暗／紅箭頭／白色遮蓋（photo_score.py 打分）和街景排後面
         v = sorted(v, key=lambda p: ("street/" in p, pst(p)))
-        return ["https://www.104woo.com.tw/" + urllib.parse.quote(p, safe="/") for p in v]
+        rt = ["https://tomin104.com/" + r["p"] for r in RT.get(x["編號"], [])]   # 12/06 GPT 精修照優先
+        return rt + ["https://www.104woo.com.tw/" + urllib.parse.quote(p, safe="/") for p in v]
     def price(x): return re.sub(r"^售", "", x.get("價格", ""))
     def name(x):
         a = (x.get("資訊") or {}).get("完整地址") or x["地址"]
