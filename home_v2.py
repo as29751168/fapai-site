@@ -10,7 +10,7 @@ FB = "https://www.facebook.com/share/1CnLq9vuJd/?mibextid=wwXIfr"
 e = lambda s: html.escape(str(s or ""), quote=True)
 TW = ("台北", "新北", "桃園")
 
-def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(), YT_CSS="", YT_JS="", yt_card=None, WHY=""):
+def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(), YT_CSS="", YT_JS="", yt_card=None, WHY="", COVER=lambda u: u):
     OLD_LD = list(OLD_LD)
 
     def open_date(x):
@@ -52,7 +52,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
         dj = "點交" if "點交" in (inf.get("點交情形") or inf.get("筆錄", "")[:200]) and "不點交" not in (inf.get("筆錄", "")[:200]) else ""
         q = urllib.parse.quote(f"我想問這間同社區的實登行情：{name(x)}\n{SITE}/h/{x['編號']}")
         return (f'<article class="tk" data-c="{e(x["區域"][:2])}">'
-                f'<a class="tk-img" href="/h/{e(x["編號"])}"><img loading="lazy" src="{e(ph[0])}" alt="{e(name(x))} 實拍照">'
+                f'<a class="tk-img" href="/h/{e(x["編號"])}"><img loading="lazy" decoding="async" src="{e(COVER(ph[0]))}" alt="{e(name(x))} 實拍照">'
                 f'<span class="tk-left">{left}</span></a>'
                 f'<div class="tk-body"><p class="tk-date">{d.month}/{d.day}（{"一二三四五六日"[d.weekday()]}）開標'
                 + (f'<span class="tk-rd">第{e(rd)}拍</span>' if rd else "") + '</p>'
@@ -64,7 +64,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
                 f'<a class="tk-ask" href="{LINE}" data-q="{q}" onclick="try{{navigator.clipboard.writeText(decodeURIComponent(this.dataset.q))}}catch(e){{}}" target="_blank" rel="noopener">問同社區實登差價 →</a>'
                 '</div></article>')
 
-    TOP = ('<header class="hd"><div class="wrap hd-in"><a class="logo" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="44" height="44">'
+    TOP = ('<header class="hd"><div class="wrap hd-in"><a class="logo" aria-label="Pitt &amp; Anna 104法拍網團隊，回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="44" height="44">'
            '<span><b>Pitt &amp; Anna</b><small>104法拍網團隊</small></span></a>'
            '<nav aria-label="主要選單"><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav>'
            f'<a class="hd-line" href="{LINE}" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>')
@@ -80,7 +80,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     .hd-in{display:flex;align-items:center;gap:18px;min-height:64px}.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
     .logo img{border-radius:50%;object-fit:cover;object-position:50% 20%;background:#dbe9f7}.logo b{display:block;font-size:19px;color:#12324f;line-height:1.1}.logo small{color:#5b6875;font-size:12px}
     .hd nav{display:flex;gap:18px;margin-left:auto}.hd nav a{text-decoration:none;font-weight:700;font-size:15px}.hd nav a:hover{color:#e2553b}
-    .hd-line{background:#05a14b;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:8px 16px;font-size:15px;white-space:nowrap}
+    .hd-line{background:#05803c;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:8px 16px;font-size:15px;white-space:nowrap}
     .hero{background:#12324f;color:#fff;padding:26px 0 30px}
     .hero-top{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
     .hero-who{display:flex;align-items:center;gap:14px}.hero-who img{width:96px;height:96px;border-radius:18px;object-fit:cover;object-position:50% 15%;background:#dbe9f7;border:3px solid #ffd84d}
@@ -96,28 +96,28 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.tk{min-width:0}
     .tk{background:#fff;color:#18222d;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
     .tk-img{position:relative;display:block;aspect-ratio:4/3;background:#e7edf3}.tk-img img{width:100%;height:100%;object-fit:cover;display:block}
-    .tk-left{position:absolute;left:10px;top:10px;background:#e2553b;color:#fff;border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px}.tk-left b{font-size:20px}
+    .tk-left{position:absolute;left:10px;top:10px;background:#c43f22;color:#fff;border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px}.tk-left b{font-size:20px}
     .tk-body{padding:10px 14px 12px;display:flex;flex-direction:column;flex:1}
-    .tk-date{margin:0;color:#e2553b;font-weight:700;font-size:14px}.tk-rd{white-space:nowrap;margin-left:8px;background:#eef3f8;color:#12324f;border-radius:6px;padding:0 6px;font-size:12px}
+    .tk-date{margin:0;color:#c43f22;font-weight:700;font-size:14px}.tk-rd{white-space:nowrap;margin-left:8px;background:#eef3f8;color:#12324f;border-radius:6px;padding:0 6px;font-size:12px}
     .tk h3{margin:4px 0 2px;font-size:16px;line-height:1.4}.tk h3 a{text-decoration:none}.tk-meta{margin:0;color:#5b6875;font-size:13px}
     .tk-price{display:flex;gap:16px;margin:8px 0 6px;align-items:baseline}.tk-price small{display:block;color:#5b6875;font-size:12px}.tk-price b{font-size:22px;color:#12324f}.tk-price b.sm{font-size:16px}
-    .tk-see{margin:0 0 6px;font-size:13px;font-weight:700;color:#12324f;background:#fff6c7;border-radius:6px;padding:3px 8px;margin-top:auto}.tk-ask{font-size:13px;font-weight:700;color:#0a8f3c;text-decoration:none;border-top:1px dashed #cfd8e1;padding-top:8px}
+    .tk-see{margin:0 0 6px;font-size:13px;font-weight:700;color:#12324f;background:#fff6c7;border-radius:6px;padding:3px 8px;margin-top:auto}.tk-ask{font-size:13px;font-weight:700;color:#05703a;text-decoration:none;border-top:1px dashed #cfd8e1;padding-top:8px}
     .more{text-align:center;margin:18px 0 0}.more a{display:inline-block;background:#ffd84d;color:#12324f;font-weight:700;text-decoration:none;border-radius:999px;padding:10px 22px}
     .sec{padding:40px 0}.sec h2{font-size:26px;margin:0 0 6px}.sec .lead{color:#5b6875;margin:0 0 20px}
     .duo{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:center}
     .duo img{width:100%;border-radius:20px;background:#dbe9f7}
     .ppl{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
     .pp{border:2px solid #12324f;border-radius:14px;padding:14px 16px;text-decoration:none;display:block}.pp b{font-size:18px}.pp p{margin:4px 0 0;font-size:14px;color:#3d4955}
-    .pp .tel{display:inline-block;margin-top:6px;font-weight:700;color:#e2553b}
+    .pp .tel{display:inline-block;margin-top:6px;font-weight:700;color:#c43f22}
     .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
     .note{background:#fff6c7;border-radius:4px;padding:18px 18px 16px;box-shadow:0 6px 14px rgba(18,50,79,.12);text-decoration:none;position:relative;transform:rotate(-1deg)}
     .note:nth-child(2){transform:rotate(1deg);background:#e3f4ff}.note:nth-child(3){background:#ffe6de}
     .note:before{content:"";position:absolute;top:-10px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.06)}
     .note h3{margin:0 0 6px;font-size:21px}.note p{margin:0;font-size:15px;color:#3d4955}.note span{display:block;margin-top:10px;font-weight:700;color:#12324f}
-    .cities{display:flex;flex-wrap:wrap;gap:10px}.cities a{border:2px solid #12324f;border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:700}.cities a b{color:#e2553b;margin-left:4px}
+    .cities{display:flex;flex-wrap:wrap;gap:10px}.cities a{border:2px solid #12324f;border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:700}.cities a b{color:#c43f22;margin-left:4px}
     .cities a.hot{background:#12324f;color:#fff}.cities a.hot b{color:#ffd84d}
     .ask{background:#f2f6fa}.ask-in{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.ask-in h2{margin:0}
-    .btn-line{background:#05a14b;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:12px 24px;font-size:17px}
+    .btn-line{background:#05803c;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:12px 24px;font-size:17px}
     .ft{background:#12324f;color:#c8d6e5;padding:24px 0 96px;font-size:14px}.cta{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;padding:8px 12px;display:flex;gap:8px;z-index:9}.cta a{flex:1;text-align:center;padding:12px;border-radius:8px;font-size:16px;color:#fff;text-decoration:none;font-weight:700}.cta .l{background:#05a14b}.cta .t{background:#12324f}@media(min-width:901px){.cta{display:none}.ft{padding-bottom:24px}}.ft a{color:#fff}.ft b{color:#fff}.ft-s{font-size:12px;opacity:.85}
     .pv{background:#e2553b;color:#fff;text-align:center;font-size:13px;padding:4px}
     @media(max-width:900px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.duo{grid-template-columns:1fr}.duo img{max-width:260px;margin:0 auto;display:block}.notes{grid-template-columns:1fr}.hd-in{flex-wrap:wrap;row-gap:6px;padding-top:6px}.hd nav{order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none;gap:8px;padding:0 0 6px}.hd nav::-webkit-scrollbar{display:none}.hd nav a{flex:0 0 auto;border:1px solid #c9d3dc;border-radius:999px;padding:5px 12px;font-size:14px}.hd-line{margin-left:auto}.hero-k{margin-left:0}}
@@ -128,7 +128,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     """
     HEAD = lambda title, desc, ld, path="/": (f'<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{SITE}{path}"><meta property="og:locale" content="zh_TW"><meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/home/assets/pitt_anna.webp"><link rel="icon" href="/home/assets/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#12324f"><meta name="robots" content="index,follow,max-image-preview:large">'
-            '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">'
+            '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet" media="(min-width:900px)"><!--HAND-->'
             f'<style>{CSS}</style>' + "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in ld) + '<link rel="alternate" type="application/rss+xml" title="最新法拍物件｜Pitt &amp; Anna 104法拍網團隊" href="https://tomin104.com/feed.xml"></head><body>'
             )
 
@@ -230,6 +230,9 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     home = home.replace(f'<div class="board" id="board">{board}</div>', f'<div class="board" id="board">{board}' + "".join(extra).replace('<article class="tk"', '<article class="tk" style="display:none" data-x="1"') + '</div>')
     home = home.replace('if(!c||t.dataset.c===c)', 'if(!c||t.dataset.c===c)')
     home = home.replace('t.style.display=(!c||t.dataset.c===c)?"":"none"', 't.style.display=((!c&&!t.dataset.x)||t.dataset.c===c)?"":"none"')
+    # 12/08 手寫字型只抓標題用到的字（原本整套中文字型，手機要處理近 20 秒）
+    hw = "".join(sorted(set(re.sub(r"<[^>]+>|&amp;|\s", "", "".join(re.findall(r'class="hand"[^>]*>(.*?)</h[1-3]>', home, re.S))) + "&")))
+    home = home.replace("<!--HAND-->", f'<link rel="stylesheet" media="print" onload="this.media=&quot;all&quot;" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;display=swap&amp;text={urllib.parse.quote(hw)}">', 1)
     write("site/index.html", home.replace("</body>", CLICK_JS + "</body>", 1))
 
     PEOPLE = {

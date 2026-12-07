@@ -253,6 +253,16 @@ YING = "公告應買｜先買先贏"
 # 照片載入失敗時自動換下一張，全部失敗就換成「照片請洽業務」（2026-11-18 Anna：卡片不可出現問號破圖）
 IMG_FB = ("var a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join('|')}"
           "else{this.onerror=null;var d=document.createElement('div');d.className='noimg';d.textContent='實拍照整理中';this.replaceWith(d)}")
+# 2026-12-08 速度：封面用 720px 小圖（/t/，由 tools/cover_make.py 從透明房訊原檔縮小，不改內容）；還沒做好的先用原圖，並記到 data/cover_need.json
+COVER_NEED = []
+def cover_file(u): return "t/" + re.sub(r"[^0-9A-Za-z._-]", "_", u.split("104woo.com.tw/")[-1]) + ".webp"
+def cover_src(u):
+    if "104woo.com.tw/" not in u: return u
+    f = cover_file(u); ok = os.path.exists("site/" + f)
+    if ok: WRITTEN_T.add(f)
+    elif u not in COVER_NEED: COVER_NEED.append(u)
+    return "/" + f if ok else u
+WRITTEN_T = set()
 def img_fb(ph):
     return f' data-alt="{e("|".join(ph[1:4]))}" onerror="{e(IMG_FB)}"'
 def car_gap(inf):
@@ -330,7 +340,7 @@ h1{font-size:22px;line-height:1.4;margin:6px 0}h2{font-size:18px;margin:0 0 10px
 .card img,.card .noimg{width:100%;height:160px;object-fit:cover;display:block;border-radius:0}.card .b{padding:10px 12px}.card h3{margin:0 0 4px;font-size:15px;line-height:1.4}
 .card .m{font-size:13px;color:#666}.card .p{margin-top:6px;font-size:17px;font-weight:700;color:#b3261e}.card .p s{font-size:13px;font-weight:400;color:#999;margin-right:6px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#n{scroll-margin-top:70px}.bar input,.bar select{padding:9px 10px;border:1px solid #ccc;border-radius:6px;font-size:16px;background:#fff}.bar input{flex:1;min-width:180px}
-.btn{display:inline-block;margin:6px 8px 0 0;padding:9px 15px;border-radius:6px;background:#1f3a4d;color:#fff!important;text-decoration:none;font-size:14px}.btn.line{background:#05a14b}
+.btn{display:inline-block;margin:6px 8px 0 0;padding:9px 15px;border-radius:6px;background:#1f3a4d;color:#fff!important;text-decoration:none;font-size:14px}.btn.line{background:#05803c}
 .cd{margin:8px 0 0;color:var(--muted,#637581);font-size:15px}.cd b{display:inline-block;margin-left:10px;background:#9c3b32;color:#fff;border-radius:2px;padding:2px 10px;font-size:14px;font-weight:600}.cv{position:relative}.rd{position:absolute;left:8px;top:8px;background:#b3261e;color:#fff;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:700}.rd.n{background:#1f3a4d}
 .bar button{padding:9px 14px;border:1px solid #1f3a4d;background:#fff;color:#1f3a4d;border-radius:6px;font-size:15px;cursor:pointer}
 .cta{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;padding:8px 12px;display:flex;gap:8px;z-index:9}.cta a,.cta button{flex:1;text-align:center;padding:12px;border-radius:8px;font-size:16px;border:0;color:#fff;text-decoration:none;cursor:pointer;font-family:inherit}.cta .l{background:#05a14b}.cta .t{background:#1f3a4d}.cta .sh{flex:0 0 72px;background:#fff;color:#1f3a4d;border:2px solid #1f3a4d}
@@ -403,7 +413,7 @@ footer{background:var(--navy-deep);color:#9fb0bb;text-align:left;padding:30px 24
 .areas a{color:var(--navy);border-bottom:1px solid #d9c9a8;text-decoration:none;margin-right:12px}
 @media(max-width:640px){main{padding:20px 16px 32px}.hd{padding:0 16px;height:68px}header.top a.logo{font-size:17px;letter-spacing:.06em}h1{font-size:24px}.grid{grid-template-columns:1fr;gap:16px}.bar input,.bar select,.bar button{font-size:16px}.chips button{font-size:15px}footer{padding:26px 16px 90px}}
 header.top a.lg{font-size:14px;font-weight:650;letter-spacing:.03em}
-.tg{border-radius:2px!important;font-size:12px!important;letter-spacing:.04em}.tg.l{background:var(--gold)!important}.tg.r{background:#9c3b32!important}
+.tg{border-radius:2px!important;font-size:12px!important;letter-spacing:.04em}.tg.l{background:#7a6036!important}.tg.r{background:#9c3b32!important}
 @media(max-width:640px){.bar{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bar #q,.bar #go{grid-column:1/-1}.bar select,.bar button{width:100%;min-width:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
 /* 2026-11-28 學 DNSchool：閱讀排版（行高 1.75、字距、標題左側色條、段落間距）＋平板寬度頁首不再擠成直排 */
@@ -426,7 +436,7 @@ nav.bc{font-size:14px}nav.bc a{display:inline-block;padding:10px 0}
 @media(max-width:640px){.card .tg,.cv .tg,.tg.l,.tg.r{font-size:14px!important;padding:3px 8px!important}}
 .mb{min-width:44px;min-height:44px}.areas a{display:inline-block;padding:10px 0}@media(max-width:640px){.tag{font-size:14px;padding:3px 8px}label{font-size:14px}}
 /* 2026-11-29 手機頁首太寬，右邊 ☰ 被切掉、整頁可以左右滑：縮字距與按鈕寬度，☰ 維持 44px 好按 */
-@media(max-width:420px){.hd{padding:0 12px;gap:8px}header.top a.logo{font-size:15px;letter-spacing:0}header.top a.lg{padding:8px 10px;font-size:13px;letter-spacing:0}.mb{min-width:44px;min-height:44px;padding:0 10px}}.logo2{display:flex;align-items:center;gap:10px;text-decoration:none;flex:0 0 auto}.logo2 img{border-radius:50%;object-fit:cover;object-position:50% 20%;background:#dbe9f7}.logo2 b{display:block;font-size:18px;color:#12324f;line-height:1.1}.logo2 small{color:#5b6875;font-size:12px}header.top{border-bottom:3px solid #12324f}header.top .nv{display:flex;gap:16px;margin-left:auto}header.top .nv a{text-decoration:none;font-weight:700;font-size:15px;color:#12324f;white-space:nowrap}header.top .nv a:hover{color:#e2553b}a.hl{background:#05a14b;color:#fff!important;text-decoration:none;font-weight:700;border-radius:999px;padding:8px 16px;font-size:15px;white-space:nowrap}@media(max-width:900px){header.top .hd{flex-wrap:wrap;row-gap:6px;height:auto!important;max-height:none!important}header.top .nv{display:flex;order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none;gap:8px;padding:0 0 4px}header.top .nv::-webkit-scrollbar{display:none}header.top .nv a{flex:0 0 auto;border:1px solid #c9d3dc;border-radius:999px;padding:5px 12px;font-size:14px}a.hl{margin-left:auto}}.cta .l,body .cta .l{background:#05a14b;color:#fff}.cta .t,body .cta .t{background:#12324f;color:#fff}a.btn.line,.btn.line{background:#05a14b;color:#fff!important}footer{padding-bottom:90px}@media(min-width:901px){.cta:not(:has(.sh)){display:none}body:not(:has(.cta .sh)) footer{padding-bottom:16px}}"""
+@media(max-width:420px){.hd{padding:0 12px;gap:8px}header.top a.logo{font-size:15px;letter-spacing:0}header.top a.lg{padding:8px 10px;font-size:13px;letter-spacing:0}.mb{min-width:44px;min-height:44px;padding:0 10px}}.logo2{display:flex;align-items:center;gap:10px;text-decoration:none;flex:0 0 auto}.logo2 img{border-radius:50%;object-fit:cover;object-position:50% 20%;background:#dbe9f7}.logo2 b{display:block;font-size:18px;color:#12324f;line-height:1.1}.logo2 small{color:#5b6875;font-size:12px}header.top{border-bottom:3px solid #12324f}header.top .nv{display:flex;gap:16px;margin-left:auto}header.top .nv a{text-decoration:none;font-weight:700;font-size:15px;color:#12324f;white-space:nowrap}header.top .nv a:hover{color:#e2553b}a.hl{background:#05803c;color:#fff!important;text-decoration:none;font-weight:700;border-radius:999px;padding:8px 16px;font-size:15px;white-space:nowrap}@media(max-width:900px){header.top .hd{flex-wrap:wrap;row-gap:6px;height:auto!important;max-height:none!important}header.top .nv{display:flex;order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none;gap:8px;padding:0 0 4px}header.top .nv::-webkit-scrollbar{display:none}header.top .nv a{flex:0 0 auto;border:1px solid #c9d3dc;border-radius:999px;padding:5px 12px;font-size:14px}a.hl{margin-left:auto}}.cta .l,body .cta .l{background:#05a14b;color:#fff}.cta .t,body .cta .t{background:#12324f;color:#fff}a.btn.line,.btn.line{background:#05803c;color:#fff!important}footer{padding-bottom:90px}@media(min-width:901px){.cta:not(:has(.sh)){display:none}body:not(:has(.cta .sh)) footer{padding-bottom:16px}}"""
 
 ORG = {
     "@context": "https://schema.org", "@type": "RealEstateAgent", "@id": SITE + "/#org",
@@ -884,7 +894,7 @@ def page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre=""
 <meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(url)}"><meta property="og:locale" content="zh_TW">{og_img}
 <link rel="alternate" type="text/plain" href="{SITE}/llms.txt" title="llms.txt"><link rel="alternate" type="application/rss+xml" title="最新法拍物件｜Pitt &amp; Anna 104法拍網團隊" href="{SITE}/feed.xml">{extra_head}
 <style>{CSS}</style>{ld}</head><body>
-<header class="top"><div class="hd"><a class="logo2" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="40" height="40"><span><b>Pitt &amp; Anna</b><small>104法拍網團隊</small></span></a><nav class="nv" aria-label="主要選單"><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav><a class="hl" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>
+<header class="top"><div class="hd"><a class="logo2" aria-label="回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="40" height="40"><span><b>Pitt &amp; Anna</b><small>104法拍網團隊</small></span></a><nav class="nv" aria-label="主要選單"><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav><a class="hl" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>
 {pre}<main>{"" if path in ("/", "/list") else BACK}{body}</main>
 <footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>物件資料來源：透明房訊，每日更新（{e(UPDATED)}），實際拍賣內容請以法院公告為準。</footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
 
@@ -926,7 +936,7 @@ def card(x, big=False):
     dv = deliver_of(x)
     badge = f'<span class="rd2">{e("｜".join(filter(None, [YING if is_ying(x) else ("第%d拍" % r) if r else "拍次洽詢", dv])))}</span>'
     ph = [u for u in live_photos(ph) if u not in NOT_REAL]   # 2026-11-28 Anna 截圖：透明房訊刪圖的案不要出現灰框「照片請洽業務」
-    img = f'<img loading="lazy" src="{e(ph[0])}" alt="{e(x["地址"])} 法拍屋照片"{img_fb(ph)}>' if ph else NOIMG_CARD
+    img = f'<img loading="lazy" decoding="async" src="{e(cover_src(ph[0]))}" alt="{e(x["地址"])} 法拍屋照片"{img_fb(ph[:1] + ph)}>' if ph else NOIMG_CARD
     # 2026-12-02 Anna「照片畫面要放大、要有動態瀏覽」：全部物件頁的卡片照片可左右滑、會自動換下一張（最多 6 張，只用透明房訊照片）
     more = [u[len(PHOTO_BASE):] if u.startswith(PHOTO_BASE) else u for u in ph[1:6]] if big else []
     if more: img = f'<div class="sw">{img}</div><span class="swn">1/{len(more) + 1}</span>'
@@ -1577,13 +1587,13 @@ GATE_JS = ('<style>#gate{position:fixed;left:12px;right:12px;bottom:76px;max-wid
            'function sh(){if(scrollY>document.body.scrollHeight*0.35){g.hidden=false;removeEventListener("scroll",sh)}}addEventListener("scroll",sh,{passive:true});'
            'g.querySelector(".gx").onclick=function(){g.hidden=true;L.x=1;try{localStorage.setItem("t104_seen",JSON.stringify(L))}catch(e){}}})()</script>')
 
-D2CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">'
+D2CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet" media="(min-width:900px)">'
     '<style>main{font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.7}main h1,main h2,main h3,.hero .price,.kst b{font-family:"Noto Sans TC",system-ui,sans-serif!important}.hero h1{font-size:21px;line-height:1.4;font-weight:900;letter-spacing:.3px}'
     '.gfull{margin:-16px -16px 0}.gfull .gal.sl{margin-top:0}.gfull .slt img{aspect-ratio:4/3;object-fit:contain;background:#111;width:100%;border-radius:0}''.gfull .sp,.gfull .sn{display:none!important}.gfull .sc{bottom:10px!important;right:10px!important;top:auto!important}'   # 12/05 Anna「海報跑版」：海報不裁切、拿掉左右箭頭（可滑動＋縮圖），不壓到照片上的按鈕'
     '.gth{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}.gth img{flex:0 0 68px;height:51px;object-fit:cover;border-radius:6px;opacity:.6;cursor:pointer}.gth img.on{opacity:1;outline:2px solid #1d3b53}'
     '.hero .price{font-size:34px;font-weight:900;color:#c62828;font-variant-numeric:tabular-nums}.hero .price s{font-size:14px;color:#9aa3ab;font-weight:400}'
     '.mo{margin:2px 0;font-size:15px}.mo b{color:#1d3b53;font-size:17px}.mo span{color:#5b6773;font-size:13px;margin-left:4px}.upd{margin:0 0 6px;color:#5b6773;font-size:13px}'
-    '.acts2{margin:8px 0}.btn.ntf{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #05a14b;color:#06a34a;background:#fff;font-weight:700;text-decoration:none}'
+    '.acts2{margin:8px 0}.btn.ntf{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #05a14b;color:#05703a;background:#fff;font-weight:700;text-decoration:none}'
     '.jn{position:sticky;top:0;z-index:15;display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid #e6e2d8;margin:0 -16px 10px;padding:6px 12px;scrollbar-width:none;transition:top .25s}'
     '.jn a{flex:0 0 auto;padding:6px 12px;border-radius:999px;font-size:14px;color:#1d3b53;text-decoration:none;background:#f3f1ea}.jn a.on{background:#1d3b53;color:#fff}'
     'section.box{scroll-margin-top:110px}.note.foot{font-size:12px;color:#5b6773;text-align:left}.intro p{font-size:14px;color:#5b6773}'
@@ -1595,17 +1605,17 @@ D2CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
     '#pkbar{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;z-index:36;background:#1d3b53;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.3)}#pkbar[hidden]{display:none}'
     '.dbar{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid #e6e2d8;padding:6px 10px;height:56px}.dbar[hidden]{display:none}'
     '.dbar b{flex:1;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.db{min-width:48px;height:48px;border:0;background:none;font:700 16px "Noto Sans TC",sans-serif;color:#1b2733;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:0}.db{font-size:18px!important}.db.bk3{font-size:34px!important;font-weight:400}.db.on{color:#e0245e}.db.pk.on{color:#fff;background:#1d3b53;border-radius:8px}'
-    '.hero .acts2 a.btn.ntf{color:#06a34a!important;background:#fff!important;border:1.5px solid #05a14b!important}.hero .agb a{color:#1d3b53!important;background:#fff!important}.hero .mo a{color:#1a73e8!important;background:none!important;padding:0!important;border:0!important;display:inline!important;min-height:0!important;font-weight:700}'
+    '.hero .acts2 a.btn.ntf{color:#05703a!important;background:#fff!important;border:1.5px solid #05a14b!important}.hero .agb a{color:#1d3b53!important;background:#fff!important}.hero .mo a{color:#1a73e8!important;background:none!important;padding:0!important;border:0!important;display:inline!important;min-height:0!important;font-weight:700}'
     '.qch{display:flex;flex-wrap:wrap;gap:8px}.qc{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:#f1f3f5;color:#1b2733;text-decoration:none;font-size:15px}.qc:before{content:"💬";margin-right:6px}'
     '.hsr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.hsr a{flex:0 0 42%;max-width:220px;scroll-snap-align:start;text-decoration:none;color:#1b2733}.hsr img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#eee}.hsr b{display:block;color:#c62828;font-size:18px;font-weight:900}.hsr span,.hsr small{display:block;font-size:13px;color:#5b6773}'
     '.mapb iframe{width:100%;height:220px;border:0;border-radius:10px;background:#eee}.mad{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0}.mad a{color:#1a73e8;font-weight:700;text-decoration:none;white-space:nowrap}'
-    '.agc{display:flex;gap:10px;align-items:center;border:1px solid #f0d9a0;background:#fffaf0;border-radius:12px;padding:10px;margin:10px 0}.agc img{border-radius:10px}.agt{flex:1;display:flex;flex-direction:column;font-size:13px;color:#5b6773}.agt b{font-size:16px;color:#1b2733}.agt .fee{color:#b5651d}'
+    '.agc{display:flex;gap:10px;align-items:center;border:1px solid #f0d9a0;background:#fffaf0;border-radius:12px;padding:10px;margin:10px 0}.agc img{border-radius:10px}.agt{flex:1;display:flex;flex-direction:column;font-size:13px;color:#5b6773}.agt b{font-size:16px;color:#1b2733}.agt .fee{color:#8a4710}'
     '.agb{display:flex;flex-direction:column;gap:6px}.agb a{font-size:13px;font-weight:700;color:#1d3b53;border:1px solid #1d3b53;border-radius:999px;padding:6px 10px;text-decoration:none;white-space:nowrap}'
     '.dcta{align-items:center}.dcta .who{display:flex;align-items:center;gap:6px;flex:1.3;min-width:0}.dcta .who img{border-radius:50%}.dcta .who span{display:flex;flex-direction:column;line-height:1.2;font-size:13px;color:#1b2733}.dcta .who small{color:#5b6773;font-size:11px}.dcta a{flex:1}'
     '@media(max-width:768px){body.dpg header.top{display:none}body.dpg .jn{top:56px!important}body.atop .jn{top:0!important}}'
     '@media(min-width:769px){.gfull{margin:0 0 12px}.gfull .slt img{border-radius:10px}}</style>'
-    '<script>document.addEventListener("DOMContentLoaded",function(){var g=document.querySelector(".gfull .slt");if(g){var im=[].slice.call(g.querySelectorAll("img"));if(im.length>1){var t=document.createElement("div");t.className="gth";'
-    'im.forEach(function(x,i){var y=document.createElement("img");y.src=x.src;y.alt="";y.loading="lazy";t.appendChild(y)});t.onclick=function(e){[].forEach.call(t.children,function(y,i){var b=y.getBoundingClientRect();if(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)g.scrollTo({left:i*g.clientWidth,behavior:"smooth"})})};g.parentNode.parentNode.appendChild(t);'
+    '<script>document.addEventListener("DOMContentLoaded",function(){var g=document.querySelector(".gfull .slt");if(g){var im=[].slice.call(g.querySelectorAll("img"));if(im.length>1){var t=document.querySelector(".gfull>.gth")||document.createElement("div");t.className="gth";'
+    'im.forEach(function(x,i){var y=document.createElement("img");if(document.readyState==="complete")y.src=x.src;else addEventListener("load",function(){setTimeout(function(){y.src=x.src},300)});y.alt="";y.loading="lazy";t.appendChild(y)});t.onclick=function(e){[].forEach.call(t.children,function(y,i){var b=y.getBoundingClientRect();if(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)g.scrollTo({left:i*g.clientWidth,behavior:"smooth"})})};g.parentNode.parentNode.appendChild(t);'
     'function on(){var k=Math.round(g.scrollLeft/g.clientWidth);[].forEach.call(t.children,function(y,j){y.classList.toggle("on",j===k)})}g.addEventListener("scroll",on,{passive:true});on()}}'
     'var ov=document.querySelector(".ovl");if(ov){var id=ov.dataset.id,G=function(k){try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return []}},P=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};'
     'var hv=ov.querySelector(".hv"),pk=ov.querySelector(".pk"),bar=document.createElement("a");bar.id="pkbar";bar.href="/pk";document.body.appendChild(bar);'
@@ -1620,7 +1630,7 @@ D2CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
     '[].forEach.call(jn.querySelectorAll("a"),function(a){if(!document.querySelector(a.getAttribute("href")))a.remove()})}});</script>')
 DCSS = ('<style>.prw{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.shb{min-height:40px;padding:0 14px;border:1.5px solid #1d3b53;border-radius:999px;background:#fff;color:#1d3b53;font-weight:700;font-size:15px}#shm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}#shm[hidden]{display:none}#shm .shp{background:#fff;width:100%;max-width:420px;border-radius:14px 14px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px}#shm .shp>*{min-height:46px;border-radius:8px;border:1px solid #c9c2b2;background:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#1d3b53}#shm b{border:0;min-height:auto;font-size:17px}.fsh{position:fixed;right:12px;bottom:64px;z-index:35;width:48px;height:48px;border-radius:50%;border:0;background:#1d3b53;color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25)}.pinfo{margin:6px 0 4px}.pinfo td:first-child{width:7em;color:#666}.pct{font-size:14px;margin:6px 0 10px}.pct a{font-weight:600}.hero .sub{color:#555;margin:0 0 6px}.sl{position:relative;margin-top:12px}.gal.sl{display:block}'
         '.slt{display:flex;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:8px;background:#e8eef2}.slt::-webkit-scrollbar{display:none}'
-        '.gal.sl .slt img,.gal.sl .slt img:first-child{flex:0 0 100%;width:100%;height:min(66vw,480px);max-height:none;object-fit:contain;scroll-snap-align:center;border-radius:0;display:block;grid-column:auto}'
+        '.gal.sl .slt img,.gal.sl .slt img:first-child{flex:0 0 100%;width:100%;height:auto;aspect-ratio:4/3;max-height:560px;object-fit:cover;scroll-snap-align:center;border-radius:0;display:block;grid-column:auto}'
         '.sl button{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);color:#1d3b53}'
         '.sl .sp{left:8px}.sl .sn{right:8px}.sl .sc{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:2px 9px;border-radius:10px}'
         '#key .pb{margin:0;border:0;padding:0;background:none}.rpb{margin-top:12px;padding-top:12px;border-top:1px solid #eee}.rpb h3,#key h3{font-size:16px;margin:0 0 6px}'
@@ -1654,7 +1664,7 @@ def detail_page(x):
     desc = (HAUNT_TXT.get(haunt_status(x)[0], "")) + (f'{comm}法拍屋，' if comm else "") + (f'{addr}法拍屋，{area}{x["類型"]}，{x["地址"]}，{x["格局坪數"]}，{x["價格"]}。'
             + (f'案號{inf["案號"]}，' if inf.get("案號") else "") + (f'第{inf["拍次"]}拍，' if inf.get("拍次") else "")
             + (f"公告應買，{ying_end(x)}。" if is_ying(x) else "") + (f'開標日期{inf["開標日期"]}。' if inf.get("開標日期") else "") + vline + "提供代標、產權調查、貸款諮詢。")
-    gal = ('<div class="gal sl"><div class="slt">' + "".join(f'<img {"fetchpriority=high " if i==0 else "loading=lazy "}src="{e(u)}" alt="{e((comm + " ") if comm else "")}{e(addr)} 法拍屋照片{i+1}" onerror="{e(GAL_FB)}">' for i, u in enumerate(ph)) + '</div>' + ('<button type="button" class="sp" aria-label="上一張">‹</button><button type="button" class="sn" aria-label="下一張">›</button><span class="sc">1 / %d</span>' % len(ph) if len(ph) > 1 else "") + "</div>") if ph else (NOPHOTO if ph_all else '<div class="noimg">照片請洽業務</div>')
+    gal = ('<div class="gal sl"><div class="slt">' + "".join(f'<img {"fetchpriority=high " if i==0 else "loading=lazy "}src="{e(cover_src(u) if i==0 else u)}"{(" data-full=" + chr(34) + e(u) + chr(34)) if i==0 and cover_src(u)!=u else ""} alt="{e((comm + " ") if comm else "")}{e(addr)} 法拍屋照片{i+1}" onerror="{e(GAL_FB)}">' for i, u in enumerate(ph)) + '</div>' + ('<button type="button" class="sp" aria-label="上一張">‹</button><button type="button" class="sn" aria-label="下一張">›</button><span class="sc">1 / %d</span>' % len(ph) if len(ph) > 1 else "") + "</div>") if ph else (NOPHOTO if ph_all else '<div class="noimg">照片請洽業務</div>')
     if ph and _is_street(ph[0]): gal += '<p class="note" style="text-align:left">目前只有附近街景照片，非本戶實拍，僅供參考。</p>'   # 2026-12-05
     pr = (f'<s>{e(x["原價"])}</s>' if x["原價"] else "") + e(x["價格"])
     if is_flow(x) and x.get("_ying3"):
@@ -1767,7 +1777,7 @@ def detail_page(x):
     _mapb = (f'<div class="mapb"><iframe loading="lazy" title="{e(addr)} 位置" src="https://www.google.com/maps?q={_mq}&z=16&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>'
              f'<p class="mad"><span>{e(addr)}</span><a href="https://www.google.com/maps/dir/?api=1&destination={_mq}" target="_blank" rel="noopener">導航 ➤</a></p></div>')
     _jn = ('<nav class="jn" id="jn" aria-label="快速導覽"><a href="#key">重點</a><a href="#spec">資料</a><a href="#size">坪數</a><a href="#notes">筆錄</a><a href="#loc">周邊</a><a href="#tools">試算</a><a href="#more">相似</a></nav>')
-    body = (DCSS + D2CSS + _dbar + (f'<div class="gfull">{_ovl}{gal}</div>' if ph else "") +
+    body = (DCSS + D2CSS + _dbar + (f'<div class="gfull">{_ovl}{gal}{'<div class="gth" style="min-height:67px;box-sizing:border-box"></div>' if len(ph) > 1 else ""}</div>' if ph else "") +
             f'<section class="box hero"><h1>{e(h1)}</h1>' + (f'<p class="sub">{e(_sub)}</p>' if _sub else "") + ("" if ph else gal) + f'<div>{tags}</div>{_cd}<div class="prw"><div class="price">{pr}</div><button type="button" class="shb" data-share aria-label="分享這個物件">分享</button></div>{_kst}{_mo}{_upd}{pinfo}<div class="acts2">{_ntf}</div>{pcontact}' + _cdq
             + '</section>' + _jn
             + (f'<section class="box" id="key"><h2>重點整理</h2>{_key}</section>' if _key else "") + video_box(x)
@@ -1985,7 +1995,7 @@ def hero_html():
     return h
 
 # 2026-12-02 Anna「點更多物件時畫面要與首頁一致；照片畫面要放大、要有動態瀏覽」：只用在 /list
-LV_HEAD = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">'
+LV_HEAD = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet" media="(min-width:900px)">'
 LV_CSS = """<style>
 html,body{overflow-x:clip}
 body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#18222d}
@@ -2017,7 +2027,7 @@ header.top a.lg{background:#05a14b;color:#fff;border:0;border-radius:999px;font-
 .lv .sw::-webkit-scrollbar{display:none}
 .lv .sw img{flex:0 0 100%;scroll-snap-align:start}
 .lv .swn{position:absolute;right:10px;bottom:10px;background:rgba(18,34,45,.62);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700}
-.lv .rd2{left:10px;right:auto;bottom:10px;background:#e2553b;color:#fff;border-radius:8px;font-weight:700;font-size:14px;letter-spacing:0;padding:3px 10px}
+.lv .rd2{left:10px;right:auto;bottom:10px;background:#c43f22;color:#fff;border-radius:8px;font-weight:700;font-size:14px;letter-spacing:0;padding:3px 10px}
 .lv .card .b{padding:12px 16px 16px}
 .lv .card .m{color:#5b6875;font-size:14px}
 .lv .card .b h3{font-family:inherit;font-size:18px;min-height:0;margin:4px 0 8px;color:#18222d}
@@ -2509,7 +2519,7 @@ SHP = ("""<style>.shp{min-height:44px;padding:0 18px;border:0;border-radius:999p
 #shb{position:fixed;left:0;right:0;top:0;z-index:19;display:flex;align-items:center;gap:8px;background:#12324f;color:#fff;padding:6px 12px;transition:top .25s}#shb[hidden],#shs[hidden]{display:none}#shb b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shb button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#ffd84d;color:#12324f;font-size:15px;font-weight:700}
 #shs{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}#shs>div{background:#fff;color:#12324f;width:100%;max-width:420px;border-radius:14px 14px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px}#shs a,#shs button{min-height:48px;border:1px solid #c9c2b2;border-radius:8px;background:#fff;color:#12324f;font-size:16px;display:flex;align-items:center;justify-content:center;text-decoration:none}</style>
 <button type="button" class="shp" id="shp" data-t="%T%" data-u="%U%">分享這份清單</button>
-<div id="shb" hidden><b></b><button type="button">分享清單</button></div><div id="shs" hidden role="dialog" aria-label="分享這份清單"><div><b>分享這份清單</b><a target="_blank" rel="noopener">LINE 分享</a><button type="button" data-k="c">複製連結</button><button type="button" data-k="x">取消</button></div></div>
+<div id="shb" hidden><b></b><button type="button">分享清單</button></div><div id="shs" hidden role="dialog" aria-label="分享這份清單"><div><b>分享這份清單</b><a href="https://social-plugins.line.me/lineit/share" target="_blank" rel="nofollow noopener">LINE 分享</a><button type="button" data-k="c">複製連結</button><button type="button" data-k="x">取消</button></div></div>
 <script>(function(){var d=document,b=d.getElementById("shp"),r=d.getElementById("shb"),s=d.getElementById("shs");r.querySelector("b").textContent=b.dataset.t.split("｜")[0];
 function U(m){var u=b.dataset.u||location.pathname;return location.origin+u+(u.indexOf("?")<0?"?":"&")+"utm_source=share&utm_medium="+m}
 function go(){var T=b.dataset.t;if(navigator.share){navigator.share({title:T,text:T,url:U("native")}).catch(function(){});return}
@@ -2531,16 +2541,18 @@ def share_bar(path, s):
     return s
 # 2026-12-07 Anna「我不要照片被複製」：物件照片不接觸控（長按、右鍵按到的是外框），外框與連結關掉長按選單，角落疊淡淡網址（截圖也帶得走）。
 # 原圖檔、alt、分享預覽圖都不變；文字、電話照常可選取複製
-NOCOPY = ("""<style id="nocopy">img[src*="104woo.com"],img[src*="/rt/"]{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+NOCOPY = ("""<style id="nocopy">img[src*="104woo.com"],img[src*="/rt/"],img[src*="/t/Media"],img[src*="/t/www"]{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 a.card,a.tk-img,a.r,a.crs,.hsr a,.cd a,.cv,.gal,.gth,.ph,.cri{-webkit-touch-callout:none}.cv,.tk-img,.gal,.gth,.ph,.cri,.rs .p{-webkit-user-select:none;user-select:none}
 .cv:has(img)::after,.tk-img:has(img)::after,.gal:has(img)::after,.cri:has(img)::after,.ph:has(img)::after,.rs .p:has(img)::after{content:"tomin104.com";position:absolute;right:10px;top:50%;z-index:1;pointer-events:none;color:rgba(255,255,255,.72);font:600 13px/1.2 sans-serif;text-shadow:0 0 3px rgba(0,0,0,.6)}
 .gal:has(img)::after{top:auto;right:auto;bottom:12px;left:12px;font-size:15px}.rs .p:has(img)::after,.ph:has(img)::after{top:auto;right:auto;bottom:4px;left:4px;font-size:10px}.gal{position:relative}
-.card .cv{aspect-ratio:4/3;overflow:hidden;background:#e8eef2}.card .cv img,.card .cv .noimg{width:100%;height:100%!important;object-fit:cover}.card .cv .sw{height:100%}
+.grid>*{min-width:0;max-width:100%}.grid>.card{content-visibility:auto;contain-intrinsic-size:auto 356px auto 470px}.card .cv{aspect-ratio:4/3;overflow:hidden;background:#e8eef2}.card .cv img,.card .cv .noimg{width:100%;height:100%!important;object-fit:cover}.card .cv .sw{height:100%}
 .gal.sl .slt img,.gal.sl .slt img:first-child{flex:0 0 100%;width:100%;height:auto!important;aspect-ratio:4/3;max-height:none;object-fit:cover;background:#e8eef2}.gal.sl .slt img.odd,.gal.sl .slt img.odd:first-child{object-fit:contain}
 .gth{align-items:center}.gth img{flex:0 0 68px!important;width:68px!important;height:51px!important;min-height:51px;aspect-ratio:auto!important;object-fit:cover!important}@media(min-width:900px){.gal.sl .slt{max-height:560px}.gal.sl .slt img,.gal.sl .slt img:first-child{max-height:560px;object-fit:contain}}</style>
-<script>(function(){[].forEach.call(document.querySelectorAll(".slt img"),function(i){function f(){var k=i.naturalWidth/i.naturalHeight;if(k&&(k<1.15||k>1.85))i.classList.add("odd")}i.complete?f():i.addEventListener("load",f)});var Q=".cv,.tk-img,.gal,.gth,.ph,.cri,.rs .p,.hsr a";function h(e){var t=e.target;if(t&&t.closest&&t.closest(Q))e.preventDefault()}document.addEventListener("contextmenu",h);
+<script>(function(){addEventListener("load",function(){setTimeout(function(){var i=document.querySelector(".slt img[data-full]");if(!i)return;var n=new Image();n.onload=function(){i.src=n.src};n.src=i.dataset.full},800)});[].forEach.call(document.querySelectorAll(".slt img"),function(i){function f(){var k=i.naturalWidth/i.naturalHeight;if(k&&(k<1.15||k>1.85))i.classList.add("odd")}i.complete?f():i.addEventListener("load",f)});var Q=".cv,.tk-img,.gal,.gth,.ph,.cri,.rs .p,.hsr a";function h(e){var t=e.target;if(t&&t.closest&&t.closest(Q))e.preventDefault()}document.addEventListener("contextmenu",h);
 document.addEventListener("dragstart",function(e){var t=e.target;if(t&&t.querySelector&&(t.tagName==="IMG"||t.querySelector("img")))e.preventDefault()})})()</script>""")
 def write(path, s):
+    if isinstance(s, str) and path.startswith("site/h/") and 'class="gfull"' in s:   # 12/08：手機物件頁第一屏沒有頁首，一開始就決定，畫面不會跳一下；小圖列先留位置
+        s = re.sub(r"(<body[^>]*>)", lambda m: m[1] + '<style>@media(max-width:768px){body.atop header.top{display:none}}</style><script>if(matchMedia("(max-width:768px)").matches&&!location.hash)document.body.classList.add("dpg","atop")</script>', s, count=1)
     if isinstance(s, str) and path.endswith(".html") and 'id="nocopy"' not in s and ("104woo.com" in s or "/rt/" in s or path in ("site/map.html", "site/pk.html")): s = s.replace("</body>", NOCOPY + "</body>", 1)
     s = share_bar(path, _sub_insert(path, s))
     if isinstance(s, str) and path.endswith((".html", ".xml")): s = s.replace("第4拍以上", "最後一拍").replace("第4拍", "最後一拍")   # 12/04 Anna：第四拍改成最後一拍
@@ -3091,7 +3103,11 @@ if __name__ == "__main__":
         _ld += [dict(n, **{"@context": "https://schema.org"}) for n in _g.get("@graph", [_g]) if n.get("@type") in ("WebSite", "Service", "FAQPage")]
     _ld = [ORG] + _ld   # 2026-12-02 SEO：首頁也用同一個品牌實體（@id /#org），home_v2 會改用它
     home_v2.build(D, json.load(open("site/photos.json", encoding="utf-8")), write,
-                  (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).date(), _ld, photos, photo_tier, SHP, CLICK_JS, VIDEOS, VIDEOS_KNOW, YT_CSS, YT_JS, yt_card, WHY=why_us_home())
+                  (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).date(), _ld, photos, photo_tier, SHP, CLICK_JS, VIDEOS, VIDEOS_KNOW, YT_CSS, YT_JS, yt_card, WHY=why_us_home(), COVER=cover_src)
+    json.dump(COVER_NEED, open("data/cover_need.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    if len(WRITTEN_T) > 500:   # 不再使用的封面小圖清掉
+        for _f in os.listdir("site/t"):
+            if "t/" + _f not in WRITTEN_T: os.remove("site/t/" + _f)
     write("site/post.html", post_page())
     write("site/helper.html", helper_page())
     write("site/member.html", member_page())
