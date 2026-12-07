@@ -189,11 +189,11 @@ def live_photos(ph):
     if not ph or og_dims(ph[0]): return ph
     og_prefetch(ph)
     return [u for u in ph if u in OG_DIMS or u not in OG_TRIED]   # 12/07：查詢額度用完、還沒查的照片要保留，只拿掉確定失效的
-NOPHOTO = '<div class="noimg">照片整理中，歡迎 LINE@ 詢問</div>'
+NOPHOTO = '<div class="noimg">實拍照整理中，歡迎 LINE@ 詢問</div>'
 NOIMG_CARD = '<div class="noimg">實拍照整理中</div>'
 # 2026-11-28 Anna「很零亂」：清單裡沒照片的案排到最後，有照片的先看
 def ph_first(xs): return sorted(xs, key=lambda x: not live_photos(photos(x)))
-GAL_FB = "var g=this.parentNode;this.remove();if(g&&!g.querySelector('img'))g.outerHTML='<div class=noimg>照片整理中，歡迎 LINE@ 詢問</div>'"
+GAL_FB = "var g=this.parentNode;this.remove();if(g&&!g.querySelector('img'))g.outerHTML='<div class=noimg>實拍照整理中，歡迎 LINE@ 詢問</div>'"
 
 def e(s): return html.escape(str(s if s is not None else ""), quote=True)
 def jd(o): return json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
@@ -217,7 +217,7 @@ def photos(x):
     if isinstance(v, str): v = [v]
     sk = POSTER_SKIP.get(x["編號"])
     if sk: v = [p for p in v if p not in sk] or v   # 全部被跳過就保留原樣，不讓頁面沒照片
-    v = sorted(v, key=lambda p: photo_tier(p, v))   # 2026-12-07 卡片、物件頁、分享圖、比較頁同一套順序：精修 → 合格 → 未檢查 → 有箭頭／遮蓋／太暗 → 海報 → 街景
+    v = sorted([p for p in v if not _old_poster(p)], key=lambda p: photo_tier(p, v))   # 2026-12-07 卡片、物件頁、分享圖、比較頁同一套順序：精修 → 合格 → 未檢查 → 有箭頭／遮蓋／太暗 → 海報 → 街景
     o = P.get(x["編號"][2:]); o = o if isinstance(o, list) else v
     NOT_REAL.update(PHOTO_BASE + urllib.parse.quote(p, safe="/") for p in v if photo_tier(p, o) in (4, 5))
     WEAK.update(PHOTO_BASE + urllib.parse.quote(p, safe="/") for p in v if photo_tier(p, o) in (2, 3))
@@ -226,6 +226,13 @@ try: PHOTO_SCORE = json.load(open("data/photo_score.json", encoding="utf-8"))
 except FileNotFoundError: PHOTO_SCORE = {}
 try: PHOTO_BLOCK = set(json.load(open("data/photo_block.json", encoding="utf-8")).get("files", []))
 except FileNotFoundError: PHOTO_BLOCK = set()
+# 2026-12-08：看過圖、確定是舊海報的（舊價格、「已查封・無法看室內」），整站都不放；人工名單在 photo_block.json 的 poster（是海報）、ok（誤判，是實拍）
+try: _pb = json.load(open("data/photo_block.json", encoding="utf-8"))
+except FileNotFoundError: _pb = {}
+for _p in [*PHOTO_SCORE]:
+    if _p.rsplit("/", 1)[-1] in _pb.get("ok", []): PHOTO_SCORE[_p]["poster"] = 0
+    if _p.rsplit("/", 1)[-1] in _pb.get("poster", []): PHOTO_SCORE[_p]["poster"] = 1
+def _old_poster(p): s = PHOTO_SCORE.get(p) or {}; return bool(s.get("poster")) and not s.get("plan")
 def _is_street(p):
     p = urllib.parse.unquote(p)
     return "wwwphoto/street/" in p or p.startswith("street/") or p.rsplit("/", 1)[-1] in PHOTO_BLOCK
@@ -1664,7 +1671,7 @@ def detail_page(x):
     desc = (HAUNT_TXT.get(haunt_status(x)[0], "")) + (f'{comm}法拍屋，' if comm else "") + (f'{addr}法拍屋，{area}{x["類型"]}，{x["地址"]}，{x["格局坪數"]}，{x["價格"]}。'
             + (f'案號{inf["案號"]}，' if inf.get("案號") else "") + (f'第{inf["拍次"]}拍，' if inf.get("拍次") else "")
             + (f"公告應買，{ying_end(x)}。" if is_ying(x) else "") + (f'開標日期{inf["開標日期"]}。' if inf.get("開標日期") else "") + vline + "提供代標、產權調查、貸款諮詢。")
-    gal = ('<div class="gal sl"><div class="slt">' + "".join(f'<img {"fetchpriority=high " if i==0 else "loading=lazy "}src="{e(cover_src(u) if i==0 else u)}"{(" data-full=" + chr(34) + e(u) + chr(34)) if i==0 and cover_src(u)!=u else ""} alt="{e((comm + " ") if comm else "")}{e(addr)} 法拍屋照片{i+1}" onerror="{e(GAL_FB)}">' for i, u in enumerate(ph)) + '</div>' + ('<button type="button" class="sp" aria-label="上一張">‹</button><button type="button" class="sn" aria-label="下一張">›</button><span class="sc">1 / %d</span>' % len(ph) if len(ph) > 1 else "") + "</div>") if ph else (NOPHOTO if ph_all else '<div class="noimg">照片請洽業務</div>')
+    gal = ('<div class="gal sl"><div class="slt">' + "".join(f'<img {"fetchpriority=high " if i==0 else "loading=lazy "}src="{e(cover_src(u) if i==0 else u)}"{(" data-full=" + chr(34) + e(u) + chr(34)) if i==0 and cover_src(u)!=u else ""} alt="{e((comm + " ") if comm else "")}{e(addr)} 法拍屋照片{i+1}" onerror="{e(GAL_FB)}">' for i, u in enumerate(ph)) + '</div>' + ('<button type="button" class="sp" aria-label="上一張">‹</button><button type="button" class="sn" aria-label="下一張">›</button><span class="sc">1 / %d</span>' % len(ph) if len(ph) > 1 else "") + "</div>") if ph else (NOPHOTO if ph_all else '<div class="noimg">實拍照整理中，歡迎 LINE@ 詢問</div>')
     if ph and _is_street(ph[0]): gal += '<p class="note" style="text-align:left">目前只有附近街景照片，非本戶實拍，僅供參考。</p>'   # 2026-12-05
     pr = (f'<s>{e(x["原價"])}</s>' if x["原價"] else "") + e(x["價格"])
     if is_flow(x) and x.get("_ying3"):
@@ -1908,7 +1915,7 @@ def carousel(title, xs, href, cap=12, auto=False):
     slides = ""
     for x in xs[:cap]:
         ph = photos(x); inf = x.get("資訊", {}); r = round_of(x); dv = deliver_of(x)
-        img = f'<img loading="lazy" src="{e(ph[0])}" alt="{e(x["地址"])} 法拍屋照片"{img_fb(ph)}>' if ph else '<div class="noimg">照片請洽業務</div>'
+        img = f'<img loading="lazy" src="{e(ph[0])}" alt="{e(x["地址"])} 法拍屋照片"{img_fb(ph)}>' if ph else '<div class="noimg">實拍照整理中，歡迎 LINE@ 詢問</div>'
         tag = "｜".join(filter(None, [YING if is_ying(x) else ("%d拍" % r) if r else "", dv]))
         top = "｜".join(filter(None, [ying_end(x) if is_ying(x) else inf.get("開標日期", ""), x.get("狀態", "")]))
         sub = "｜".join(filter(None, [x.get("類型", ""), inf.get("總登記坪數", "") or x.get("格局坪數", "")]))
