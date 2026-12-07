@@ -1599,7 +1599,7 @@ D2CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
     '@media(max-width:768px){body.dpg header.top{display:none}body.dpg .jn{top:56px!important}body.atop .jn{top:0!important}}'
     '@media(min-width:769px){.gfull{margin:0 0 12px}.gfull .slt img{border-radius:10px}}</style>'
     '<script>document.addEventListener("DOMContentLoaded",function(){var g=document.querySelector(".gfull .slt");if(g){var im=[].slice.call(g.querySelectorAll("img"));if(im.length>1){var t=document.createElement("div");t.className="gth";'
-    'im.forEach(function(x,i){var y=document.createElement("img");y.src=x.src;y.alt="";y.loading="lazy";y.onclick=function(){g.scrollTo({left:i*g.clientWidth,behavior:"smooth"})};t.appendChild(y)});g.parentNode.parentNode.appendChild(t);'
+    'im.forEach(function(x,i){var y=document.createElement("img");y.src=x.src;y.alt="";y.loading="lazy";t.appendChild(y)});t.onclick=function(e){[].forEach.call(t.children,function(y,i){var b=y.getBoundingClientRect();if(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)g.scrollTo({left:i*g.clientWidth,behavior:"smooth"})})};g.parentNode.parentNode.appendChild(t);'
     'function on(){var k=Math.round(g.scrollLeft/g.clientWidth);[].forEach.call(t.children,function(y,j){y.classList.toggle("on",j===k)})}g.addEventListener("scroll",on,{passive:true});on()}}'
     'var ov=document.querySelector(".ovl");if(ov){var id=ov.dataset.id,G=function(k){try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return []}},P=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};'
     'var hv=ov.querySelector(".hv"),pk=ov.querySelector(".pk"),bar=document.createElement("a");bar.id="pkbar";bar.href="/pk";document.body.appendChild(bar);'
@@ -2517,7 +2517,16 @@ def share_bar(path, s):
         s = re.sub(r'<meta property="og:image:(?:width|height)" content="[^"]*">', "", s)
         s = re.sub(r'(<meta property="og:image" content=")[^"]*', lambda k: k.group(1) + im.group(1), s, count=1)
     return s
+# 2026-12-07 Anna「我不要照片被複製」：物件照片不接觸控（長按、右鍵按到的是外框），外框與連結關掉長按選單，角落疊淡淡網址（截圖也帶得走）。
+# 原圖檔、alt、分享預覽圖都不變；文字、電話照常可選取複製
+NOCOPY = ("""<style id="nocopy">img[src*="104woo.com"],img[src*="/rt/"]{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+a.card,a.tk-img,a.r,a.crs,.hsr a,.cd a,.cv,.gal,.gth,.ph,.cri{-webkit-touch-callout:none}.cv,.tk-img,.gal,.gth,.ph,.cri,.rs .p{-webkit-user-select:none;user-select:none}
+.cv:has(img)::after,.tk-img:has(img)::after,.gal:has(img)::after,.cri:has(img)::after,.ph:has(img)::after,.rs .p:has(img)::after{content:"tomin104.com";position:absolute;right:10px;top:50%;z-index:1;pointer-events:none;color:rgba(255,255,255,.72);font:600 13px/1.2 sans-serif;text-shadow:0 0 3px rgba(0,0,0,.6)}
+.gal:has(img)::after{top:auto;right:auto;bottom:12px;left:12px;font-size:15px}.rs .p:has(img)::after,.ph:has(img)::after{top:auto;right:auto;bottom:4px;left:4px;font-size:10px}.gal{position:relative}</style>
+<script>(function(){var Q=".cv,.tk-img,.gal,.gth,.ph,.cri,.rs .p,.hsr a";function h(e){var t=e.target;if(t&&t.closest&&t.closest(Q))e.preventDefault()}document.addEventListener("contextmenu",h);
+document.addEventListener("dragstart",function(e){var t=e.target;if(t&&t.querySelector&&(t.tagName==="IMG"||t.querySelector("img")))e.preventDefault()})})()</script>""")
 def write(path, s):
+    if isinstance(s, str) and path.endswith(".html") and 'id="nocopy"' not in s and ("104woo.com" in s or "/rt/" in s or path in ("site/map.html", "site/pk.html")): s = s.replace("</body>", NOCOPY + "</body>", 1)
     s = share_bar(path, _sub_insert(path, s))
     if isinstance(s, str) and path.endswith((".html", ".xml")): s = s.replace("第4拍以上", "最後一拍").replace("第4拍", "最後一拍")   # 12/04 Anna：第四拍改成最後一拍
     _src = _line_src(path)   # 2026-12-04 LINE@ 按鈕加 data-src（h／首頁／area），/api/click 分來源計數
