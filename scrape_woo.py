@@ -77,6 +77,17 @@ def addr_tail(full):
     m = re.match(r"(.*?號)", a)
     return m.group(1) if m else ""
 
+def unit_key(full):
+    """2026-12-07：完整門牌（含樓層、之號），去掉縣市前的空白、總樓層 <23>。同一棟不同樓層是不同物件"""
+    a = norm(full).replace("臺", "台").replace("之", "-")
+    return re.sub(r"[^0-9A-Za-z一-鿿-]", "", a)
+
+def same_unit(c, x):
+    """兩筆是不是同一戶：編號相同，或完整門牌（含樓層）一字不差。HW198692（不點交）曾被同棟 3 樓的筆錄蓋成點交"""
+    if x["編號"] == f"HW{c['NO']}": return True
+    k = unit_key(c.get("FULL_ADDRESS"))
+    return len(k) >= 8 and k == unit_key((x.get("資訊") or {}).get("完整地址"))
+
 def photo_list(c):
     out = []
     for k in range(1, 13):
@@ -216,7 +227,7 @@ def sync(items):
         s = norm(c.get("ADDRESS"))
         cty = norm(c.get("FULL_ADDRESS"))[:2].replace("臺", "台")   # 同路名不同縣市不可視為同一件
         ft = addr_tail(c.get("FULL_ADDRESS"))
-        hit = next((x for x in items if x["區域"][:2].replace("臺", "台") == cty and ((len(s) >= 5 and s in norm(x["地址"])) or (len(ft) >= 5 and ft == addr_tail((x.get("資訊") or {}).get("完整地址"))))), None) if s or ft else None
+        hit = next((x for x in items if x["編號"].startswith("HW") and same_unit(c, x)), None) or next((x for x in items if x["編號"].startswith("HH") and x["區域"][:2].replace("臺", "台") == cty and len(ft) >= 5 and ft == addr_tail((x.get("資訊") or {}).get("完整地址"))), None)
         if hit:
             key = hit["編號"][2:]
             if hit["編號"].startswith("HH"):   # 2026-11-19：舊 House-Info 快照有透明房訊同一件 → 整筆換成透明房訊資料，舊網址轉過去
@@ -236,6 +247,15 @@ def sync(items):
             if ho: x["inherit"] = ho   # HO 停用後由透明房訊接手的同一物件：舊網址轉過來、沿用上架日
         pl = photo_list(c)
         if pl and P.get(key) != pl: P[key] = pl; pics += 1
+    # 2026-12-07 最後一道：每件的筆錄、照片一律以「自己編號」那一筆為準，前面不管怎麼比對都不會留下別戶的資料
+    own = {f"HW{c['NO']}": c for c in cs}; fixed = 0
+    for x in items:
+        c, v = own.get(x["編號"]), DETAIL.get(x["編號"]) or {}
+        if not c: continue
+        if v.get("筆錄") and v.get("_key") == detail_key(c) and x["資訊"].get("筆錄") != v["筆錄"]: x["資訊"]["筆錄"] = v["筆錄"]; fixed += 1
+        pl = photo_list(c)
+        if pl: P[x["編號"][2:]] = pl
+    print("筆錄改回自己編號的：", fixed, "件")
     # 其他尚無照片的物件：到透明房訊用地址對應，只取法院現場照
     try:
         mk = {}
