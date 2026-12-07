@@ -130,6 +130,7 @@ if __name__ == "__main__":
     try:  # 2026-11-19：停用 toro591（CLAUDE.md 禁用）。校正與開標結果都只用透明房訊公開的每日開標清單
         import scrape_public
         rows = scrape_public.collect()
+        scrape_public.share(rows, data["更新時間"])
         data["104"], st = scrape_public.apply(data["104"], rows)
         if "skipped" not in st: UNM = set(st.get("ids", []))
         print("公開資料校正：", {k: (len(v) if k == "sold" else v) for k, v in st.items() if k != "ids"})
@@ -142,7 +143,7 @@ if __name__ == "__main__":
         for r in rows:
             if r["date"] > today or r["date"] < today - datetime.timedelta(days=8) or not r["status"] or r["status"] == "待標": continue
             stt = {"得標": "拍定", "承受": "承受"}.get(r["status"], r["status"])
-            res.append({"date": f"{r['date'].year - 1911}/{r['date'].month:02d}/{r['date'].day:02d}", "status": stt, "round": r["round"],
+            res.append({"court": r["court"], "date": f"{r['date'].year - 1911}/{r['date'].month:02d}/{r['date'].day:02d}", "status": stt, "round": r["round"],
                         "deliver": r["deliver"], "type": r["type"], "addr": r["addr"], "base": r["base"], "win": r["win"], "land": r["type"] == "土地"})
         res = [x for x in res if not x["land"]]
         if len(rows) >= 2000:

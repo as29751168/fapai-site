@@ -1,6 +1,6 @@
 """用透明房訊公開的每日開標清單（不需登入）校正 104法拍網物件資料：拍次、開標日期、底價、狀態。
 比對依據：案號尾碼（如「宇156447」）＋區，其次地址；每日清單範圍：過去 8 天～未來 45 天。"""
-import re, json, html, time, datetime, urllib.parse, concurrent.futures as cf, requests
+import os, re, json, html, time, datetime, urllib.parse, concurrent.futures as cf, requests
 
 OLD = "http://www.104woo.com.tw/tom1/house/lin2_k_index00a.asp"
 COURTS = ["台北市", "新北市", "基隆市", "高雄市", "台北法院", "士林法院", "新北法院", "桃園法院", "基隆法院", "新竹法院", "苗栗法院", "台中法院", "宜蘭法院", "台南法院", "高雄法院", "橋頭法院", "屏東法院"]
@@ -43,6 +43,14 @@ def collect(back=8, ahead=45, workers=4):
         k = (r["date"], r["name"], r["addr"], r["round"], r["status"])
         if k not in seen: seen.add(k); uniq.append(r)
     return uniq
+
+SHARE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fapai-site-build-tools", "public_rows.json")
+def share(rows, when):
+    """12/07：開標清單存一份給全組共用（HO 比對、客人追蹤、得標記錄都讀這份，不再各自連透明房訊）。只放本機，不進 repo；抓太少時不覆蓋"""
+    if len(rows) < 2000 or not os.path.isdir(os.path.dirname(SHARE)): return
+    out = [{"addr": r["addr"], "status": r["status"], "round": r["round"], "date": str(r["date"]), "base": r["base"], "win": r["win"], "case": r["name"], "court": r["court"], "type": r["type"], "deliver": r["deliver"]} for r in rows]
+    with open(SHARE + ".tmp", "w", encoding="utf-8") as f: json.dump({"更新時間": when, "來源": "透明房訊公開開標清單", "rows": out}, f, ensure_ascii=False)
+    os.replace(SHARE + ".tmp", SHARE)
 
 def _suffix(case): m = re.match(r"\d+(.+)", case or ""); return m[1] if m else ""
 def _district(area): m = re.search(r"[區鄉鎮市]", area[2:]) ; return area[2:2 + (m.start() + 1 if m else 0)] if len(area) > 2 else ""

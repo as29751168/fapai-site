@@ -10,7 +10,7 @@ FB = "https://www.facebook.com/share/1CnLq9vuJd/?mibextid=wwXIfr"
 e = lambda s: html.escape(str(s or ""), quote=True)
 TW = ("台北", "新北", "桃園")
 
-def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(), YT_CSS="", YT_JS="", yt_card=None, WHY=""):
+def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(), YT_CSS="", YT_JS="", yt_card=None, WHY=""):
     OLD_LD = list(OLD_LD)
 
     def open_date(x):
@@ -20,22 +20,15 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
     except FileNotFoundError: RT = {}
     try: SCORE = json.load(open("data/photo_score.json", encoding="utf-8"))
     except FileNotFoundError: SCORE = {}
-    def pst(p):   # 照片狀態：0 打分合格、1 還沒打分、2 不合格（太暗／紅箭頭／白色遮蓋）
-        v = SCORE.get(p)
-        return 1 if not v or "err" in v or v.get("v") != 2 else (2 if v.get("bad") else 0)
+    # 12/07：照片順序和全站共用（build.py photos／photo_tier）；海報、街景、平面圖不當首頁封面
+    def _src(u): return urllib.parse.unquote(u.replace("https://www.104woo.com.tw/", ""))
+    def _t(x, u):
+        v = P.get(x["編號"][2:], []) or []; v = [v] if isinstance(v, str) else v
+        return -1 if "/rt/" in u else TIER(_src(u), v)
+    def real_photo(x): return [u for u in PHOTOS(x) if _t(x, u) < 4]
     def cover_bad(x):
         u = real_photo(x)
-        return bool(u) and "tomin104.com/rt/" not in u[0] and pst(urllib.parse.unquote(u[0].replace("https://www.104woo.com.tw/", ""))) == 2
-    def real_photo(x):
-        """實拍照：跳過海報（Media/… 的 png 多半是我們自己的海報，上面可能是舊底價），用現場照"""
-        v = P.get(x["編號"][2:], []) or []
-        if isinstance(v, str): v = [v]
-        st = [p for p in v if p.startswith("wwwphoto/")]          # 法院／透明房訊現場照，沒有海報字
-        v = st or [p for p in v[1:] if not p.lower().endswith(".png")]   # 沒有就跳過第一張（多半是海報）
-        # 12/05 Anna：卡片封面要亮、完整外觀；太暗／紅箭頭／白色遮蓋（photo_score.py 打分）和街景排後面
-        v = sorted(v, key=lambda p: ("street/" in p, pst(p)))
-        rt = ["https://tomin104.com/" + r["p"] for r in RT.get(x["編號"], [])]   # 12/06 GPT 精修照優先
-        return rt + ["https://www.104woo.com.tw/" + urllib.parse.quote(p, safe="/") for p in v]
+        return bool(u) and _t(x, u[0]) >= 2
     def price(x): return re.sub(r"^售", "", x.get("價格", ""))
     def name(x):
         a = (x.get("資訊") or {}).get("完整地址") or x["地址"]
@@ -175,7 +168,8 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
       f'<div class="chips" role="group" aria-label="選縣市"><button aria-pressed="true" data-c="">全部 {len(soon)}</button>'
       + "".join(f'<button aria-pressed="false" data-c="{c}">{c} {cnt[c]}</button>' for c in TW) + '</div></div>'
       f'<div class="board" id="board">{board}</div>'
-      f'<p class="more"><a id="soonall" data-n="{len(soon)}" href="/list?c={",".join(TW)}&d=3-14&ph=1">看全部雙北桃園 3～14 天內開標 →</a></p>'
+      f'<p class="more"><a id="soonall" data-n="{len(soon)}" href="/list?c={",".join(TW)}&d=3-14&ph=1">看全部雙北桃園 3～14 天內開標 →</a></p><p class="more"><a href="/results">法拍得標價查詢：最近標多少錢 →</a></p>'
+      + '<div style="text-align:center">' + SHP.replace("%T%", f"台北、新北、桃園 3～14 天內開標法拍 {len(soon)} 件｜104法拍網 Pitt &amp; Anna").replace("%U%", "/list?c=" + ",".join(TW) + f"&amp;d=3-14&amp;ph=1&amp;n={len(soon)}" + (f"&amp;f={soon[0][1]['編號']}" if soon else "")) + '</div>'
       '</div></section>'
       '<section class="sec"><div class="wrap duo"><img src="/home/assets/pitt_anna.webp" alt="Pitt 與 Anna（Q 版）">'
       '<div><h2 class="hand">我們是 Pitt &amp; Anna</h2><p class="lead">夫妻雙人顧問。你只要決定喜不喜歡，公告、筆錄、點交、要準備多少錢，我們幫你拆清楚。</p>'
@@ -196,7 +190,7 @@ def build(D, P, write, TODAY, OLD_LD=(), CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(
       'document.querySelectorAll(".chips button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});'
       'document.querySelectorAll("#board .tk").forEach(function(t){t.style.display=(!c||t.dataset.c===c)?"":"none"});'
       # 12/05 Anna：選了新北，「看全部」要跟著變成新北
-      'var m=document.getElementById("soonall");if(m){m.textContent="看全部"+(c?c+" ":"雙北桃園 ")+"3～14 天內開標 →";m.href="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1"}}})</script></body></html>')
+      'var m=document.getElementById("soonall");if(m){m.textContent="看全部"+(c?c+" ":"雙北桃園 ")+"3～14 天內開標 →";m.href="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1";var z=document.getElementById("shp"),q=b.textContent.match(/[0-9]+/)[0],t=document.querySelector("#board .tk[data-c=\\""+c+"\\"] a[href^=\\"/h/\\"]")||document.querySelector("#board a[href^=\\"/h/\\"]");if(z){z.dataset.t=(c||"台北、新北、桃園")+" 3～14 天內開標法拍 "+q+" 件｜104法拍網 Pitt & Anna";z.dataset.u="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1&n="+q+(t?"&f="+t.getAttribute("href").split("/").pop():"")}}}})</script></body></html>')
     # 倒數板放 12 件；篩選縣市時要有該縣市的件，所以板子另外補齊每縣市至少 4 件
     extra = []
     for c in TW:
