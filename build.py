@@ -220,6 +220,7 @@ def photos(x):
     v = sorted(v, key=lambda p: photo_tier(p, v))   # 2026-12-07 卡片、物件頁、分享圖、比較頁同一套順序：精修 → 合格 → 未檢查 → 有箭頭／遮蓋／太暗 → 海報 → 街景
     o = P.get(x["編號"][2:]); o = o if isinstance(o, list) else v
     NOT_REAL.update(PHOTO_BASE + urllib.parse.quote(p, safe="/") for p in v if photo_tier(p, o) in (4, 5))
+    WEAK.update(PHOTO_BASE + urllib.parse.quote(p, safe="/") for p in v if photo_tier(p, o) in (2, 3))
     return _rt(x["編號"]) + [(SITE + p if p.startswith("/") else PHOTO_BASE + urllib.parse.quote(p, safe="/")) for p in v]
 try: PHOTO_SCORE = json.load(open("data/photo_score.json", encoding="utf-8"))
 except FileNotFoundError: PHOTO_SCORE = {}
@@ -228,6 +229,7 @@ except FileNotFoundError: PHOTO_BLOCK = set()
 def _is_street(p):
     p = urllib.parse.unquote(p)
     return "wwwphoto/street/" in p or p.startswith("street/") or p.rsplit("/", 1)[-1] in PHOTO_BLOCK
+WEAK = set()
 NOT_REAL = set()   # 海報、平面圖：不當卡片封面與分享圖（12/07 Anna：舊海報價格是錯的；「已查封・無法看室內」空白圖不當首圖）
 def has_cover(x):
     ph = photos(x); return bool(ph) and ph[0] not in NOT_REAL and not _is_street(ph[0])
@@ -913,8 +915,12 @@ def card_name(x):
     a = (x.get("資訊") or {}).get("完整地址") or x["地址"]
     a = re.sub(r"^..[縣市](?=..?.?[市區鄉鎮])", "", a); c = community_of(x)
     return f"{c}｜{a}" if c else a
+def card_photos(x):
+    """卡片照片（含自動輪播）：不放海報、平面圖、街景；有合格照片就不放箭頭、太暗的（12/07 Anna：封面跑版）"""
+    v = [u for u in photos(x) if u not in NOT_REAL and not _is_street(u)]
+    return [u for u in v if u not in WEAK] or v
 def card(x, big=False):
-    ph = photos(x)
+    ph = card_photos(x)
     inf = x.get("資訊", {})
     r = round_of(x)
     dv = deliver_of(x)
@@ -2032,7 +2038,7 @@ s.addEventListener('scroll',function(){clearTimeout(s._t);s._t=setTimeout(cnt,60
 s.addEventListener('click',function(e){if(Date.now()-(+s.dataset.drag||0)<300)e.preventDefault()});cnt()}
 var vis=new Set(),io=new IntersectionObserver(function(es){es.forEach(function(en){var c=en.target;if(en.isIntersecting){c.classList.add('in');var cv=c.querySelector('.cv[data-ph]');if(cv)build(cv);vis.add(c)}else vis.delete(c)})},{rootMargin:'150px 0px'});
 cards.forEach(function(c){io.observe(c)});
-setInterval(function(){if(document.hidden)return;var H=innerHeight;vis.forEach(function(c){var s=c.querySelector('.sw');if(!s||s.children.length<2||Date.now()-(+s.dataset.hold||0)<6000)return;var r=s.getBoundingClientRect();if(r.top<0||r.bottom>H)return;var w=s.clientWidth,n=s.children.length,k=Math.round(s.scrollLeft/w);s.scrollTo({left:((k+1)%n)*w,behavior:'smooth'})})},3200)})();</script>"""
+setInterval(function(){if(document.hidden)return;var H=innerHeight;vis.forEach(function(c){var s=c.querySelector('.sw');if(!s||s.children.length<2||Date.now()-(+s.dataset.hold||0)<6000)return;var r=s.getBoundingClientRect();if(r.top<0||r.bottom>H)return;var w=s.clientWidth,n=s.children.length,k=Math.round(s.scrollLeft/w),nx=s.children[(k+1)%n];if(nx.tagName==='IMG'&&!(nx.complete&&nx.naturalWidth)){nx.loading='eager';return}s.scrollTo({left:((k+1)%n)*w,behavior:'smooth'})})},3200)})();</script>"""
 
 def index_page(list_mode=False):
     cities = sorted({area_of(x)[:2] for x in ITEMS}, key=lambda c: ({"台北": 0, "新北": 1, "桃園": 2}.get(c, 3), c))
@@ -2528,8 +2534,11 @@ def share_bar(path, s):
 NOCOPY = ("""<style id="nocopy">img[src*="104woo.com"],img[src*="/rt/"]{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 a.card,a.tk-img,a.r,a.crs,.hsr a,.cd a,.cv,.gal,.gth,.ph,.cri{-webkit-touch-callout:none}.cv,.tk-img,.gal,.gth,.ph,.cri,.rs .p{-webkit-user-select:none;user-select:none}
 .cv:has(img)::after,.tk-img:has(img)::after,.gal:has(img)::after,.cri:has(img)::after,.ph:has(img)::after,.rs .p:has(img)::after{content:"tomin104.com";position:absolute;right:10px;top:50%;z-index:1;pointer-events:none;color:rgba(255,255,255,.72);font:600 13px/1.2 sans-serif;text-shadow:0 0 3px rgba(0,0,0,.6)}
-.gal:has(img)::after{top:auto;right:auto;bottom:12px;left:12px;font-size:15px}.rs .p:has(img)::after,.ph:has(img)::after{top:auto;right:auto;bottom:4px;left:4px;font-size:10px}.gal{position:relative}</style>
-<script>(function(){var Q=".cv,.tk-img,.gal,.gth,.ph,.cri,.rs .p,.hsr a";function h(e){var t=e.target;if(t&&t.closest&&t.closest(Q))e.preventDefault()}document.addEventListener("contextmenu",h);
+.gal:has(img)::after{top:auto;right:auto;bottom:12px;left:12px;font-size:15px}.rs .p:has(img)::after,.ph:has(img)::after{top:auto;right:auto;bottom:4px;left:4px;font-size:10px}.gal{position:relative}
+.card .cv{aspect-ratio:4/3;overflow:hidden;background:#e8eef2}.card .cv img,.card .cv .noimg{width:100%;height:100%!important;object-fit:cover}.card .cv .sw{height:100%}
+.gal.sl .slt img,.gal.sl .slt img:first-child{flex:0 0 100%;width:100%;height:auto!important;aspect-ratio:4/3;max-height:none;object-fit:cover;background:#e8eef2}.gal.sl .slt img.odd,.gal.sl .slt img.odd:first-child{object-fit:contain}
+.gth{align-items:center}.gth img{flex:0 0 68px!important;width:68px!important;height:51px!important;min-height:51px;aspect-ratio:auto!important;object-fit:cover!important}@media(min-width:900px){.gal.sl .slt{max-height:560px}.gal.sl .slt img,.gal.sl .slt img:first-child{max-height:560px;object-fit:contain}}</style>
+<script>(function(){[].forEach.call(document.querySelectorAll(".slt img"),function(i){function f(){var k=i.naturalWidth/i.naturalHeight;if(k&&(k<1.15||k>1.85))i.classList.add("odd")}i.complete?f():i.addEventListener("load",f)});var Q=".cv,.tk-img,.gal,.gth,.ph,.cri,.rs .p,.hsr a";function h(e){var t=e.target;if(t&&t.closest&&t.closest(Q))e.preventDefault()}document.addEventListener("contextmenu",h);
 document.addEventListener("dragstart",function(e){var t=e.target;if(t&&t.querySelector&&(t.tagName==="IMG"||t.querySelector("img")))e.preventDefault()})})()</script>""")
 def write(path, s):
     if isinstance(s, str) and path.endswith(".html") and 'id="nocopy"' not in s and ("104woo.com" in s or "/rt/" in s or path in ("site/map.html", "site/pk.html")): s = s.replace("</body>", NOCOPY + "</body>", 1)
