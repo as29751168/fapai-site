@@ -133,7 +133,7 @@ def apply(items, rows=None, today=None):
         x["_tw"] = {"case": last["name"], "court": last["court"], "deliver": last["deliver"]}   # 2026-11-19 透明房訊場次資料（HH 換欄位用，寫檔前移除）
         st = last["status"]; fut = [r for r in cands if r["date"] >= today and not CLOSED.search(r["status"])]
         if fut:   # 還有仍有效的未開標場次：以最近一場為準；已停拍或撤回的未來場次不算
-            r = fut[0]
+            r = fut[0]; inf.pop("應買截止", None)   # 應買期後已排新場次
             inf["拍次"] = re.sub(r"拍", "", r["round"]); inf["開標日期"] = f"{r['date'].year - 1911}/{r['date'].month}/{r['date'].day}"
             if r["base"]:
                 x["價格"] = "售" + r["base"]; inf["銷售狀態"] = "待標中"
@@ -145,6 +145,7 @@ def apply(items, rows=None, today=None):
                     tp = re.match(r"[\d.]+", inf.get("總登記坪數", ""))
                     if tp and float(tp.group(0)) > 0: inf["每坪單價"] = f"{float(bv.group(0)) / float(tp.group(0)):.2f}萬/坪"
             x["狀態"] = "待標中"; stat["updated"] += 1; kept.append(x); continue
+        if inf.get("應買截止"): stat["ying"] = stat.get("ying", 0) + 1; kept.append(x); continue   # 公告應買中：清單上的流標是前一場，不改狀態
         od = _own_date(x)
         if od and od >= today and od > last["date"]:   # 12/07：清單是上一場的結果，自己的公告已有更新的場次 → 保留自己的，不標流標、不移除
             stat["newer"] = stat.get("newer", 0) + 1; kept.append(x); continue

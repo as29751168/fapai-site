@@ -10,7 +10,7 @@ import json
 
 e = lambda s: html.escape(str(s), quote=True)
 TYPES_HIDE = {"其它"}   # 12/05 Anna：類型不給選「其它」
-ROUNDS = [("1", "第1拍"), ("2", "第2拍"), ("3", "第3拍"), ("4", "最後一拍")]
+ROUNDS = [("1", "第1拍"), ("2", "第2拍"), ("3", "第3拍"), ("4", "最後一拍"), ("9", "公告應買")]
 DELIV = ["點交", "不點交"]
 PRICE = [("0-500", "500萬以下"), ("500-1000", "500～1000萬"), ("1000-2000", "1000～2000萬"), ("2000-3000", "2000～3000萬"), ("3000-99999", "3000萬以上")]
 PING = [("0-20", "20坪以下"), ("20-35", "20～35坪"), ("35-50", "35～50坪"), ("50-99999", "50坪以上")]
@@ -74,7 +74,7 @@ function parse(){var Q=new URLSearchParams(location.search),S={};K.forEach(funct
 function rng(v){var a=(v||'').split('-');return [+a[0]||0,a[1]?+a[1]:1e12]}
 function ok(c,S,skip){var D=c.dataset;
  if(skip!=='c'&&S.c.length&&S.c.indexOf(D.c)<0)return false;if(skip!=='a'&&S.a.length&&S.a.indexOf(D.a)<0)return false;
- if(S.y.length&&S.y.indexOf(D.y)<0)return false;if(S.r.length&&!S.r.some(function(r){return r==='4'?+D.r>=4:+D.r===+r}))return false;
+ if(S.y.length&&S.y.indexOf(D.y)<0)return false;if(S.r.length&&!S.r.some(function(r){return r==='4'?+D.r>=4&&+D.r<9:+D.r===+r}))return false;
  if(S.j.length&&S.j.indexOf(D.j)<0)return false;
  if(S.p){var p=rng(S.p),v=+D.p/10000;if(!(v>=p[0]&&v<p[1]))return false}
  if(S.z){var z=rng(S.z),w=+D.z;if(!D.z||!(w>=z[0]&&w<z[1]))return false}
@@ -97,7 +97,7 @@ function render(keep){var arr=S.s?cards.slice().sort(function(x,y){var X=x.datas
  S.c.forEach(function(v){pill(v,function(){S.c=S.c.filter(function(x){return x!==v});S.a=S.a.filter(function(a){return S.c.indexOf(a.slice(0,2))>-1})})});
  S.a.forEach(function(v){pill(v,function(){S.a=S.a.filter(function(x){return x!==v})})});
  S.y.forEach(function(v){pill(v,function(){S.y=S.y.filter(function(x){return x!==v})})});
- S.r.forEach(function(v){pill(v==='4'?'最後一拍':'第'+v+'拍',function(){S.r=S.r.filter(function(x){return x!==v})})});
+ S.r.forEach(function(v){pill(v==='9'?'公告應買':v==='4'?'最後一拍':'第'+v+'拍',function(){S.r=S.r.filter(function(x){return x!==v})})});
  S.j.forEach(function(v){pill(v,function(){S.j=S.j.filter(function(x){return x!==v})})});
  ['p','z','d'].forEach(function(k){if(S[k])pill((LAB[k][S[k]]||S[k]).trim(),function(){S[k]=''})});
  if(S.q)pill('「'+S.q+'」',function(){S.q=''});if(S.ph)pill('有實拍照',function(){S.ph=''});

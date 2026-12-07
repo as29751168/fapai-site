@@ -170,6 +170,9 @@ def to_item(c):
     roc = f"{int(bm[1]) - 1911}/{int(bm[2])}/{int(bm[3])}" if bm else ""
     ann = c.get("houseSize")
     info = {"拍次": str(rnd) if rnd else "", "開標日期": roc, "銷售狀態": c.get("NOW_STATUS") or "待標", "法拍件": "是"}
+    if c.get("bidTime") in ("00:00", "00：00") and roc:   # 12/07：沒有開標時間＝公告應買，日期是應買截止日（透明房訊原頁寫「截止日…公告應買」；竹北蔚藍海 HW197761 對過法院公告）
+        info.update({"開標日期": "", "銷售狀態": "公告應買", "應買截止": roc}); ying = True
+    else: ying = False
     if total: info["總登記坪數"] = total + "坪"
     if ann: info["公告坪數"] = f"{ann:g}坪" if isinstance(ann, (int, float)) else f"{ann}坪"   # 透明房訊「公告坪數」（法院公告建物面積，可能含未登記增建），不是不含公設的建坪
     # 2026-11-29 Anna：很多案沒有土地坪數。透明房訊列表本來就有 landSize（物件頁的「地坪」），之前只從文案找「土地：合計約」才漏掉
@@ -202,12 +205,12 @@ def to_item(c):
     detail_fill(f"HW{c['NO']}", info, detail_key(c) if d else (DETAIL.get(f"HW{c['NO']}") or {}).get("_key", ""))
     total = (info.get("總登記坪數") or "").removesuffix("坪")
     if total and pv and "每坪單價" not in info: info["每坪單價"] = f"{pv / float(total):.2f}萬/坪"
-    if bm and rnd and pv: info["拍賣紀錄"] = f"第{rnd}拍 {int(bm[2]):02d}/{int(bm[3]):02d} 底標價：{pv:g} 萬"
+    if bm and rnd and pv and not ying: info["拍賣紀錄"] = f"第{rnd}拍 {int(bm[2]):02d}/{int(bm[3]):02d} 底標價：{pv:g} 萬"
     typ = c.get("TYPE") or ""
     return {"來源": "透明房訊", "編號": f"HW{c['NO']}", "地址": t, "區域": f"{city}{dist}-{typ}", "類型": typ,
             # 2026-11-19：卡片坪數用總坪數（含公設，與買屋網、HO 一致）；houseSize 是建坪（主建＋附屬，不含公設），另存「建坪」
             "格局坪數": f"{total}坪" if total else (f"建坪{ann}坪" if ann else ""), "原價": "", "價格": f"售{ptxt}" if ptxt else "",
-            "狀態": "待標中", "圖片": "", "資訊": info}
+            "狀態": "公告應買" if ying else "待標中", "圖片": "", "資訊": info}
 
 def sync(items):
     """回傳 (合併後 items, photos 更新數, 新增物件數)；失敗時原樣回傳"""
