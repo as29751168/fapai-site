@@ -1093,7 +1093,7 @@ def community_page(key, g):
     vsec = ""   # 2026-11-25 Anna：不另外整理凶宅、點交判斷，以物件頁的法院筆錄全文為準
     prow = "".join(f'<tr><td>{e(v.get("gone", ""))}</td><td><a href="/h/{e(k)}">{e(v.get("addr", ""))}</a></td><td>{e(("第%s拍" % v["rd"]) if v.get("rd") else "")}</td><td>{e(re.sub(r"^售", "", v.get("ptxt", "")))}</td></tr>'
                    for k, v in sorted(past, key=lambda t: t[1].get("gone", ""), reverse=True))
-    psec = (f'<section class="box"><h2>{e(name)}近半年已下架的法拍物件</h2><table class="tbl"><tr><th>下架日期</th><th>物件</th><th>最後拍次</th><th>最後底價</th></tr>{prow}</table>'
+    psec = (f'<section class="box"><h2>{e(name)}近半年已下架的法拍物件</h2><div style="overflow-x:auto"><table class="tbl"><tr><th>下架日期</th><th>物件</th><th>最後拍次</th><th>最後底價</th></tr>{prow}</table></div>'
             '<p class="note">下架可能是拍定、停拍或撤回，實際結果請以法院公告為準。</p></section>') if past else ""
     cc = next((c for c in CITIES if c[0] != "greater-taipei" and g["city"] in c[2]), None)
     links = "".join(f'<a href="/area/{slug(a)}">{e(a)}法拍屋</a>' for a in areas) + (f'<a href="/{cc[0]}">{e(cc[3])}</a>' if cc else "")
