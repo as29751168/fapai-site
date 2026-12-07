@@ -55,8 +55,11 @@ def track(items):
             s0 = seen[i] = {"first": "" if first_run else today, "price": pr, "round": rd}
         else:
             ch = False
+            if pr and s0["price"] and abs(pr - s0["price"]) < 10000: s0["price"] = pr   # 12/07：差不到 1 萬是進位（600→599.9），不是降價
             if pr and s0["price"] and pr < s0["price"]:
                 s0["old"], s0["price"], ch = s0["price"], pr, True
+            if rd and rd < s0.get("round", 0):   # 12/07：拍次變小＝重新拍賣，或之前套錯戶 → 重新起算，不算降價
+                s0.update(price=pr, round=rd); s0.pop("old", None); s0.pop("changed", None)
             if rd > s0.get("round", 0):
                 s0["round"], ch = rd, True
             if ch: s0["changed"] = today

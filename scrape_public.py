@@ -50,11 +50,40 @@ def _key(title):
     m = re.findall(r"([一-鿿]+(?:路|街|大道)[^號]*?號)", title or "")
     return m[-1] if m else ""
 
-def _floor(a):
-    """樓層＋分戶，例如 2-、6-2；標題可能先寫簡稱，取最後一段完整地址"""
-    a = re.split(r"[\s　|｜]+", (a or "").strip())[-1]
-    m = re.search(r"號(?:之\d+)?(地下)?(\d+|[一二三四五六七八九十])樓(?:之?-?(\d+))?", a)
-    return None if not m else (m[1] or "") + str(NUMS.index(m[2]) + 1 if m[2] in NUMS else m[2]) + "-" + (m[3] or "")
+# 2026-12-07：同棟不同戶被套到別戶的價格、拍次、開標日（HW203586 3樓-6 顯示成 11樓-6 的 792 萬）。
+# 原因：樓層從標題最後一段取，新標題尾巴是「｜01/11開標」就取不到，樓層檢查整個略過。改成逐字比對「縣市＋門牌＋樓層分戶」
+COURT_CITY = {"台北法院": "台北新北", "士林法院": "台北新北", "新北法院": "新北", "桃園法院": "桃園", "基隆法院": "基隆新北", "新竹法院": "新竹", "苗栗法院": "苗栗", "台中法院": "台中",
+              "宜蘭法院": "宜蘭", "台南法院": "台南", "高雄法院": "高雄", "橋頭法院": "高雄", "屏東法院": "屏東"}
+def _unit(a):
+    """(門牌到號, 樓層分戶)；透天、平房的樓層數不是分戶，一律記 H。看不出門牌回傳 None"""
+    a = re.sub(r"[\s　]", "", a or "").replace("臺", "台").replace("之", "-").translate(str.maketrans("，、∼~－", ",,～～-"))
+    a = re.sub(r"[（(<].*$", "", a)
+    m = re.match(r"^(?:..[縣市])?(?:.{1,3}?[區鄉鎮市])?(.+?號)(.*)$", a)
+    if not m or "？" in m[1] or "?" in m[1] or "地號" in m[1]: return None
+    return m[1], re.sub(r",?(?:\d+層樓?|平房)$", "H", m[2]) or "H"
+def _own_addr(x):
+    """物件自己的地址：完整地址優先；沒有才用標題，先拿掉「｜MM/DD開標」和【】"""
+    full = (x.get("資訊") or {}).get("完整地址")
+    if full: return full
+    t = re.sub(r"[｜|]\s*\d+/\d+開標\s*$", "", (x.get("地址") or "").strip())
+    return re.sub(r"^.*】", "", re.split(r"[\s　|｜]+", t)[-1])
+def _own_date(x):
+    m = re.match(r"(\d+)/(\d+)/(\d+)", (x.get("資訊") or {}).get("開標日期", ""))
+    try: return datetime.date(int(m[1]) + 1911, int(m[2]), int(m[3])) if m else None
+    except ValueError: return None
+def same_house(x, r):
+    """公開清單這一場是不是這一戶。縣市、門牌、樓層分戶都要相同；來源沒寫清楚門牌時，開標日和拍次都和自己的一樣才算"""
+    city = COURT_CITY.get(r["court"], r["court"][:2])
+    if x["區域"][:2] not in city: return False
+    if "持分" in r["addr"] and "持分" not in _own_addr(x) + (x.get("地址") or ""): return False   # 同門牌的持分拍賣是另一案
+    inf = x.get("資訊") or {}
+    agree = _own_date(x) == r["date"] and inf.get("拍次", "") == re.sub(r"拍", "", r["round"])
+    a, b = _unit(_own_addr(x)), _unit(r["addr"])
+    if not a or not b: return agree
+    if a != b: return False
+    mine, his = re.sub(r"[金法]$", "", _suffix(inf.get("案號", ""))), re.sub(r"[金法]$", "", r["name"].split("_")[-1])
+    if re.match(r"[一-鿿]{1,3}\d{3,}", mine) and re.match(r"[一-鿿]{1,3}\d{3,}", his) and mine != his: return agree   # 同一戶但案號不同：場次和自己的一樣才算
+    return True
 
 def apply(items, rows=None, today=None):
     """校正 items；回傳 (items, 統計)。拍定／承受／撤回的物件移除；停拍保留並標註；流標且無新日期者標註待公告。"""
@@ -74,7 +103,7 @@ def apply(items, rows=None, today=None):
     for x in items:
         inf = x.setdefault("資訊", {})
         dist = _district(x["區域"]); raw = _suffix(inf.get("案號", "")); suf = re.sub(r"[金法]$", "", raw)
-        title = re.sub(r"[\s　]", "", x["地址"])
+        title = re.sub(r"[\s　]", "", x["地址"] + "|" + inf.get("完整地址", ""))
         cands = []
         if suf and not suf.startswith("國"):
             cs = by_suf.get(raw, []) or by_suf.get(suf, [])
@@ -83,7 +112,7 @@ def apply(items, rows=None, today=None):
         if not cands and dist:
             pool = [r for k3, rs in rows_by_dist.items() if k3.startswith(dist[:3]) for r in rs]   # 2026-11-26「平鎮」「新市」這類區名只有兩字時也要對得到「平鎮區」
             cands = [r for r in pool if r["addr"].startswith(dist) and (c := core(r["addr"])) and len(c) >= 5 and c in title]
-        if cands and _floor(x["地址"]): cands = [r for r in cands if _floor(r["addr"]) is None or _floor(r["addr"]) == _floor(x["地址"])]   # 同門牌不同樓層是不同物件，不可互相套用價格
+        cands = [r for r in cands if same_house(x, r)]
         if not cands:
             stat["unmatched"] += 1; stat.setdefault("ids", []).append(x["編號"])
             m = re.match(r"(\d+)/(\d+)/(\d+)", inf.get("開標日期", ""))
@@ -108,6 +137,9 @@ def apply(items, rows=None, today=None):
                     tp = re.match(r"[\d.]+", inf.get("總登記坪數", ""))
                     if tp and float(tp.group(0)) > 0: inf["每坪單價"] = f"{float(bv.group(0)) / float(tp.group(0)):.2f}萬/坪"
             x["狀態"] = "待標中"; stat["updated"] += 1; kept.append(x); continue
+        od = _own_date(x)
+        if od and od >= today and od > last["date"]:   # 12/07：清單是上一場的結果，自己的公告已有更新的場次 → 保留自己的，不標流標、不移除
+            stat["newer"] = stat.get("newer", 0) + 1; kept.append(x); continue
         if st in ("得標", "拍定", "承受") or st.startswith("撤"):
             stat["removed"] += 1   # 已拍定或撤回：不再顯示（11/19 Anna：拍定直接下架）
             stat.setdefault("sold", {})[x["編號"]] = {"status": "撤回" if st.startswith("撤") else ("承受" if st == "承受" else "拍定"), "date": f"{last['date'].year - 1911}/{last['date'].month}/{last['date'].day}", "win": last.get("win", "")}

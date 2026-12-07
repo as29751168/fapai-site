@@ -80,7 +80,7 @@ def addr_tail(full):
 def unit_key(full):
     """2026-12-07：完整門牌（含樓層、之號），去掉縣市前的空白、總樓層 <23>。同一棟不同樓層是不同物件"""
     a = norm(full).replace("臺", "台").replace("之", "-")
-    return re.sub(r"[^0-9A-Za-z一-鿿-]", "", a)
+    return re.sub(r"[^0-9A-Za-z一-鿿,-]", "", a.replace("，", ",").replace("、", ","))
 
 def same_unit(c, x):
     """兩筆是不是同一戶：編號相同，或完整門牌（含樓層）一字不差。HW198692（不點交）曾被同棟 3 樓的筆錄蓋成點交"""
@@ -151,7 +151,7 @@ def to_item(c):
     full = re.sub(r"<[^>]*>", "", c.get("FULL_ADDRESS") or "")
     city = full[:2]; m = re.search(r"[市縣](.{1,3}?[區鄉鎮市])", full); dist = m.group(1) if m else ""
     rnd = NUM.get((re.search(r"第(.)拍", c.get("BID_COUNT") or "") or [0, ""])[1], 0)
-    price = c.get("TOTAL_PRICE") or ""
+    price = c.get("totalPrice") or c.get("TOTAL_PRICE") or ""   # 12/07：TOTAL_PRICE 無條件進位（599.9→600），totalPrice 才是公告底價
     try: pv = float(price)
     except Exception: pv = 0
     ptxt = (f"{pv:g}" + "萬") if pv else ""
