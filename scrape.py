@@ -152,6 +152,16 @@ if __name__ == "__main__":
             print("開標結果（透明房訊）", len(res), "筆")
     except Exception as e:
         print("公開資料校正失敗（略過）：", e)
+    # 2026-12-08：公告應買已被買走，透明房訊常沒更新（大聯邦一期 10/22 拍定，12 月還寫應買中）→ 以司法院拍定結果為準下架（tools/ying_check.py 每天查）
+    try: CS = json.load(open("data/court_sold.json", encoding="utf-8"))
+    except Exception: CS = {}
+    gone = {x["編號"] for x in data["104"] if x["編號"] in CS and (x.get("資訊") or {}).get("應買截止") == CS[x["編號"]]["end"]}
+    if gone:
+        data["104"] = [x for x in data["104"] if x["編號"] not in gone]
+        try: sold = json.load(open("data/sold.json", encoding="utf-8"))
+        except Exception: sold = {}
+        sold.update({k: {"status": "拍定", "date": CS[k]["date"], "win": CS[k]["win"]} for k in gone}); json.dump(sold, open("data/sold.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("司法院查到應買已拍定，下架：", sorted(gone))
     def _od(x):
         m = re.fullmatch(r"(\d+)/(\d+)/(\d+)", (x.get("資訊") or {}).get("開標日期", "") or (x.get("資訊") or {}).get("上次開標日期", ""))
         try: return datetime.date(int(m[1]) + 1911, int(m[2]), int(m[3])) if m else None
