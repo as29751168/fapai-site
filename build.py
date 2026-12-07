@@ -876,7 +876,7 @@ def page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre=""
 <footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>物件資料來源：透明房訊，每日更新（{e(UPDATED)}），實際拍賣內容請以法院公告為準。</footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
 
 DRAWER = ('<div id="dr"><div class="bk"></div><div class="pn"><button class="x" type="button" id="dx">×</button><div style="clear:both"></div>'
-          '<a href="/">首頁</a><a href="/list">物件列表</a><a href="/map">地圖找法拍屋</a><a href="/new">本週新增</a><a href="/round3">第三拍・最後底價</a><a href="/delivery">點交物件</a><a href="/results">得標記錄</a><a href="/list#areas">各區法拍屋</a><a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a href="/member#ask">委託代標留言</a><a href="/fees">服務與收費</a><a href="/#faq">常見問題</a><a href="/learn">法拍小教室</a><a href="/topic">法拍知識問答</a><a href="/cases">成交案例</a>'
+          '<a href="/">首頁</a><a href="/list">物件列表</a><a href="/map">地圖找法拍屋</a><a href="/new">本週新增</a><a href="/round3">第三拍・最後底價</a><a href="/delivery">點交物件</a><a href="/results">得標行情</a><a href="/list#areas">各區法拍屋</a><a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a href="/member#ask">委託代標留言</a><a href="/fees">服務與收費</a><a href="/#faq">常見問題</a><a href="/learn">法拍小教室</a><a href="/topic">法拍知識問答</a><a href="/cases">成交案例</a>'
           f'<a href="{LINKS["LINE 社群"]}" target="_blank" rel="noopener">加入 LINE 社群</a><a href="{LINKS["粉絲專頁"]}" target="_blank" rel="noopener">粉絲專頁</a></div></div>'
           '<script>(function(){var d=document.getElementById("dr");function t(v){d.classList.toggle("on",v)}document.getElementById("mb").onclick=function(){t(true)};document.getElementById("dx").onclick=function(){t(false)};d.querySelector(".bk").onclick=function(){t(false)};d.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){t(false)})})})()</script>')
 
@@ -2224,7 +2224,7 @@ def city_page(slug_, short, prefixes, kw, scope):
             + (lambda cc: f'<section class="box areas"><h2>依類型找{e(short)}法拍屋</h2>' + "".join(f'<a href="/{cc[0]}-{t[0]}">{e(short + t[1])}法拍屋（{len(type_items(cc, t[2]))}）</a>' for t in TYPES if len(type_items(cc, t[2])) >= 3) + '</section>')(next(c for c in CITIES if c[0] == slug_))
             +
             f'<h2 class="sec">{e(kw)}物件列表（第三拍以上優先）</h2><div class="grid">{"".join(card(x) for x in ph_first(xs))}</div>'
-            f'<section class="box" id="faq"><h2>{e(kw)}常見問題</h2>{fh}</section>'
+            f'{RES.top_box(e, short + "法拍得標結果", prefixes[0], True) if len(prefixes) == 1 else ""}<section class="box" id="faq"><h2>{e(kw)}常見問題</h2>{fh}</section>'
             f'<section class="box areas"><h2>其他地區</h2>{others}</section>' + know_box() + contact_box())
     ld = [ORG,
           {"@context": "https://schema.org", "@type": "CollectionPage", "name": kw, "url": f"{SITE}/{slug_}", "description": desc, "inLanguage": "zh-TW", "dateModified": _modmax(xs)},
@@ -2325,7 +2325,7 @@ def gone_page(k, v):
     addr, area = clean(v.get("addr", "")), (v.get("area", "").split("-")[0])
     x = {"編號": k, "地址": addr, "區域": v.get("area", ""), "類型": v.get("type", ""), "價格": v.get("ptxt", ""), "資訊": {"社區/大樓": v.get("comm") or next((g["name"] for g in community_groups().values() if (k, v) in g["past"]), "")}}
     sd = SOLD.get(k) or {}
-    rr = RES.for_gone(v)   # 12/07 得標記錄：完整門牌與開標日都相同才用
+    rr = RES.for_gone(k, v)   # 12/07 得標記錄：完整門牌與開標日都相同才用
     if rr and sd.get("status", "拍定") == "拍定": sd = {"status": "拍定", "date": sd.get("date") or RES.roc(rr["date"]), "win": sd.get("win") or RES.wan(rr["win"])}
     else: rr = None
     st = sd.get("status", "")
@@ -2346,6 +2346,11 @@ def gone_page(k, v):
             f'<section class="box"><p class="note" style="font-weight:600">本件已結束</p><h1>{e(addr)}（{e(tag)}）</h1><p>{e(reason)}下面是同社區與附近正在待拍的物件。</p>{rows}'
             f'<p><a class="btn line" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">LINE 詢問</a> <a class="btn" href="tel:0918313888">電話洽詢</a> <a class="btn" href="{al}">看{e(an)}待拍物件</a></p></section>'
             + (related_box(x, comm, area) if al.startswith("/area/") else re.sub(r'<a href="/area/' + re.escape(slug(area)) + r'">[^<]*</a>', "", related_box(x, comm, area))))
+    if rr and k in RES.TOP:   # 12/07 社區得標結果：標題、第一段直接回答得標價；網址不變
+        t = RES.top_name(rr); p, m = RES.lead(e, rr, RES.market(rr))
+        body = re.sub(r"<h1>.*?</h1><p>.*?</p>", lambda _: f"<h1>{e(t)}</h1><p>{e(p)}</p>{m}<p>資料來源是透明房訊整理的法院開標結果，以法院公告為準。</p>", body, count=1, flags=re.S)
+        body += ('<section class="box">' + AB_CSS + f"<h2>{e(rr['comm'])}下次開拍，通知我</h2><p>加 LINE@ 傳社區名，有新的拍賣公告就通知您。</p>" + line_btn("下次開拍通知我", f"訂閱 {rr['comm']}", "sub-comm") + "</section>" + RES.top_box(e, "其他社區得標結果", hub=True))
+        return page(f"{t}｜{NAME}", p[:150], f"/h/{k}", body).replace("</body>", AB_JS + "</body>", 1)
     name = f"{comm}法拍屋｜{addr}" if comm else f"{addr}法拍屋"
     return page(f"{name}（{tag}）｜{NAME}", f"{name}：本件已結束。{reason}可查看{comm or area}其他待拍法拍屋。", f"/h/{k}", body)
 

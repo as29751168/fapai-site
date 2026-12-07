@@ -168,7 +168,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
       f'<div class="chips" role="group" aria-label="選縣市"><button aria-pressed="true" data-c="">全部 {len(soon)}</button>'
       + "".join(f'<button aria-pressed="false" data-c="{c}">{c} {cnt[c]}</button>' for c in TW) + '</div></div>'
       f'<div class="board" id="board">{board}</div>'
-      f'<p class="more"><a id="soonall" data-n="{len(soon)}" href="/list?c={",".join(TW)}&d=3-14&ph=1">看全部雙北桃園 3～14 天內開標 →</a></p>'
+      f'<p class="more"><a id="soonall" data-n="{len(soon)}" href="/list?c={",".join(TW)}&d=3-14&ph=1">看全部雙北桃園 3～14 天內開標 →</a></p><p class="more"><a href="/results">看法拍得標行情：最近標多少、幾人投標 →</a></p>'
       + '<div style="text-align:center">' + SHP.replace("%T%", f"台北、新北、桃園 3～14 天內開標法拍 {len(soon)} 件｜104法拍網 Pitt &amp; Anna").replace("%U%", "/list?c=" + ",".join(TW) + f"&amp;d=3-14&amp;ph=1&amp;n={len(soon)}" + (f"&amp;f={soon[0][1]['編號']}" if soon else "")) + '</div>'
       '</div></section>'
       '<section class="sec"><div class="wrap duo"><img src="/home/assets/pitt_anna.webp" alt="Pitt 與 Anna（Q 版）">'
