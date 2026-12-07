@@ -876,7 +876,7 @@ def page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre=""
 <footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>物件資料來源：透明房訊，每日更新（{e(UPDATED)}），實際拍賣內容請以法院公告為準。</footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
 
 DRAWER = ('<div id="dr"><div class="bk"></div><div class="pn"><button class="x" type="button" id="dx">×</button><div style="clear:both"></div>'
-          '<a href="/">首頁</a><a href="/list">物件列表</a><a href="/map">地圖找法拍屋</a><a href="/new">本週新增</a><a href="/round3">第三拍・最後底價</a><a href="/delivery">點交物件</a><a href="/list#areas">各區法拍屋</a><a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a href="/member#ask">委託代標留言</a><a href="/fees">服務與收費</a><a href="/#faq">常見問題</a><a href="/learn">法拍小教室</a><a href="/topic">法拍知識問答</a><a href="/cases">成交案例</a>'
+          '<a href="/">首頁</a><a href="/list">物件列表</a><a href="/map">地圖找法拍屋</a><a href="/new">本週新增</a><a href="/round3">第三拍・最後底價</a><a href="/delivery">點交物件</a><a href="/results">得標記錄</a><a href="/list#areas">各區法拍屋</a><a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a href="/member#ask">委託代標留言</a><a href="/fees">服務與收費</a><a href="/#faq">常見問題</a><a href="/learn">法拍小教室</a><a href="/topic">法拍知識問答</a><a href="/cases">成交案例</a>'
           f'<a href="{LINKS["LINE 社群"]}" target="_blank" rel="noopener">加入 LINE 社群</a><a href="{LINKS["粉絲專頁"]}" target="_blank" rel="noopener">粉絲專頁</a></div></div>'
           '<script>(function(){var d=document.getElementById("dr");function t(v){d.classList.toggle("on",v)}document.getElementById("mb").onclick=function(){t(true)};document.getElementById("dx").onclick=function(){t(false)};d.querySelector(".bk").onclick=function(){t(false)};d.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){t(false)})})})()</script>')
 
@@ -1072,7 +1072,7 @@ def community_page(key, g):
     links = "".join(f'<a href="/area/{slug(a)}">{e(a)}法拍屋</a>' for a in areas) + (f'<a href="/{cc[0]}">{e(cc[3])}</a>' if cc else "")
     body = (f'<nav class="bc"><a href="/">首頁</a> › ' + (f'<a href="/{cc[0]}">{e(cc[3])}</a> › ' if cc else "") + f'{e(name)}法拍屋</nav>'
             f'<h1>{e(name)}法拍屋｜{e(a0)}（{len(cur)}件）</h1><p>{e(intro)}</p>'
-            + (f'<h2>{e(name)}法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(cur))}</div>' if cur else "") + vsec + psec
+            + (f'<h2>{e(name)}法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(cur))}</div>' if cur else "") + RES.comm_box(e, name, areas) + vsec + psec
             + faq_html(list_faq(name + "法拍屋", cur)) + f'<section class="box areas"><h2>附近法拍屋</h2>{links}</section>' + contact_box())
     desc = intro[:150]
     ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{name}法拍屋", "url": f"{SITE}/c/{slug(key)}", "description": desc, "inLanguage": "zh-TW", "dateModified": _modmax(cur)},
@@ -2316,6 +2316,8 @@ def about_page():
 try: SOLD = json.load(open("data/sold.json", encoding="utf-8"))   # 透明房訊開標結果：拍定／承受／撤回
 except Exception: SOLD = {}
 
+import results_page as RES
+RES.R = RES.load()   # 12/07 每週得標記錄（透明房訊）
 def gone_page(k, v):
     """2026-12-04 結案紀錄頁（只放 HW＝透明房訊資料）：頁首「本件已結束」＋結束原因（有開標結果才寫），同社區／同區待拍案。
     首頁、列表不放；收錄並進 sitemap。標題、摘要不放凶宅字樣"""
@@ -2323,11 +2325,14 @@ def gone_page(k, v):
     addr, area = clean(v.get("addr", "")), (v.get("area", "").split("-")[0])
     x = {"編號": k, "地址": addr, "區域": v.get("area", ""), "類型": v.get("type", ""), "價格": v.get("ptxt", ""), "資訊": {"社區/大樓": v.get("comm") or next((g["name"] for g in community_groups().values() if (k, v) in g["past"]), "")}}
     sd = SOLD.get(k) or {}
+    rr = RES.for_gone(v)   # 12/07 得標記錄：完整門牌與開標日都相同才用
+    if rr and sd.get("status", "拍定") == "拍定": sd = {"status": "拍定", "date": sd.get("date") or RES.roc(rr["date"]), "win": sd.get("win") or RES.wan(rr["win"])}
+    else: rr = None
     st = sd.get("status", "")
     win = str(sd.get("win") or "").strip()   # 12/05 Anna：得標不用拿掉，顯示得標金額（客人也會查）
     reason = (f"依透明房訊開標結果，本件已於 {sd.get('date', '')} {st}" + (f"，拍定金額 {win}" if win else "") + "。" if st else "本件已不在待拍名單。") + "實際結果以法院公告為準。"
-    rows = kv([("案名／地址", addr), ("地區", area), ("結束原因", st), ("拍定金額", win), ("最後拍次", ("第%s拍" % v["rd"]) if v.get("rd") else ""), ("最後開標日期", v.get("date", "")),
-               ("最後底價", re.sub(r"^售", "", v.get("ptxt", ""))), ("從待拍名單移除", v.get("gone", ""))])
+    rows = kv([("案名／地址", addr), ("地區", area), ("結束原因", st), ("拍定金額", win), ("投標人數", f'{rr["n"]} 人' if rr and rr["n"] else ""), ("和底價相比", RES.up(rr) if rr else ""), ("最後拍次", ("第%s拍" % v["rd"]) if v.get("rd") else ""), ("最後開標日期", v.get("date", "")),
+               ("最後底價", RES.wan(rr["base"]) if rr else re.sub(r"^售", "", v.get("ptxt", ""))), ("從待拍名單移除", v.get("gone", ""))])
     comm = _comm(x)
     if not comm:   # 來源欄常沒有社區名，改從案名的【】取；排除「頂加」「捷運」「店面」這類不是社區名的字
         m = re.search(r"【([^】]{2,12})】", addr)
@@ -2979,6 +2984,7 @@ if __name__ == "__main__":
                     write(f"site/{c[0]}-{t[0]}.html", type_page(c, t)); urls.append((f"/{c[0]}-{t[0]}", 0.8))
     write("site/new.html", week_new_page()); urls.append(("/new", 0.8))
     write("site/round3.html", round3_page()); urls.append(("/round3", 0.8))
+    urls += RES.pages(globals())
     shutil.rmtree("site/urban", ignore_errors=True)
     urls += [(u, 0.8) for u, n in urban_pages()]   # 2026-12-03 都更危老潛力專區
     write("site/delivery.html", delivery_page()); urls.append(("/delivery", 0.8))
