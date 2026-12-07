@@ -1701,7 +1701,13 @@ def detail_page(x):
     cc = city_of(x)
     _sub = ""   # 12/05 Anna：H1 下面又一行幾乎一樣的案名，拿掉
     _cd = countdown(x)
-    _cdq = ('<div class="ask"><span class="t">' + ("截止" if is_ying(x) else "開標") + '前傳案名，我們當天回覆風險重點</span>' + line_btn("傳案名", _short_name(x) + chr(10) + SITE + "/h/" + x["編號"], "countdown", hint=COPY_HINT) + "</div>") if (_cd and _open_date(x) and not is_ying(x)) else ""
+    # 2026-12-07 學 OSE 引導：先問客人心裡的問題（依這件公告的點交欄、底價），點了跳到答案，最後只請他傳案名
+    _dj = deliver_of({"資訊": {"筆錄": notes}}); _p0 = re.sub(r"^售", "", x["價格"])
+    _q1 = {"不點交": "公告寫不點交，裡面的人怎麼處理？", "點交": "公告寫點交，有沒有例外？"}.get(_dj, "" if not notes else "公告寫部分點交，哪些地方不點交？" if re.search(r"點交情形→[^●]*部[分份]", notes) else "公告點交欄寫「詳如備註」，到底點不點交？" if re.search(r"點交情形→[^●]*(備註|使用情形)", notes) else "這間到底點不點交？")
+    _qs = ([("點交", _q1, "#key" if "點交" in plain_box(x) else "#notes")] if _q1 else []) + [("資金", "要準備多少自備款？", "#tools")] + ([("出價", f"底價 {_p0}，附近最近標多少？", "/results" + (f"?c={urllib.parse.quote(area_of(x)[:2])}" if area_of(x)[:2] in ("台北", "新北", "桃園", "台中") else ""))] if area_of(x)[:2] in ("台北", "新北", "桃園", "台中") else [])
+    _cdq = ("<style>.aq{border:1px solid #cfe9d8;background:#f1faf4;border-radius:12px;padding:14px;margin:14px 0}.aq h2{font-size:18px!important;margin:0 0 6px!important;padding:0!important;border:0!important}.aq h2:before{display:none}.aq .aqi{background:none!important;display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #d7eadd;color:#18354b;text-decoration:none;font-weight:700;font-size:16px;line-height:1.5}.aq .aqi span{flex:0 0 auto;background:#18354b;color:#fff;border-radius:6px;padding:1px 8px;font-size:14px}.aq .aqi:after{content:'›';margin-left:auto;font-size:22px}.aq .st{margin:10px 0;font-size:15px;line-height:1.7;color:#3a4c58}.aq .btn{margin:0;width:100%;text-align:center;border-radius:999px;font-weight:700}</style>"
+            '<div class="aq"><h2>這間，你可能想先問</h2>' + "".join(f'<a class="aqi" href="{u}"><span>{t}</span>{e(h)}</a>' for t, h, u in _qs) + f'<p class="st">傳案名 → 我們回你風險重點 → 你再決定要不要{"承買" if is_ying(x) else "標"}</p>'
+            + line_btn("傳案名問這間", _short_name(x) + chr(10) + SITE + "/h/" + x["編號"], "countdown", hint=COPY_HINT) + "</div>") if live(x) else ""
     if _cd and inf.get("開標日期"): tags = tags.replace(f'<span class="tag">開標 {e(inf["開標日期"])}</span>', "")
     _hs = haunt_status(x)[0]
     _key = plain_box(x) + rp_html(x)

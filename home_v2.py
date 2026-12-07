@@ -132,6 +132,45 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
             f'<style>{CSS}</style>' + "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in ld) + '<link rel="alternate" type="application/rss+xml" title="最新法拍物件｜Pitt &amp; Anna 104法拍網團隊" href="https://tomin104.com/feed.xml"></head><body>'
             )
 
+    # 2026-12-07 Anna 要學 OSE 的引導技巧：先說出客人的煩惱 → 答案 → 真實數字 → 放心 → 三步開始 → 只請他做一件小事。文字、數字都是自己的
+    def q(tag, h, p, u, l): return f'<a class="gq" href="{u}"><span class="gt">{tag}</span><h3>{h}</h3><p>{p}</p><b>{l} →</b></a>'
+    try: hist, win = json.load(open("data/win_hist.json", encoding="utf-8"))["HW178840"], next(w for w in json.load(open("data/win_records.json", encoding="utf-8")) if w["comm"] == "秀山莊" and w["date"] == "2026-11-26")
+    except (FileNotFoundError, KeyError, StopIteration): hist, win = [], None
+    proof = ""
+    if win and len(hist) == 3:
+        top = hist[0][2]; n = lambda v: f"{v:,.1f}".rstrip("0").rstrip(".")
+        bar = lambda t, v, z, c="": f'<div class="gb {c}"><span>{t}</span><i style="width:{v / top * 100:.0f}%"></i><b>{n(v)} 萬</b><em>{z}</em></div>'
+        proof = (f'<section class="sec gs"><div class="wrap"><span class="gt">真實開標結果</span><h2 class="hand">同一間房，每一拍差多少？</h2><p class="lead">淡水秀山莊 3 樓，流標兩次，第三拍有人標走。</p><div class="gch">'
+                 + "".join(bar(f"第{'一二三'[i]}拍底價", h[2], "流標" if h[3] == "流標" else "這一拍賣出") for i, h in enumerate(hist)) + bar("得標價", win["win"], "115/11/26", "on")
+                 + f'</div><p class="gr">得標價比第一拍底價少 <b>{n(top - win["win"])} 萬</b></p><p class="gn">單一案件，不代表每件都會這樣；不是本團隊代標。資料來源：透明房訊整理的法院開標結果，以法院公告為準。</p>'
+                 '<p class="ga"><a class="g2" href="/results">查其他社區標多少 →</a></p></div></section>')
+    ck = lambda t: f"<li>{t}</li>"
+    step = lambda i, t, p: f'<li><i>{i}</i><div><h3>{t}</h3><p>{p}</p></div></li>'
+    fq = lambda a, b: f"<details><summary>{a}</summary><p>{b}</p></details>"
+    guide = ("""<style>.gt{display:inline-block;background:#e3eef8;color:#12324f;font-weight:700;font-size:14px;border-radius:6px;padding:2px 10px;margin-bottom:8px}.gqs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.gq{display:block;border:2px solid #12324f;border-radius:14px;padding:16px;text-decoration:none;background:#fff}.gq h3{margin:0 0 6px;font-size:20px;line-height:1.4;color:#12324f}.gq p{margin:0 0 8px;font-size:16px;color:#3d4955}.gq b{color:#12324f;font-size:16px}
+.gs{background:#12324f;color:#fff}.gs .lead{color:#c8d6e5}.gs .gt{background:#ffd84d}.gch{max-width:680px}.gb{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:2px 10px;margin:0 0 14px;font-size:16px}.gb span{grid-row:1/3}.gb i{height:16px;border-radius:4px;background:#7f9bb4}.gb b{font-size:18px}.gb em{font-style:normal;font-weight:400;font-size:14px;color:#c8d6e5;grid-column:2;margin-top:-4px}.gb.on i{background:#ffd84d}.gb.on b{color:#ffd84d;font-size:22px}
+.gr{font-size:20px;margin:6px 0}.gr b{font-size:30px;color:#ffd84d}.gn{font-size:14px;color:#c8d6e5;margin:0 0 14px;max-width:44em}.ga{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px}.g1,.g2{display:inline-flex;align-items:center;min-height:48px;border-radius:999px;padding:0 22px;font-size:17px;font-weight:700;text-decoration:none}.g1{background:#05803c;color:#fff}.g2{border:2px solid currentColor}
+.gck{list-style:none;margin:0 0 18px;padding:0}.gck li{position:relative;padding:6px 0 6px 34px;font-size:17px}.gck li:before{content:"✓";position:absolute;left:0;top:7px;width:24px;height:24px;border-radius:50%;background:#12324f;color:#fff;font-size:14px;font-weight:700;text-align:center;line-height:24px}
+.gst{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.gst li{display:flex;gap:12px;background:#fff;border:1px solid #cfd8e1;border-radius:14px;padding:16px}.gst i{flex:0 0 32px;height:32px;border-radius:50%;background:#12324f;color:#fff;font-style:normal;font-weight:700;text-align:center;line-height:32px}.gst h3{margin:2px 0 4px;font-size:19px}.gst p{margin:0;font-size:16px;color:#3d4955}
+.gf details{border-bottom:1px solid #cfd8e1}.gf summary{cursor:pointer;min-height:48px;padding:12px 0;font-size:17px;font-weight:700;color:#12324f}.gf details p{margin:0 0 14px;font-size:16px;color:#3d4955}.gw>summary{cursor:pointer;min-height:48px;padding:12px 20px;max-width:1180px;margin:0 auto;font-size:17px;font-weight:700;color:#12324f}.gw .sec{padding-top:8px}
+@media(max-width:900px){.gqs,.gst{grid-template-columns:1fr}.ytw{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory}.ytw>div{flex:0 0 84%;scroll-snap-align:start}}@media(max-width:520px){.board:not(.all) .tk:nth-of-type(n+6){display:none!important}}@media(min-width:521px){#tkmore{display:none}}#tkmore{display:block;width:100%;min-height:48px;margin-top:14px;border:2px solid #fff;border-radius:999px;background:transparent;color:#fff;font-size:17px;font-weight:700}</style>"""
+      '<section class="sec"><div class="wrap"><h2 class="hand">想買法拍，你卡在哪一題？</h2><p class="lead">點你最擔心的那一題，先看答案。</p><div class="gqs">'
+      + q("點交", "裡面還有人住，買了拿得到房子嗎？", "差在法院幫不幫你交屋。公告寫「如備註」，不等於不點交。", "/learn/delivery-or-not", "看怎麼分辨")
+      + q("資金", "除了底價，還要準備多少錢？", "還有保證金、尾款、稅費、代書費，投標前就要算好。", "/learn/auction-costs-after-winning", "看要準備哪些錢")
+      + q("時機", "現在標，還是等下一拍？", "等下去底價通常會再降，也可能先被別人標走。", "/learn/auction-rounds", "看每一拍差在哪")
+      + '</div></div></section>' + proof +
+      '<section class="sec"><div class="wrap duo"><img src="/home/assets/pitt_anna.webp" alt="Pitt 與 Anna（Q 版）"><div><span class="gt">我們是 Pitt &amp; Anna</span><h2 class="hand">你選喜歡的，我們來查</h2><ul class="gck">'
+      + ck("投標前：公告、筆錄、產權逐條看，風險先講清楚") + ck("出價前：總共要準備多少錢，一次算給你看") + ck("得標後：點交、過戶，一路處理到交屋") +
+      '</ul><div class="ppl"><a class="pp" href="/team/pitt"><b>黃先生 Pitt</b><p>產權調查、現場勘查、標價評估</p><span class="tel">0918-313-888</span></a>'
+      '<a class="pp" href="/team/anna"><b>林小姐 Anna</b><p>投標諮詢、委託流程、點交與交屋協助</p><span class="tel">0986-678-928</span></a></div></div></div></section>'
+      '<section class="sec" style="background:#fbfaf3"><div class="wrap"><h2 class="hand">怎麼開始？傳一個案名就好</h2><p class="lead">先問這間，再決定要不要委託。</p><ol class="gst">'
+      + step(1, "傳案名或地址", "看到喜歡的，貼到 LINE@ 給我們。") + step(2, "我們回你風險重點", "點交、產權、屋況，公告寫了什麼，用白話講。") + step(3, "你再決定", "想標再談委託；覺得不適合，就繼續看別間。") +
+      f'</ol><p class="ga"><a class="g1" href="{LINE}" target="_blank" rel="noopener">傳案名問這間</a><a class="g2" href="/list">我先看物件</a></p></div></section>'
+      '<section class="sec"><div class="wrap gf"><h2 class="hand">決定之前，大家會先問</h2>'
+      + fq("找你們代標要多少錢？", '服務費 2% 起，實際依案件報價，開立正式發票。<a href="/fees">看收費說明</a>') + fq("你們是合法公司嗎？", '是。財欣不動產管理顧問有限公司，統一編號 22857204；透明房訊品牌深耕法拍逾 40 年。<a href="/about">認識我們</a>')
+      + fq("委託你們就一定標得到嗎？", "不保證。我們負責查風險、算成本、協助投標，最後由開標結果決定。") + fq("不點交的房子你們處理嗎？", '可以處理。每件狀況不同，要先看公告和現場。<a href="/cases">看成交案例</a>')
+      + '</div></section>' + f'<details class="gw"><summary>看更多找我們的理由</summary>{WHY}</details>')
+
     city_cnt = {}
     for x in D["104"]:
         if x["區域"][:2] in ("金門", "澎湖", "連江"): continue   # 11/25 起離島不放
@@ -168,25 +207,17 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
       f'<div class="chips" role="group" aria-label="選縣市"><button aria-pressed="true" data-c="">全部 {len(soon)}</button>'
       + "".join(f'<button aria-pressed="false" data-c="{c}">{c} {cnt[c]}</button>' for c in TW) + '</div></div>'
       f'<div class="board" id="board">{board}</div>'
+      '<button type="button" id="tkmore" onclick="document.getElementById(&quot;board&quot;).classList.add(&quot;all&quot;);this.remove()">再看更多 3～14 天內開標</button>'
       f'<p class="more"><a id="soonall" data-n="{len(soon)}" href="/list?c={",".join(TW)}&d=3-14&ph=1">看全部雙北桃園 3～14 天內開標 →</a></p><p class="more"><a href="/results">法拍得標價查詢：最近標多少錢 →</a></p>'
       + '<div style="text-align:center">' + SHP.replace("%T%", f"台北、新北、桃園 3～14 天內開標法拍 {len(soon)} 件｜104法拍網 Pitt &amp; Anna").replace("%U%", "/list?c=" + ",".join(TW) + f"&amp;d=3-14&amp;ph=1&amp;n={len(soon)}" + (f"&amp;f={soon[0][1]['編號']}" if soon else "")) + '</div>'
       '</div></section>'
-      '<section class="sec"><div class="wrap duo"><img src="/home/assets/pitt_anna.webp" alt="Pitt 與 Anna（Q 版）">'
-      '<div><h2 class="hand">我們是 Pitt &amp; Anna</h2><p class="lead">夫妻雙人顧問。你只要決定喜不喜歡，公告、筆錄、點交、要準備多少錢，我們幫你拆清楚。</p>'
-      '<div class="ppl"><a class="pp" href="/team/pitt"><b>黃先生 Pitt</b><p>產權調查、現場勘查、標價評估</p><span class="tel">0918-313-888</span></a>'
-      '<a class="pp" href="/team/anna"><b>林小姐 Anna</b><p>投標諮詢、委託流程、點交與交屋協助</p><span class="tel">0986-678-928</span></a></div></div></div></section>'
-      + WHY + vsec +
-  '<section class="sec" style="background:#fbfaf3"><div class="wrap"><h2 class="hand">買法拍，最常卡在這三件事</h2><p class="lead">先看懂，再決定要不要標。</p><div class="notes">'
-      '<a class="note" href="/learn/delivery-or-not"><h3 class="hand">點交還是不點交？</h3><p>差在得標後法院幫不幫你把人請出去。公告的「使用情形」要看正本。</p><span>看說明 →</span></a>'
-      '<a class="note" href="/learn/auction-costs-after-winning"><h3 class="hand">總共要準備多少錢？</h3><p>底價之外，還有保證金、尾款、稅費、代書費。先算清楚再出價。</p><span>看說明 →</span></a>'
-      '<a class="note" href="/learn/auction-rounds"><h3 class="hand">第幾拍最划算？</h3><p>每流標一次底價通常再降，但等越久，被別人標走的機會也越高。</p><span>看說明 →</span></a>'
-      '</div></div></section>'
+      + guide + vsec +
       f'<section class="sec"><div class="wrap"><h2 class="hand">各縣市找物件</h2><p class="lead">全台 {total} 件，每天依透明房訊更新。</p><div class="cities">'
       + "".join(f'<a class="{"hot" if c in TW else ""}" href="/list?c={e(c)}">{e(c)}<b>{n}</b></a>' for c, n in cities) + '</div></div></section>'
       f'<section class="sec ask"><div class="wrap ask-in"><h2 class="hand">看到喜歡的？傳案名給我們</h2><a class="btn-line" href="{LINE}" target="_blank" rel="noopener">加入 LINE@ 問物件</a>'
       '<span>或直接打給 Anna <a href="tel:0986678928"><b>0986-678-928</b></a></span></div></section>'
       + FOOT + '<div class="cta"><a class="l" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a class="t" href="tel:0918313888">打電話</a></div>' +
-      '<script>document.querySelectorAll(".chips button").forEach(function(b){b.onclick=function(){var c=b.dataset.c;'
+      '<script>document.querySelectorAll(".chips button").forEach(function(b){b.onclick=function(){var c=b.dataset.c;document.getElementById("board").classList.add("all");var tm=document.getElementById("tkmore");if(tm)tm.remove();'
       'document.querySelectorAll(".chips button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});'
       'document.querySelectorAll("#board .tk").forEach(function(t){t.style.display=(!c||t.dataset.c===c)?"":"none"});'
       # 12/05 Anna：選了新北，「看全部」要跟著變成新北
