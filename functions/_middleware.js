@@ -21,6 +21,29 @@ async function countUtm(env, url, request) {
   } catch (e) {}
 }
 
+const PREVIEW = /facebookexternalhit|line-poker|twitterbot|telegrambot|whatsapp|slackbot|discordbot/i;
+export const TYPES = ["一樓", "公寓", "大樓", "透天"];
+// 標題只用查得到的字（縣市、地區、類型要真的在物件資料裡），避免有人亂改網址做出假標題
+export function shareTitle(q, pk) {
+  const list = k => (q.get(k) || "").split(",").filter(Boolean), all = Object.values(pk);
+  const cities = new Set(all.map(x => (x.c || "").slice(0, 2))), areas = new Set(all.map(x => x.c));
+  const c = list("c").filter(v => cities.has(v)), a = list("a").filter(v => areas.has(v)), y = list("y").filter(v => TYPES.includes(v)), kw = (q.get("q") || "").trim();
+  const place = a.length ? a.slice(0, 3).join("、") : c.length ? c.slice(0, 3).join("、") + (c.length > 3 ? "等" : "") : "全台";
+  let t = y.join("、");
+  if (kw.length >= 2 && kw.length <= 12 && !t.includes(kw) && !place.includes(kw) && (TYPES.includes(kw) || all.some(x => (x.n || "").includes(kw)))) t += kw;
+  const day = { "0-7": " 7天內開標", "3-14": " 3～14天內開標", "0-30": " 30天內開標" }[q.get("d")] || "";
+  return `${place}${day}${t}法拍 ${Number(q.get("n"))} 件｜104法拍網 Pitt & Anna`;
+}
+async function sharePreview(context, url) {
+  const [res, pj] = await Promise.all([context.next(), context.env.ASSETS.fetch(new URL("/pk.json", url))]);
+  const pk = await pj.json(), title = shareTitle(url.searchParams, pk), img = (pk[url.searchParams.get("f")] || {}).i;
+  const set = v => ({ element(el) { el.setAttribute("content", v); } }), drop = { element(el) { el.remove(); } };
+  let r = new HTMLRewriter().on('meta[property="og:title"]', set(title)).on('meta[property="og:url"]', set(url.toString()))
+    .on('meta[property="og:description"]', set("打開就是這份清單：照片、底價、拍次、開標日。金額與拍次以法院公告正本為準。"));
+  if (img) r = r.on('meta[property="og:image"]', set(img)).on('meta[property="og:image:width"]', drop).on('meta[property="og:image:height"]', drop);
+  return r.transform(res);
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   if (url.hostname === "www.tomin104.com") {
@@ -29,6 +52,10 @@ export async function onRequest(context) {
   }
   if (context.request.method === "GET" && url.searchParams.has("utm_source") && !url.pathname.startsWith("/api/")) {
     context.waitUntil(countUtm(context.env, url, context.request));   // 不等寫入，頁面照常回應
+  }
+  // 2026-12-07 列表分享（Anna 要把搜尋結果發給客戶）：LINE、FB 來抓預覽時，標題換成「台中透天法拍 56 件」、圖換成清單第一件實拍照。一般訪客與 Google 看到的頁面不變
+  if (PREVIEW.test(context.request.headers.get("User-Agent") || "") && /^\/list(\.html)?$/.test(url.pathname) && /^\d{1,4}$/.test(url.searchParams.get("n") || "")) {
+    try { return await sharePreview(context, url); } catch (e) {}
   }
   return context.next();
 }

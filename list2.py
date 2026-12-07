@@ -29,6 +29,9 @@ CSS = """<style>
 #l2dr label{display:inline-flex;align-items:center;gap:6px;border:1px solid #c9c2b2;border-radius:8px;padding:8px 10px;min-height:40px;font-size:15px;cursor:pointer}#l2dr label:has(input:checked){border-color:#1d3b53;background:#eef3f7;font-weight:700}
 #l2dr input[type=checkbox],#l2dr input[type=radio]{width:18px;height:18px}#l2dr select{height:44px;border:1px solid #c9c2b2;border-radius:8px;padding:0 8px;font-size:15px;width:100%}
 #l2dr .ft{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #eee}#l2dr .ft button{flex:1;height:48px;border-radius:8px;font-size:16px;font-weight:700}#l2dr .rs{background:#fff;border:1px solid #c9c2b2;color:#333}#l2dr .ap{background:#05a14b;border:0;color:#fff;flex:2!important}
+.l2pills .shl{background:#ffd84d;border-color:#ffd84d;color:#12324f;font-weight:700;min-height:44px;padding:6px 14px}
+#l2bar{position:fixed;left:0;right:0;top:0;z-index:19;display:flex;align-items:center;gap:8px;background:#12324f;color:#fff;padding:6px 12px;transition:top .25s}#l2bar[hidden]{display:none}#l2bar b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l2bar button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#ffd84d;color:#12324f;font-size:15px;font-weight:700}
+#l2sh{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}#l2sh[hidden]{display:none}#l2sh>div{background:#fff;color:#12324f;width:100%;max-width:420px;border-radius:14px 14px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px}#l2sh a,#l2sh button{min-height:48px;border:1px solid #c9c2b2;border-radius:8px;background:#fff;color:#12324f;font-size:16px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 </style>"""
 
 
@@ -43,7 +46,8 @@ def html_block(items, area_of, round_of):
     top = ('<div class="l2top"><select id="l2c" aria-label="縣市"><option value="">全台</option>' + "".join(f"<option>{e(c)}</option>" for c in cities)
            + '<option value="*" hidden>多個縣市</option></select><input id="l2q" type="search" enterkeyhint="search" placeholder="地址、社區、路名" aria-label="搜尋">'
            + '<button id="l2fb" type="button" aria-haspopup="dialog">篩選<span id="l2fn"></span></button></div><div class="l2pills" id="l2pl" aria-live="polite"></div>')
-    dr = ('<div id="l2dr" hidden role="dialog" aria-modal="true" aria-label="篩選條件"><div class="pn"><div class="hd2">篩選條件<button type="button" id="l2x" aria-label="關閉">×</button></div><div class="bd">'
+    dr = ('<div id="l2bar" hidden><b id="l2bt"></b><button type="button" id="l2bb">分享清單</button></div><div id="l2sh" hidden role="dialog" aria-label="分享這份清單"><div><b>分享這份清單</b><a id="l2sl" target="_blank" rel="noopener">LINE 分享</a><button type="button" id="l2sc">複製連結</button><button type="button" id="l2sx">取消</button></div></div>'
+          '<div id="l2dr" hidden role="dialog" aria-modal="true" aria-label="篩選條件"><div class="pn"><div class="hd2">篩選條件<button type="button" id="l2x" aria-label="關閉">×</button></div><div class="bd">'
           + fs("縣市（可複選）", "".join(cb("c", c, c) for c in cities))
           + '<fieldset id="l2af"><legend>地區（可複選，先選縣市）</legend><div class="ops" id="l2ao"></div></fieldset>'
           + fs("類型（可複選）", "".join(cb("y", t, t) for t in types))
@@ -76,7 +80,7 @@ function ok(c,S,skip){var D=c.dataset;
  if(S.z){var z=rng(S.z),w=+D.z;if(!D.z||!(w>=z[0]&&w<z[1]))return false}
  if(S.d){var dd=rng(S.d),k=+D.d;if(!(k>=today(dd[0])&&k<=today(dd[1])))return false}
  if(S.q){var q=S.q.trim().split(/\s+/);if(!q.every(function(w){return D.t.indexOf(w)>-1}))return false}
- if(S.ph&&!c.querySelector('img'))return false;return true}
+ if(S.ph&&c.hasAttribute('data-n'))return false;return true}
 function count(S){var n=0;cards.forEach(function(c){if(ok(c,S))n++});return n}
 function qs(S){var o=[];K.forEach(function(k){var v=MULTI[k]?S[k].join(','):S[k];if(v)o.push(k+'='+encodeURIComponent(v).replace(/%2C/g,','))});return o.length?'?'+o.join('&'):''}
 var S=parse(),nk='ln:'+location.pathname+qs(S),shown=PER;try{shown=Math.max(PER,+sessionStorage.getItem(nk)||PER)}catch(e){}
@@ -89,6 +93,7 @@ function render(keep){var arr=S.s?cards.slice().sort(function(x,y){var X=x.datas
  var nf=S.a.length+S.y.length+S.r.length+S.j.length+(S.p?1:0)+(S.z?1:0)+(S.d?1:0)+(S.ph?1:0)+(S.s?1:0)+(S.c.length>1?1:0);$('l2fn').textContent=nf?'('+nf+')':'';
  var pl=$('l2pl');pl.innerHTML='';var sp=d.createElement('span');sp.className='n';sp.textContent='共 '+n+' 件';pl.appendChild(sp);
  function pill(t,f){var b=d.createElement('button');b.type='button';b.textContent=t+' ×';b.setAttribute('aria-label','移除 '+t);b.onclick=function(){f();shown=PER;render()};pl.appendChild(b)}
+ var sb=d.createElement('button');sb.type='button';sb.className='shl';sb.textContent='分享這份清單';sb.onclick=share;pl.appendChild(sb);N=n;$('l2bt').textContent=name()+' '+n+' 件';
  S.c.forEach(function(v){pill(v,function(){S.c=S.c.filter(function(x){return x!==v});S.a=S.a.filter(function(a){return S.c.indexOf(a.slice(0,2))>-1})})});
  S.a.forEach(function(v){pill(v,function(){S.a=S.a.filter(function(x){return x!==v})})});
  S.y.forEach(function(v){pill(v,function(){S.y=S.y.filter(function(x){return x!==v})})});
@@ -99,6 +104,18 @@ function render(keep){var arr=S.s?cards.slice().sort(function(x,y){var X=x.datas
  if(nf||S.c.length||S.q){var cl=d.createElement('button');cl.type='button';cl.className='clr';cl.textContent='全部清除';cl.onclick=function(){K.forEach(function(k){S[k]=MULTI[k]?[]:''});shown=PER;render()};pl.appendChild(cl)}
  var h=$('l2h');if(h){var dl=S.d?(LAB.d[S.d]||'').trim():'';h.innerHTML=(S.c.length?S.c.join('、')+' ':'全部')+(dl?dl+'開標 ':'')+'<mark>法拍屋</mark>'+(S.y.length?' '+S.y.join('、'):'')+'（'+n+' 件）'}
  if(!keep&&window.L2SCROLL)$('l2pl').scrollIntoView({block:'start'});window.L2SCROLL=1}
+// 12/07 Anna「要把這個搜尋頁發給客戶，沒有分享鍵」：網址帶完整條件＋utm；n、f 給 LINE 預覽用（functions/_middleware.js）
+var N=0;function name(){var a=S.a.length?S.a.slice(0,3).join('、'):S.c.length?S.c.slice(0,3).join('、')+(S.c.length>3?'等':''):'全台';
+ var t=S.y.join('、');if(S.q&&t.indexOf(S.q)<0&&a.indexOf(S.q)<0)t+=S.q;return a+(S.d&&LAB.d[S.d]?' '+LAB.d[S.d].trim().replace(/內?$/,'')+'內開標':'')+t+'法拍'}
+function shUrl(m){var f=[].filter.call(g.children,function(c){return c.style.display!=='none'})[0],q=qs(S);return location.origin+'/list'+(q?q+'&':'?')+'n='+N+(f?'&f='+f.getAttribute('href').split('/').pop():'')+'&utm_source=share&utm_medium='+m}
+function share(){var T=name()+' '+N+' 件｜104法拍網 Pitt & Anna';
+ if(navigator.share){navigator.share({title:T,text:T,url:shUrl('native')}).catch(function(){});return}
+ var w=$('l2sh');w.hidden=false;$('l2sl').href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(shUrl('line'))+'&text='+encodeURIComponent(T);
+ $('l2sc').textContent='複製連結';$('l2sc').onclick=function(){var u=T+'\n'+shUrl('copy'),b=this;try{navigator.clipboard.writeText(u).then(function(){b.textContent='已複製，貼給客人就好'},function(){prompt('複製這段文字',u)})}catch(e){prompt('複製這段文字',u)}};
+ w.onclick=function(ev){if(ev.target===w||ev.target.id==='l2sx')w.hidden=true}}
+$('l2bb').onclick=share;
+function bar(){var r=$('l2pl').getBoundingClientRect(),h=d.querySelector('header.top'),hh=h&&!h.classList.contains('hd-hide')?Math.max(0,h.getBoundingClientRect().bottom):0;$('l2bar').hidden=r.bottom>hh;$('l2bar').style.top=hh+'px'}
+addEventListener('scroll',function(){bar();clearTimeout(bar.t);bar.t=setTimeout(bar,320)},{passive:true});
 // 頂部縣市、搜尋
 $('l2c').onchange=function(){var v=this.value;if(v==='*')return;S.c=v?[v]:[];S.a=S.a.filter(function(a){return S.c.indexOf(a.slice(0,2))>-1});shown=PER;render()};
 var qt;$('l2q').addEventListener('input',function(){clearTimeout(qt);var v=this.value;qt=setTimeout(function(){S.q=v.trim();shown=PER;render(1)},350)});
