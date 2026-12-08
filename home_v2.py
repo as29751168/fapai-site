@@ -10,7 +10,7 @@ FB = "https://www.facebook.com/share/1CnLq9vuJd/?mibextid=wwXIfr"
 e = lambda s: html.escape(str(s or ""), quote=True)
 TW = ("台北", "新北", "桃園")
 
-def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(), YT_CSS="", YT_JS="", yt_card=None, WHY="", COVER=lambda u: u, DEALS=(), DEAL_NOTE="", CITY_URL={}, AREAS=(), CNAME=None, NEW=(), CUT=()):
+def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(), YT_CSS="", YT_JS="", yt_card=None, WHY="", COVER=lambda u: u, DEALS=(), DEAL_NOTE="", CITY_URL={}, AREAS=(), CNAME=None, NEW=(), CUT=(), WAIT=None):
     OLD_LD = list(OLD_LD)
 
     def open_date(x):
@@ -137,13 +137,29 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     try: hist, win = json.load(open("data/win_hist.json", encoding="utf-8"))["HW178840"], next(w for w in json.load(open("data/win_records.json", encoding="utf-8")) if w["comm"] == "秀山莊" and w["date"] == "2026-11-26")
     except (FileNotFoundError, KeyError, StopIteration): hist, win = [], None
     proof = ""
+    def more_cases():
+        if not WAIT or not (WAIT[0] or WAIT[1]): return ""
+        A, Bs, early, tot = WAIT; n = lambda v: f"{v:,.1f}".rstrip("0").rstrip("."); zh = "一二三四五"
+        h = ('<style>.gh{font-size:21px;margin:26px 0 4px;color:#ffd84d}.gp{font-size:16px;color:#c8d6e5;margin:0 0 6px;max-width:44em}.gl{list-style:none;margin:0 0 6px;padding:0;max-width:680px}.gl a{display:block;padding:12px 0;border-bottom:1px solid #3a5672;color:#fff;text-decoration:none;font-size:16px;line-height:1.6}.gl b{display:block;font-size:18px}.gl em{font-style:normal;font-weight:700;color:#ffd84d}.gs .g1{background:#05803c;color:#fff}</style>')
+        A4 = [t for t in A if t[3] == 4]; A = [t for t in A if t[3] != 4]
+        if A4:
+            h += ('<h3 class="gh">應買時沒買，第四拍反而買更貴</h3><p class="gp">第三拍流標後，法院會公告應買，可以用第三拍底價買。這幾間當時沒有人買，等到第四拍，得標價比應買價還高。</p><ul class="gl">' + "".join(
+                f'<li><a href="/h/{e(k)}"><b>{e(nm)}｜{e(d)}</b>應買價（第三拍底價）{n(hh[-2][2])} 萬，第四拍得標 <em>{n(w)} 萬</em>，多了 {n(w - hh[-2][2])} 萬（{e(dt)}）</a></li>' for k, nm, d, r, dt, hh, w in A4) + '</ul>')
+        if A:
+            h += '<h3 class="gh">等到下一拍，不一定比較便宜</h3><p class="gp">流標降價後才有人標，得標價反而比前一拍的底價還高。</p><ul class="gl">' + "".join(
+                f'<li><a href="/h/{e(k)}"><b>{e(nm)}｜{e(d)}</b>第{zh[r - 2]}拍底價 {n(hh[-2][2])} 萬沒人標，第{zh[r - 1]}拍得標 <em>{n(w)} 萬</em>，多了 {n(w - hh[-2][2])} 萬（{e(dt)}）</a></li>' for k, nm, d, r, dt, hh, w in A) + '</ul>'
+        if Bs:
+            h += ('<h3 class="gh">也不是每間都等得到第三拍</h3><p class="gp">' + (f'最近 {tot} 筆得標紀錄，有 {early} 筆在第一拍或第二拍就被標走。' if tot >= 30 and early else "這幾間在第一拍或第二拍就被標走。") + '</p><ul class="gl">' + "".join(
+                f'<li><a href="/h/{e(k)}"><b>{e(nm)}｜{e(d)}</b>第{zh[r - 1]}拍就有人標走，得標 <em>{n(w)} 萬</em>（{e(dt)}）</a></li>' for k, nm, d, r, dt, hh, w in Bs) + '</ul>')
+        return h + ('<p class="gr" style="font-size:19px;margin-top:20px">有喜歡的，不用等到第三拍。</p><p class="gp">把案名傳給我們，先幫你看公告、算總成本，評估這一拍適不適合進場。</p>'
+                    f'<p class="ga"><a class="g1" href="{LINE}" target="_blank" rel="noopener">傳案名，請我們評估</a></p><p class="gn">以上都是單一案件，不是本團隊代標；資料來源同上，以法院公告為準。</p>')
     if win and len(hist) == 3:
         top = hist[0][2]; n = lambda v: f"{v:,.1f}".rstrip("0").rstrip(".")
         bar = lambda t, v, z, c="": f'<div class="gb {c}"><span>{t}</span><i style="width:{v / top * 100:.0f}%"></i><b>{n(v)} 萬</b><em>{z}</em></div>'
         proof = (f'<section class="sec gs"><div class="wrap"><span class="gt">真實開標結果</span><h2 class="hand">同一間房，每一拍差多少？</h2><p class="lead">淡水秀山莊 3 樓，流標兩次，第三拍有人標走。</p><div class="gch">'
                  + "".join(bar(f"第{'一二三'[i]}拍底價", h[2], "流標" if h[3] == "流標" else "這一拍賣出") for i, h in enumerate(hist)) + bar("得標價", win["win"], "115/11/26", "on")
                  + f'</div><p class="gr">得標價比第一拍底價少 <b>{n(top - win["win"])} 萬</b></p><p class="gn">單一案件，不代表每件都會這樣；不是本團隊代標。資料來源：透明房訊整理的法院開標結果，以法院公告為準。</p>'
-                 '<p class="ga"><a class="g2" href="/results">查其他社區標多少 →</a></p></div></section>')
+                 + more_cases() + '<p class="ga"><a class="g2" href="/results">查其他社區標多少 →</a></p></div></section>')
     ck = lambda t: f"<li>{t}</li>"
     step = lambda i, t, p: f'<li><i>{i}</i><div><h3>{t}</h3><p>{p}</p></div></li>'
     fq = lambda a, b: f"<details><summary>{a}</summary><p>{b}</p></details>"

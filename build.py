@@ -3146,6 +3146,24 @@ if __name__ == "__main__":
     write_home()
     # 2026-11-27 Anna 說「推」：首頁換成 Pitt & Anna 版（和同業做出區隔）。舊首頁備份在 /home-old（不收錄），沿用它的 FAQ 等結構化資料
     import home_v2
+    def _wait_cases():
+        """12/08 Anna：多舉『不用等到第三拍』的真實案例。A＝第三拍以後得標，價格比前一拍底價還高；B＝第一、二拍就被標走。只用歷次紀錄完整的"""
+        A, Bs = [], []
+        for k, v in RES.SEEN.items():
+            if not (k.startswith("HW") and v.get("gone")) or k not in RES.HIST or k == "HW178840": continue
+            r = RES.for_gone(k, v)
+            if not r or not r.get("win"): continue
+            h = [x for x in RES.HIST[k] if x[3] != "停拍"]
+            _s = max([i for i, x in enumerate(h) if x[0] == 1] or [0]); h = h[_s:]   # 重新開拍過的，只看最近這一輪
+            if not h or h[-1][3] != "得標" or [x[0] for x in h] != list(range(1, len(h) + 1)) or r["win"] < h[-1][2]: continue
+            it = (k, r.get("comm") or re.sub(r"^..[縣市]", "", r["addr"]), RES.dname(r), len(h), RES.roc(r["date"]), h, r["win"])
+            if len(h) >= 3 and r["win"] > h[-2][2]: A.append(it)
+            elif len(h) <= 2: Bs.append(it)
+        key = lambda t: (0 if t[2][:2] in ("台北", "新北", "桃園") else 1, -t[6])
+        rr = [r for r in RES.R if r.get("round")]
+        return sorted(A, key=key)[:3], sorted(Bs, key=key)[:4], sum(1 for r in rr if r["round"] in ("第一拍", "第二拍")), len(rr)
+    try: _WAIT = _wait_cases()
+    except Exception as _e: print("等拍案例略過", _e); _WAIT = None
     _old = open("site/index.html", encoding="utf-8").read()
     write("site/home-old.html", _old.replace('<meta name="robots" content="index,follow,max-image-preview:large">', '<meta name="robots" content="noindex,follow">'))
     _ld = []
@@ -3156,7 +3174,7 @@ if __name__ == "__main__":
     _ld = [ORG] + _ld   # 2026-12-02 SEO：首頁也用同一個品牌實體（@id /#org），home_v2 會改用它
     home_v2.build(D, json.load(open("site/photos.json", encoding="utf-8")), write,
                   (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).date(), _ld, photos, photo_tier, SHP, CLICK_JS, VIDEOS, VIDEOS_KNOW, YT_CSS, YT_JS, yt_card, WHY=why_us_home(), COVER=cover_src, DEALS=[(deal_of(x), x) for x in deal_items()], DEAL_NOTE=DEAL_NOTE, CITY_URL={c[2][0]: "/" + c[0] for c in CITIES if len(c[2]) == 1},
-                  AREAS=[(a, f"/area/{slug(a)}", len(v)) for a, v in sorted(areas.items()) if a[:2] in ("台北", "新北", "桃園") and len(v) >= 2], CNAME=card_name, NEW=[x for x in ITEMS if x.get("狀態", "").startswith(OPEN_ST) and _within(x.get("新增日", ""))], CUT=changed_items())
+                  AREAS=[(a, f"/area/{slug(a)}", len(v)) for a, v in sorted(areas.items()) if a[:2] in ("台北", "新北", "桃園") and len(v) >= 2], CNAME=card_name, NEW=[x for x in ITEMS if x.get("狀態", "").startswith(OPEN_ST) and _within(x.get("新增日", ""))], CUT=changed_items(), WAIT=_WAIT)
     json.dump(COVER_NEED, open("data/cover_need.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     if len(WRITTEN_T) > 500:   # 不再使用的封面小圖清掉
         for _f in os.listdir("site/t"):
