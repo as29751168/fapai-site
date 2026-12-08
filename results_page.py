@@ -61,6 +61,8 @@ try: PHOTO = json.load(open("data/win_photo.json", encoding="utf-8"))   # 逐張
 except (FileNotFoundError, ValueError): PHOTO = {}
 try: HIST = json.load(open("data/win_hist.json", encoding="utf-8"))   # 透明房訊詳文的歷次拍賣（tools/win_parse.py）
 except (FileNotFoundError, ValueError): HIST = {}
+try: HIST.update(json.load(open("data/win_hist_extra.json", encoding="utf-8")))   # 12/08 人工補的歷次底價（win_parse 重跑不會蓋掉）
+except (FileNotFoundError, ValueError): pass
 RD, WI, PAGE = {}, {}, {}   # 歷次底價、最後一版資料、得標記錄 id → 已結束物件頁
 def keep(items):
     PAGE.update({r["id"]: k for k, v in SEEN.items() if k.startswith("HW") and v.get("gone") and (r := for_gone(k, v))})
@@ -112,6 +114,7 @@ w.sort(function(x,y){return k==="d"?y.dataset.d.localeCompare(x.dataset.d):(+y.d
 g.hidden=!!tab;if(s)s.hidden=!tab;m.hidden=w.length<=lim;m.textContent="看更多（還有 "+(w.length-lim)+" 件）";n.textContent=w.length?"共 "+w.length+" 件":"這個條件目前沒有資料";T.forEach(function(b,i){b.setAttribute("aria-selected",i===tab)});o.style.visibility=tab?"hidden":"";
 {var u=new URLSearchParams();if(tab)u.set("t","stop");if(c&&c.value)u.set("c",c.value);if(a&&a.value)u.set("a",a.value);if(k!=="d")u.set("s",k);if(lim>10)u.set("n",lim);u=u.toString();if(save)history.replaceState(history.state,"",location.pathname+(u?"?"+u:""));var z=d.getElementById("shp");if(z)z.dataset.u=location.pathname+(u?"?"+u:"")}}
 if(c){c.value=q.get("c")||"";D();a.value=q.get("a")||""}if(/^[wu]$/.test(q.get("s")||""))o.value=q.get("s");go(0);
+var hid=decodeURIComponent(location.hash.slice(1)),he=hid&&R.filter(function(e){return e.dataset.id===hid})[0];if(he){lim=R.length;go(0);if(he.tagName==="DETAILS")he.open=true;he.style.outline="3px solid #e2553b";setTimeout(function(){he.scrollIntoView({block:"center"})},300)}
 if(c){c.onchange=function(){D();lim=10;go(1)};a.onchange=function(){lim=10;go(1)}}o.onchange=function(){lim=10;go(1)};m.onclick=function(){lim+=10;go(1)};T.forEach(function(b,i){b.onclick=function(){tab=i;lim=10;go(1)}})})()</script>"""
 
 COURTS = {"台北市": "台北市", "新北市": "新北市", "新北法院": "新北市", "桃園法院": "桃園市"}
