@@ -11,9 +11,17 @@ _D = re.compile(r'<meta name="description" content="(.*?)">', re.S)
 _C = re.compile(r'<link rel="canonical" href="(.*?)">')
 _CARD = '<meta name="twitter:card" content="summary">'
 
+# 2026-12-08 負責人說「推」：標題結尾縮成自己的品牌「Pitt & Anna」（「104法拍網」是公司品牌，不單獨用，也不留在結尾佔字數）
+_SUF = "｜Pitt &amp; Anna 104法拍網團隊"
+_TT = re.compile(r'(<title>[^<]*?|<meta property="og:title" content="[^"]*?|<meta name="twitter:title" content="[^"]*?|<meta property="og:image:alt" content="[^"]*?)' + re.escape(_SUF) + r'(</title>|">)')
+
+def short_title(h):
+    return _TT.sub(lambda m: m.group(1) + "｜Pitt &amp; Anna" + m.group(2), h)
+
 def polish_html(h):
     """回傳 (新內容, 補了分享圖嗎, 補了結構化資料嗎)"""
     if "<head" not in h or "</head>" not in h or 'http-equiv="refresh"' in h: return h, 0, 0
+    h = short_title(h)
     t = _T.search(h)
     if not t: return h, 0, 0
     title = t.group(1).strip(); a = b = 0
@@ -41,7 +49,7 @@ def run(root="site"):
             try: h = open(p, encoding="utf-8").read()
             except Exception: continue
             n, a, b = polish_html(h)
-            if a or b:
+            if n != h:
                 open(p, "w", encoding="utf-8", newline="").write(n); na += a; nb += b
     print("收尾補強：補分享圖", na, "頁、補結構化資料", nb, "頁")
     return na, nb
