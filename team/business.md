@@ -57,7 +57,7 @@
 
 ### team-content｜內容社群組
 
-- 管道：FB 粉專、FB 社團、LINE 官方帳號、LINE 社群、Google 商家。Instagram（已有帳號，帳號名稱待補）。TikTok 可能已有帳號（負責人確認中）。Dcard、新聞稿還沒開始。
+- 管道：FB 粉專、FB 社團、LINE 官方帳號、LINE 社群、Google 商家。Instagram（已有帳號，跟 FB 粉專連動）。TikTok 可能已有帳號（負責人確認中）。Dcard、新聞稿還沒開始。
 - 各案文案先用 /helper 的產文當底稿，再依管道改寫。
 - 必要聲明：經紀業名稱「財欣不動產」；資訊以法院公告為準。
 - 來源參數：照 `helper.py` 的 `UTM_SOURCES`；活動名稱是「案件編號_年月」。

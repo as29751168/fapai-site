@@ -13,7 +13,7 @@
 | 02 | YouTube | `02-youtube.md` | 影片組 | 頻道在跑；兩週拍片清單、腳本、廣告方案已備 | 一 |
 | 03 | Facebook | `03-facebook.md` | 廣告組 | 沒投廣告；四則廣告已備 | 一 |
 | 04 | 粉絲團代管 | `04-fanpage.md` | 內容社群組 | 粉專在跑；一週七則貼文、回覆範本已備 | 一 |
-| 05 | Instagram | `05-instagram.md` | 內容社群組 | 已有帳號（帳號名稱待補）；簡介與前九則已備 | 一 |
+| 05 | Instagram | `05-instagram.md` | 內容社群組 | 已有帳號，跟 FB 粉專連動；簡介與前九則已備 | 一 |
 | 06 | LINE LAP | `06-line-lap.md` | 廣告組 | 沒投；四則廣告、歡迎訊息稿已備 | 二 |
 | 07 | Yahoo | `07-yahoo.md` | 廣告組 | 沒投；素材沿用 Google | 三 |
 | 08 | Criteo | `08-criteo.md` | 廣告組 | 前提未到位（流量、追蹤碼、目錄） | 三 |
