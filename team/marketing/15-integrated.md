@@ -78,7 +78,7 @@
 | 13 Dcard | 09 那篇改成年輕人看得懂的版本，一樣署名。廣告一則用短版 | /learn/delivery-or-not | dcard／social／post；dcard_ads／cpc／ad1 |
 | 14 TikTok | 同一支短片 | /h/HW197793 | tiktok／social／video |
 | 15 整合行銷 | 就是這張表和上面的節奏 | 不對外 | — |
-| 16 ME 廣告 | 平台確認前只備短版 | /h/HW197793 | me_ads／cpc／ad1（暫定） |
+| 16 ME 廣告 | 原生動態廣告一則，用短版（先不花錢，只備稿） | /h/HW197793 | me_ads／cpc／ad1（暫定） |
 | 17 Taboola | 原生廣告一則，標題「法拍屋『點交』和『不點交』差在哪？」 | /learn/delivery-or-not | taboola／cpc／ad1 |
 | 刊登平台 | 物件說明第一行放代碼 HW197793，文案用 /helper 產文 | /h/HW197793 | 各平台代碼／listing／post |
 
