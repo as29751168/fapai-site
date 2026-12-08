@@ -80,10 +80,8 @@
 ### 6. 給每位創作者的專屬連結
 
 格式：`/learn/文章?utm_source=kol&utm_medium=influencer&utm_campaign=kol-代號_年月&utm_content=平台`
-
 例（第一位，代號 k01，2027 年 1 月，放在 YouTube 說明欄）：
 `https://tomin104.com/learn/delivery-or-not?utm_source=kol&utm_medium=influencer&utm_campaign=kol-k01_202701&utm_content=yt`
-
 代號用 k01、k02，不用創作者的名字。對照表只放在試算表，不進 repo。
 
 ## 四、每週固定工作
