@@ -71,7 +71,8 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     FOOT = ('<footer class="ft"><div class="wrap"><p><b>Pitt &amp; Anna 104法拍網團隊</b>｜你的法拍購屋夥伴</p>'
             '<p>黃先生 Pitt <a href="tel:0918313888">0918-313-888</a>　林小姐 Anna <a href="tel:0986678928">0986-678-928</a>　'
             f'<a href="{LINE}" target="_blank" rel="noopener">LINE@</a>　<a href="{YT}" target="_blank" rel="noopener">YouTube</a>　<a href="{FB}" target="_blank" rel="noopener">粉絲專頁</a></p>'
-            '<p class="ft-s">經紀業：財欣不動產管理顧問有限公司｜物件資料來源：透明房訊，每日更新；拍賣條件以法院公告為準，遇停拍、撤回、拍定即失效。</p></div></footer>')
+            '<p class="ft-s">經紀業：財欣不動產管理顧問有限公司｜物件資料來源：透明房訊，每日更新；拍賣條件以法院公告為準，遇停拍、撤回、拍定即失效。</p>'
+            '<p><a href="/privacy" style="display:inline-block;padding:10px 2px">隱私權說明</a></p></div></footer>')
     CSS = """
     *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#18222d;background:#fff;line-height:1.6}
     a{color:inherit}.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
