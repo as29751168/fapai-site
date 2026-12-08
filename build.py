@@ -1752,7 +1752,7 @@ def detail_page(x):
     _hot += sorted([y for y in ITEMS if _ok(y) and y not in _hot], key=lambda y: (-(round_of(y) >= 3), deliver_of(y) != "點交", date_key(y)))
     _hot = _hot[:8]
     _hotb = (f'<section class="box" id="hot2"><h2>{e(_cc)}精選法拍</h2><div class="hsr">' + "".join(
-        f'<a href="/h/{e(y["編號"])}"><img loading="lazy" src="{e((real_first(photos(y)) or [""])[0])}" alt=""><b>{e(re.sub("^售", "", y["價格"]))}</b><span>{e((area_of(y)[2:] or area_of(y)) + "｜" + y["類型"])}</span><small>第{e((y.get("資訊") or {}).get("拍次", ""))}拍｜{e((y.get("資訊") or {}).get("開標日期", ""))}</small></a>' for y in _hot)
+        f'<a href="/h/{e(y["編號"])}"><img loading="lazy" src="{e((real_first(photos(y)) or [""])[0])}" alt="{e(y.get("地址") or area_of(y))} 法拍屋照片"><b>{e(re.sub("^售", "", y["價格"]))}</b><span>{e((area_of(y)[2:] or area_of(y)) + "｜" + y["類型"])}</span><small>第{e((y.get("資訊") or {}).get("拍次", ""))}拍｜{e((y.get("資訊") or {}).get("開標日期", ""))}</small></a>' for y in _hot)
         + '</div></section>') if _hot else ""
     _mq = urllib.parse.quote(map_query(x))
     _mapb = (f'<div class="mapb"><iframe loading="lazy" title="{e(addr)} 位置" src="https://www.google.com/maps?q={_mq}&z=16&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>'
@@ -3090,3 +3090,6 @@ if __name__ == "__main__":
     json.dump(PHOTO_DEAD, open("data/photo_dead.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("照片全部失效：", len(PHOTO_DEAD), "件（清單 data/photo_dead.json）")
     print("og 圖尺寸：", len(OG_DIMS), "張（本次新查", OG_NEW[0], "）")
+    try:   # 2026-12-08 收尾補強：缺分享圖、缺結構化資料的頁面補齊（負責人同意這類小補強直接上線）
+        import polish; polish.run("site")
+    except Exception as _e: print("收尾補強沒跑成：", _e)
