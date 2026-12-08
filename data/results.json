@@ -1,8 +1,9 @@
 {
- "更新時間": "2026-12-07 17:55",
+ "更新時間": "2026-12-08 10:05",
  "來源": "透明房訊公開開標清單",
  "items": [
   {
+   "court": "台北市",
    "date": "115/12/01",
    "status": "撤回",
    "round": "3拍",
@@ -11,10 +12,10 @@
    "addr": "大安區信義路三段186號11樓",
    "base": "3981萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
    "date": "115/12/01",
    "status": "流標",
    "round": "1拍",
@@ -23,10 +24,10 @@
    "addr": "中山區長春路28號13樓-3",
    "base": "1360萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
    "date": "115/12/01",
    "status": "拍定",
    "round": "2拍",
@@ -35,10 +36,10 @@
    "addr": "大同區重慶北路二段67號地下2樓(持分)",
    "base": "174.4萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -47,10 +48,10 @@
    "addr": "土地",
    "base": "0.77萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -59,10 +60,10 @@
    "addr": "中山區中山北路二段93巷8號5樓-12",
    "base": "2405.2萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
    "date": "115/12/02",
    "status": "停拍",
    "round": "3拍",
@@ -71,10 +72,10 @@
    "addr": "中山區民權東路二段135巷20弄4號1樓",
    "base": "1889.4萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -83,10 +84,10 @@
    "addr": "中山區建國北路二段3巷17號地下2∼4樓(持分)",
    "base": "151.7萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -95,10 +96,10 @@
    "addr": "土地",
    "base": "20.5萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
    "date": "115/12/03",
    "status": "流標",
    "round": "3拍",
@@ -107,10 +108,10 @@
    "addr": "中山區龍江路271巷9號1樓",
    "base": "2281.6萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
    "date": "115/12/03",
    "status": "流標",
    "round": "4拍",
@@ -119,10 +120,10 @@
    "addr": "土地",
    "base": "46.2萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
    "date": "115/12/07",
    "status": "停拍",
    "round": "2拍",
@@ -131,46 +132,10 @@
    "addr": "中山區林森北路107巷43號地下3層",
    "base": "3267萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
-   "date": "115/12/07",
-   "status": "拍定",
-   "round": "3拍",
-   "deliver": "詳如備註",
-   "type": "大樓",
-   "addr": "內湖區安康路28-1號7樓",
-   "base": "2293萬",
-   "win": "",
-   "land": false,
-   "court": "台北市"
-  },
-  {
-   "date": "115/12/07",
-   "status": "流標",
-   "round": "2拍",
-   "deliver": "詳如備註",
-   "type": "公寓",
-   "addr": "內湖區麗山街338巷12號4樓",
-   "base": "2017萬",
-   "win": "",
-   "land": false,
-   "court": "台北市"
-  },
-  {
-   "date": "115/12/07",
-   "status": "流標",
-   "round": "2拍",
-   "deliver": "不點交",
-   "type": "公寓",
-   "addr": "松山區八德路四段181巷17弄18號2樓(持分)",
-   "base": "93.8萬",
-   "win": "",
-   "land": false,
-   "court": "台北市"
-  },
-  {
+   "court": "台北市",
    "date": "115/12/07",
    "status": "流標",
    "round": "1拍",
@@ -179,10 +144,34 @@
    "addr": "松山區民生東路四段55巷3弄8號4樓",
    "base": "3160萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
+   "date": "115/12/07",
+   "status": "拍定",
+   "round": "3拍",
+   "deliver": "詳如備註",
+   "type": "大樓",
+   "addr": "內湖區安康路28-1號7樓",
+   "base": "2293萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台北市",
+   "date": "115/12/07",
+   "status": "流標",
+   "round": "2拍",
+   "deliver": "詳如備註",
+   "type": "公寓",
+   "addr": "內湖區麗山街338巷12號4樓",
+   "base": "2017萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台北市",
    "date": "115/12/07",
    "status": "流標",
    "round": "2拍",
@@ -191,22 +180,70 @@
    "addr": "南港區研究院路三段68巷30號1樓(持分)",
    "base": "732萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
    "date": "115/12/07",
+   "status": "流標",
+   "round": "2拍",
+   "deliver": "不點交",
+   "type": "公寓",
+   "addr": "松山區八德路四段181巷17弄18號2樓(持分)",
+   "base": "93.8萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台北市",
+   "date": "115/12/07",
+   "status": "流標",
+   "round": "3拍",
+   "deliver": "不點交",
+   "type": "透明房訊／１０４法拍網提供",
+   "addr": "土地",
+   "base": "1.3萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台北市",
+   "date": "115/12/08",
    "status": "流標",
    "round": "1拍",
    "deliver": "詳如備註",
-   "type": "透明房訊／１０４法拍網提供",
-   "addr": "土地",
-   "base": "222萬",
+   "type": "透天",
+   "addr": "大安區文昌街245號2層樓(未保存)",
+   "base": "6895.01萬",
    "win": "",
-   "land": false,
-   "court": "台北市"
+   "land": false
   },
   {
+   "court": "台北市",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "4拍",
+   "deliver": "不點交",
+   "type": "一樓",
+   "addr": "大安區樂業街155號1樓",
+   "base": "3448.2萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台北市",
+   "date": "115/12/08",
+   "status": "停拍",
+   "round": "1拍",
+   "deliver": "不點交",
+   "type": "一樓",
+   "addr": "松山區新東街3巷10號1樓(持分)",
+   "base": "890萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "新北市",
    "date": "115/11/30",
    "status": "其它",
    "round": "1拍",
@@ -215,10 +252,10 @@
    "addr": "透天",
    "base": "140萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/01",
    "status": "流標",
    "round": "1拍",
@@ -227,10 +264,10 @@
    "addr": "新店區秀岡六街一段12號-1,2層樓(未保存)",
    "base": "14790萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -239,10 +276,10 @@
    "addr": "中和區中正路961號1樓",
    "base": "10260萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/01",
    "status": "拍定",
    "round": "2拍",
@@ -251,10 +288,10 @@
    "addr": "永和區永和路二段166號18樓-13",
    "base": "1460萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/01",
    "status": "流標",
    "round": "4拍",
@@ -263,10 +300,10 @@
    "addr": "萬里區萬里加投135巷6號2層樓(持分)",
    "base": "68.6萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -275,10 +312,10 @@
    "addr": "萬里區挹翠路4號4樓-3",
    "base": "62.5萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -287,10 +324,10 @@
    "addr": "萬里區成功新？71號2層樓(持分)",
    "base": "54.4萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -299,10 +336,10 @@
    "addr": "林口區富貴路67號1樓",
    "base": "4754.7萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -311,10 +348,10 @@
    "addr": "汐止區水源路二段125巷12弄10號1∼4樓",
    "base": "4753萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "拍定",
    "round": "2拍",
@@ -323,10 +360,10 @@
    "addr": "三重區集仁街152號10樓",
    "base": "3152.8萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "停拍",
    "round": "3拍",
@@ -335,10 +372,10 @@
    "addr": "新店區安興路115號1樓",
    "base": "1695.14萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "拍定",
    "round": "4拍",
@@ -347,10 +384,10 @@
    "addr": "新莊區新北大道七段237號8樓",
    "base": "1689.6萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "拍定",
    "round": "4拍",
@@ -359,10 +396,10 @@
    "addr": "新莊區雙鳳路134巷5號1樓",
    "base": "1679.4萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "拍定",
    "round": "4拍",
@@ -371,10 +408,10 @@
    "addr": "鶯歌區鳳三路378號3樓",
    "base": "1254.4萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "停拍",
    "round": "3拍",
@@ -383,10 +420,10 @@
    "addr": "！凶宅",
    "base": "1189.9萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "拍定",
    "round": "4拍",
@@ -395,10 +432,10 @@
    "addr": "！凶宅",
    "base": "957.5萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "停拍",
    "round": "3拍",
@@ -407,10 +444,10 @@
    "addr": "泰山區新生路17號2樓",
    "base": "795.6萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -419,10 +456,10 @@
    "addr": "新莊區新泰路150巷7號3樓(持分)",
    "base": "126萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -431,10 +468,10 @@
    "addr": "金山區西勢湖18-3號6樓(持分,無土地)",
    "base": "72萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -443,10 +480,10 @@
    "addr": "土地",
    "base": "4.7萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/03",
    "status": "拍定",
    "round": "3拍",
@@ -455,10 +492,10 @@
    "addr": "新莊區福海街24巷5號5樓",
    "base": "1172萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/03",
    "status": "拍定",
    "round": "3拍",
@@ -467,10 +504,10 @@
    "addr": "三重區永福街36號3樓",
    "base": "714.3萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/03",
    "status": "流標",
    "round": "2拍",
@@ -479,46 +516,10 @@
    "addr": "土地",
    "base": "284萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
-   "date": "115/12/07",
-   "status": "流標",
-   "round": "2拍",
-   "deliver": "不點交",
-   "type": "大樓",
-   "addr": "八里區中華路二段248號7樓",
-   "base": "638萬",
-   "win": "",
-   "land": false,
-   "court": "新北市"
-  },
-  {
-   "date": "115/12/07",
-   "status": "流標",
-   "round": "1拍",
-   "deliver": "詳如備註",
-   "type": "一樓",
-   "addr": "三芝區淡金路二段47號1樓",
-   "base": "3640萬",
-   "win": "",
-   "land": false,
-   "court": "新北市"
-  },
-  {
-   "date": "115/12/07",
-   "status": "流標",
-   "round": "3拍",
-   "deliver": "詳如備註",
-   "type": "透天",
-   "addr": "淡水區小坪頂100巷15號3層樓",
-   "base": "2075.6萬",
-   "win": "",
-   "land": false,
-   "court": "新北市"
-  },
-  {
+   "court": "新北市",
    "date": "115/12/07",
    "status": "流標",
    "round": "1拍",
@@ -527,22 +528,22 @@
    "addr": "淡水區中山路8號2樓",
    "base": "208223萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/07",
-   "status": "承受",
+   "status": "流標",
    "round": "1拍",
    "deliver": "詳如備註",
    "type": "一樓",
-   "addr": "淡水區學府路205巷20號1樓(持分)",
-   "base": "174萬",
+   "addr": "三芝區淡金路二段47號1樓",
+   "base": "3640萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
    "date": "115/12/07",
    "status": "流標",
    "round": "3拍",
@@ -551,10 +552,34 @@
    "addr": "淡水區興福寮88巷232號2樓",
    "base": "2682萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
+   "date": "115/12/07",
+   "status": "流標",
+   "round": "3拍",
+   "deliver": "詳如備註",
+   "type": "透天",
+   "addr": "淡水區小坪頂100巷15號3層樓",
+   "base": "2075.6萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "新北市",
+   "date": "115/12/07",
+   "status": "流標",
+   "round": "2拍",
+   "deliver": "不點交",
+   "type": "大樓",
+   "addr": "八里區中華路二段248號7樓",
+   "base": "638萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "新北市",
    "date": "115/12/07",
    "status": "承受",
    "round": "1拍",
@@ -563,22 +588,58 @@
    "addr": "新莊區富國路95號平房(未保存)",
    "base": "280萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
+   "date": "115/12/07",
+   "status": "承受",
+   "round": "1拍",
+   "deliver": "詳如備註",
+   "type": "一樓",
+   "addr": "淡水區學府路205巷20號1樓(持分)",
+   "base": "174萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "新北市",
    "date": "115/12/07",
    "status": "流標",
    "round": "1拍",
    "deliver": "不點交",
    "type": "透明房訊／１０４法拍網提供",
    "addr": "土地",
-   "base": "6000萬",
+   "base": "28萬",
    "win": "",
-   "land": false,
-   "court": "新北市"
+   "land": false
   },
   {
+   "court": "新北市",
+   "date": "115/12/08",
+   "status": "停拍",
+   "round": "2拍",
+   "deliver": "有點交",
+   "type": "一樓",
+   "addr": "永和區民生路22巷31號1樓",
+   "base": "1656萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "新北市",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "2拍",
+   "deliver": "詳如備註",
+   "type": "透天",
+   "addr": "新店區北宜路二段525號4層樓(持分,未保存)",
+   "base": "4416萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "基隆市",
    "date": "115/12/01",
    "status": "停拍",
    "round": "2拍",
@@ -587,10 +648,10 @@
    "addr": "中正區立德路60-4號5樓",
    "base": "689.4萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/01",
    "status": "停拍",
    "round": "2拍",
@@ -599,10 +660,10 @@
    "addr": "中正區新豐街303巷23弄16號3樓",
    "base": "460.9萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/01",
    "status": "停拍",
    "round": "2拍",
@@ -611,10 +672,10 @@
    "addr": "仁愛區南榮路117巷19-3號4樓",
    "base": "425萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -623,10 +684,10 @@
    "addr": "中山區西定路129-2號3樓",
    "base": "412萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/01",
    "status": "停拍",
    "round": "1拍",
@@ -635,10 +696,10 @@
    "addr": "安樂區崇德路10巷30號1樓",
    "base": "385萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -647,10 +708,10 @@
    "addr": "中正區北寧路263號5樓",
    "base": "253.1萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/01",
    "status": "流標",
    "round": "4拍",
@@ -659,10 +720,10 @@
    "addr": "透天",
    "base": "12.6萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -671,10 +732,10 @@
    "addr": "七堵區六堵一街110號5層樓",
    "base": "2765萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -683,10 +744,10 @@
    "addr": "七堵區福六街29號5樓",
    "base": "936.5萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -695,10 +756,10 @@
    "addr": "七堵區明德一路2巷13-3號4樓",
    "base": "572.7萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -707,10 +768,10 @@
    "addr": "暖暖區源遠路277巷36號2層樓",
    "base": "518.9萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -719,10 +780,10 @@
    "addr": "中正區觀海街205號5樓",
    "base": "517.9萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -731,10 +792,10 @@
    "addr": "安樂區樂利三街28巷5-3號4樓",
    "base": "502.43萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -743,10 +804,10 @@
    "addr": "信義區東明路77巷192號5樓",
    "base": "498.5萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "基隆市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -755,10 +816,10 @@
    "addr": "安樂區崇德路10巷33-4號4樓",
    "base": "245.94萬",
    "win": "",
-   "land": false,
-   "court": "基隆市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -767,10 +828,10 @@
    "addr": "苓雅區廣州一街127-6號地下層(持分)",
    "base": "1505.4萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/01",
    "status": "流標",
    "round": "4拍",
@@ -779,10 +840,10 @@
    "addr": "土地",
    "base": "36.9萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -791,10 +852,10 @@
    "addr": "苓雅區建軍路223號3層樓",
    "base": "2650萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "撤回",
    "round": "1拍",
@@ -803,10 +864,10 @@
    "addr": "林園區沿海路三段120號4層樓",
    "base": "1256萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -815,10 +876,10 @@
    "addr": "鳳山區中山東路380巷92號3層樓",
    "base": "1223.2萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -827,10 +888,10 @@
    "addr": "鳳山區鳳頂路475號3層樓",
    "base": "1184.1萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -839,10 +900,10 @@
    "addr": "三民區莊敬路123號3層樓",
    "base": "1165.6萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -851,10 +912,10 @@
    "addr": "三民區遼寧二街222巷41號4層樓",
    "base": "900.5萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "拍定",
    "round": "2拍",
@@ -863,10 +924,10 @@
    "addr": "前鎮區中華五路969巷1弄9號7樓-4",
    "base": "768.52萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -875,10 +936,10 @@
    "addr": "鼓山區龍德路69號4樓",
    "base": "756萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -887,10 +948,10 @@
    "addr": "鳳山區過仁街50號10樓",
    "base": "680萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -899,10 +960,10 @@
    "addr": "小港區松泰街125號2層樓",
    "base": "600萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -911,10 +972,10 @@
    "addr": "！凶宅",
    "base": "518.44萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -923,10 +984,10 @@
    "addr": "梓官區大舍西路3巷23號2層樓",
    "base": "512萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -935,10 +996,10 @@
    "addr": "阿蓮區成功街225巷15號2層樓",
    "base": "510萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -947,10 +1008,10 @@
    "addr": "大寮區大同街375號4樓",
    "base": "504萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -959,10 +1020,10 @@
    "addr": "三民區天民路13巷1弄5-2號3樓",
    "base": "380.8萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -971,10 +1032,10 @@
    "addr": "！凶宅",
    "base": "300.8萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -983,10 +1044,10 @@
    "addr": "三民區忠孝一路473巷7號7樓-7",
    "base": "290.9萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -995,10 +1056,10 @@
    "addr": "內門區墩子？28號3層樓(未保存,持分)",
    "base": "230.4萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -1007,10 +1068,10 @@
    "addr": "楠梓區高峰街111號2層樓(持分)",
    "base": "120萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -1019,10 +1080,10 @@
    "addr": "小港區孝先街15-3號5樓(持分)",
    "base": "67.2萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -1031,10 +1092,10 @@
    "addr": "左營區新庄仔路266巷15弄1號攤位",
    "base": "39.9萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -1043,10 +1104,10 @@
    "addr": "湖內區中正路一段130巷32號平房(未保存,持分)",
    "base": "15萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
+   "court": "高雄市",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -1055,34 +1116,190 @@
    "addr": "土地",
    "base": "12.1萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
-   "date": "115/12/07",
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "停拍",
+   "round": "2拍",
+   "deliver": "不點交",
+   "type": "大樓",
+   "addr": "三民區鼎金後路436號15樓-5",
+   "base": "920萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "停拍",
+   "round": "2拍",
+   "deliver": "不點交",
+   "type": "一樓",
+   "addr": "三民區應安街249號1∼3樓",
+   "base": "1792萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "停拍",
+   "round": "2拍",
+   "deliver": "詳如備註",
+   "type": "透天",
+   "addr": "大寮區大寮段二小段1160-10地號4層樓(未保存..",
+   "base": "3600萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "停拍",
+   "round": "1拍",
+   "deliver": "有點交",
+   "type": "大樓",
+   "addr": "左營區文強路310號4樓",
+   "base": "1850萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "2拍",
+   "deliver": "不點交",
+   "type": "透天",
+   "addr": "岡山區大公路82號4層樓",
+   "base": "1480萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "3拍",
+   "deliver": "有點交",
+   "type": "透天",
+   "addr": "林園區半？路19號3層樓(未保存,無土地)",
+   "base": "396.8萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "拍定",
+   "round": "3拍",
+   "deliver": "詳如備註",
+   "type": "透天",
+   "addr": "茄萣區建興街35號3層樓",
+   "base": "454.4萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
    "status": "流標",
    "round": "1拍",
+   "deliver": "有點交",
+   "type": "透天",
+   "addr": "茄萣區茄萣路一段136巷12號3層樓(未保存)",
+   "base": "450萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "2拍",
+   "deliver": "不點交",
+   "type": "透天",
+   "addr": "梓官區光明路130巷11號3層樓",
+   "base": "296萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "3拍",
+   "deliver": "不點交",
+   "type": "透天",
+   "addr": "湖內區仁愛街206號平房(未保存,持分)",
+   "base": "49.3萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "停拍",
+   "round": "1拍",
+   "deliver": "有點交",
+   "type": "大樓",
+   "addr": "鼓山區裕誠路1689號24樓",
+   "base": "6980萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "4拍",
+   "deliver": "不點交",
+   "type": "透天",
+   "addr": "旗山區旗文路154巷20號2層樓(持分)",
+   "base": "59.1萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "3拍",
+   "deliver": "",
+   "type": "透天",
+   "addr": "橋頭區社邊路4號-1,2層樓",
+   "base": "1955.2萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄市",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "2拍",
+   "deliver": "不點交",
+   "type": "透天",
+   "addr": "燕巢區大仁路2-12號2層樓",
+   "base": "920萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台北法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "2拍",
    "deliver": "不點交",
    "type": "透明房訊／１０４法拍網提供",
    "addr": "土地",
-   "base": "143萬",
+   "base": "13.2萬",
    "win": "",
-   "land": false,
-   "court": "高雄市"
+   "land": false
   },
   {
-   "date": "115/12/07",
-   "status": "流標",
-   "round": "1拍",
-   "deliver": "不點交",
-   "type": "透明房訊／１０４法拍網提供",
-   "addr": "土地",
-   "base": "28萬",
-   "win": "",
-   "land": false,
-   "court": "台北法院"
-  },
-  {
+   "court": "士林法院",
    "date": "115/12/01",
    "status": "停拍",
    "round": "3拍",
@@ -1091,10 +1308,10 @@
    "addr": "土地",
    "base": "6.4萬",
    "win": "",
-   "land": false,
-   "court": "士林法院"
+   "land": false
   },
   {
+   "court": "士林法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -1103,22 +1320,10 @@
    "addr": "大樓",
    "base": "4753萬",
    "win": "",
-   "land": false,
-   "court": "士林法院"
+   "land": false
   },
   {
-   "date": "115/12/07",
-   "status": "流標",
-   "round": "3拍",
-   "deliver": "詳如備註",
-   "type": "透明房訊／１０４法拍網提供",
-   "addr": "大樓",
-   "base": "2682萬",
-   "win": "",
-   "land": false,
-   "court": "士林法院"
-  },
-  {
+   "court": "新北法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "4拍",
@@ -1127,10 +1332,10 @@
    "addr": "土地",
    "base": "50萬",
    "win": "",
-   "land": false,
-   "court": "新北法院"
+   "land": false
   },
   {
+   "court": "新北法院",
    "date": "115/12/03",
    "status": "拍定",
    "round": "3拍",
@@ -1139,10 +1344,22 @@
    "addr": "公寓",
    "base": "714.3萬",
    "win": "",
-   "land": false,
-   "court": "新北法院"
+   "land": false
   },
   {
+   "court": "新北法院",
+   "date": "115/12/07",
+   "status": "承受",
+   "round": "1拍",
+   "deliver": "不點交",
+   "type": "透明房訊／１０４法拍網提供",
+   "addr": "透天",
+   "base": "280萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "桃園法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "4拍",
@@ -1151,10 +1368,10 @@
    "addr": "觀音區建國路311號5層樓",
    "base": "2623萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -1163,10 +1380,10 @@
    "addr": "觀音區忠愛路三段80號平房(無土地,未保存)",
    "base": "1280萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "2拍",
@@ -1175,10 +1392,10 @@
    "addr": "桃園區大興西路二段28號14樓",
    "base": "896萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "2拍",
@@ -1187,10 +1404,10 @@
    "addr": "大溪區石園路760巷131號平房",
    "base": "655.2萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "3拍",
@@ -1199,10 +1416,10 @@
    "addr": "桃園區大有路654號5樓-12",
    "base": "608萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "4拍",
@@ -1211,10 +1428,10 @@
    "addr": "楊梅區三元街160巷9號8樓",
    "base": "505.5萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "2拍",
@@ -1223,10 +1440,10 @@
    "addr": "平鎮區金陵路三段93巷15號3樓",
    "base": "276萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -1235,10 +1452,10 @@
    "addr": "龜山區忠義路一段1261-1號平房(無土地,未保存..",
    "base": "205萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -1247,10 +1464,10 @@
    "addr": "桃園區桃鶯路249巷16號8樓",
    "base": "2282.6萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -1259,10 +1476,10 @@
    "addr": "桃園區北新街7號3層樓",
    "base": "2127.7萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -1271,10 +1488,10 @@
    "addr": "！凶宅",
    "base": "1799.6萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -1283,10 +1500,10 @@
    "addr": "蘆竹區南崁路二段147-3號3層樓",
    "base": "1432.8萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "撤回",
    "round": "2拍",
@@ -1295,10 +1512,10 @@
    "addr": "蘆竹區興中街43號7樓-1",
    "base": "1142.5萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -1307,10 +1524,10 @@
    "addr": "中壢區松義路111號13樓",
    "base": "933.8萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "停拍",
    "round": "1拍",
@@ -1319,10 +1536,10 @@
    "addr": "楊梅區楊新路四段435巷72號4層樓",
    "base": "814.5萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -1331,10 +1548,10 @@
    "addr": "桃園區南豐三街28-2號4樓",
    "base": "771.6萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -1343,10 +1560,10 @@
    "addr": "中壢區中豐路45-3號4樓",
    "base": "673.3萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "停拍",
    "round": "1拍",
@@ -1355,10 +1572,10 @@
    "addr": "平鎮區新華路56巷3號4樓",
    "base": "635萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -1367,10 +1584,10 @@
    "addr": "桃園區大業路一段42-1號7樓",
    "base": "604.8萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -1379,10 +1596,10 @@
    "addr": "大溪區員林路二段155巷160號2層樓",
    "base": "494.4萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -1391,10 +1608,10 @@
    "addr": "楊梅區青山三街69號8樓",
    "base": "449.6萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "停拍",
    "round": "2拍",
@@ -1403,10 +1620,10 @@
    "addr": "八德區介壽路二段472巷8-1號2樓",
    "base": "360萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -1415,10 +1632,10 @@
    "addr": "桃園區中山東路55號7樓-19",
    "base": "360萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -1427,10 +1644,10 @@
    "addr": "新屋區文化路二段2030巷15號4樓",
    "base": "350萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -1439,10 +1656,10 @@
    "addr": "八德區介壽路二段685巷50弄8號3樓",
    "base": "269.1萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -1451,10 +1668,10 @@
    "addr": "！凶宅",
    "base": "172.9萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "停拍",
    "round": "1拍",
@@ -1463,10 +1680,10 @@
    "addr": "中壢區五族二街30號2層樓(持分)",
    "base": "168.9萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -1475,10 +1692,10 @@
    "addr": "中壢區中觀路一段542號2層樓(持分)",
    "base": "127.2萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "4拍",
@@ -1487,10 +1704,10 @@
    "addr": "新屋區興芝路376巷56-1號2層樓(無土地,未保..",
    "base": "71.5萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "拍定",
    "round": "3拍",
@@ -1499,10 +1716,10 @@
    "addr": "平鎮區湧安路118號1,2樓",
    "base": "1523.2萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "2拍",
@@ -1511,10 +1728,10 @@
    "addr": "新屋區中興路1436巷17號2層樓",
    "base": "1304萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "2拍",
@@ -1523,10 +1740,10 @@
    "addr": "觀音區十全路8巷3號4層樓",
    "base": "1248萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "停拍",
    "round": "2拍",
@@ -1535,10 +1752,10 @@
    "addr": "龜山區明興街221巷30弄5號3樓",
    "base": "1091.4萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -1547,10 +1764,10 @@
    "addr": "八德區介壽路二段1233巷48弄15衖7號5樓",
    "base": "1045萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "2拍",
@@ -1559,10 +1776,10 @@
    "addr": "平鎮區復旦路二段189號2樓",
    "base": "823.5萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -1571,10 +1788,10 @@
    "addr": "中壢區晉元路301巷12號11樓",
    "base": "799萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "2拍",
@@ -1583,10 +1800,10 @@
    "addr": "大園區中正東路三段455號2層樓(持分,未保存)",
    "base": "672萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -1595,10 +1812,10 @@
    "addr": "桃園區春日路1119號3樓-2",
    "base": "660萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -1607,10 +1824,10 @@
    "addr": "楊梅區裕成南路358號9樓",
    "base": "640萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "停拍",
    "round": "1拍",
@@ -1619,10 +1836,10 @@
    "addr": "龍潭區中原路一段325巷2弄8號5樓-2",
    "base": "610萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "拍定",
    "round": "3拍",
@@ -1631,10 +1848,10 @@
    "addr": "平鎮區新富街114號1樓",
    "base": "498萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "3拍",
@@ -1643,10 +1860,10 @@
    "addr": "大溪區介壽路83巷43弄66號平房",
    "base": "325.1萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -1655,10 +1872,10 @@
    "addr": "中壢區仁慈路166號6樓",
    "base": "260萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "拍定",
    "round": "4拍",
@@ -1667,10 +1884,10 @@
    "addr": "大溪區華興街13巷1弄11-2號3樓",
    "base": "175.2萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -1679,10 +1896,10 @@
    "addr": "中壢區西園路43巷34號2層樓(持分)",
    "base": "88.5萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -1691,10 +1908,10 @@
    "addr": "中壢區復興路67號7樓-3(持分)",
    "base": "80萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "4拍",
@@ -1703,10 +1920,10 @@
    "addr": "大溪區介壽路211巷2弄29號3層樓(持分)",
    "base": "78.4萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "3拍",
@@ -1715,10 +1932,82 @@
    "addr": "土地",
    "base": "28.2萬",
    "win": "",
-   "land": false,
-   "court": "桃園法院"
+   "land": false
   },
   {
+   "court": "桃園法院",
+   "date": "115/12/08",
+   "status": "停拍",
+   "round": "2拍",
+   "deliver": "",
+   "type": "透天",
+   "addr": "大溪區烏塗段1546地號4層樓(未保存,無門牌)",
+   "base": "52581.6萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "桃園法院",
+   "date": "115/12/08",
+   "status": "拍定",
+   "round": "3拍",
+   "deliver": "",
+   "type": "透天",
+   "addr": "桃園區大有路933巷6號2層樓",
+   "base": "679.4萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "桃園法院",
+   "date": "115/12/08",
+   "status": "拍定",
+   "round": "3拍",
+   "deliver": "有點交",
+   "type": "公寓",
+   "addr": "桃園區南京街11號2樓-2",
+   "base": "1132.8萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "桃園法院",
+   "date": "115/12/08",
+   "status": "拍定",
+   "round": "3拍",
+   "deliver": "",
+   "type": "大樓",
+   "addr": "楊梅區三民路二段121巷3號6樓-2",
+   "base": "908.8萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "桃園法院",
+   "date": "115/12/08",
+   "status": "拍定",
+   "round": "3拍",
+   "deliver": "",
+   "type": "大樓",
+   "addr": "楊梅區萬大路174巷6號8樓",
+   "base": "761.6萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "桃園法院",
+   "date": "115/12/08",
+   "status": "停拍",
+   "round": "1拍",
+   "deliver": "有點交",
+   "type": "公寓",
+   "addr": "龜山區林森路127巷33號3樓",
+   "base": "550萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "新竹法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "4拍",
@@ -1727,10 +2016,10 @@
    "addr": "新竹市鐵道路二段163號3層樓",
    "base": "3112.45萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "4拍",
@@ -1739,10 +2028,10 @@
    "addr": "新竹市柴橋路59巷70號9樓",
    "base": "724.93萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/01",
    "status": "其它",
    "round": "4拍",
@@ -1751,10 +2040,10 @@
    "addr": "土地",
    "base": "1.03萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "4拍",
@@ -1763,10 +2052,10 @@
    "addr": "竹東鎮生產街176號平房",
    "base": "494.38萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -1775,10 +2064,10 @@
    "addr": "峨眉鄉中興270號2層樓(持分,未保存)",
    "base": "24.58萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/04",
    "status": "流標",
    "round": "2拍",
@@ -1787,10 +2076,10 @@
    "addr": "竹東鎮康莊街26巷128號3層樓",
    "base": "1004.4萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/04",
    "status": "流標",
    "round": "2拍",
@@ -1799,10 +2088,10 @@
    "addr": "新竹市光華二街178號1樓",
    "base": "816萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/04",
    "status": "流標",
    "round": "2拍",
@@ -1811,10 +2100,10 @@
    "addr": "新竹市竹光路78巷7弄67號6樓",
    "base": "560萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/04",
    "status": "流標",
    "round": "2拍",
@@ -1823,10 +2112,10 @@
    "addr": "新竹市成功路65巷5號5樓(無土地)",
    "base": "260萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/04",
    "status": "拍定",
    "round": "2拍",
@@ -1835,10 +2124,10 @@
    "addr": "新竹市成功路65巷10號4樓(無土地)",
    "base": "140萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/04",
    "status": "拍定",
    "round": "2拍",
@@ -1847,10 +2136,10 @@
    "addr": "新竹市成功路65巷8號4樓(無土地)",
    "base": "116萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/04",
    "status": "拍定",
    "round": "2拍",
@@ -1859,10 +2148,10 @@
    "addr": "新竹市成功路83巷1號4樓(無土地)",
    "base": "96萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "新竹法院",
    "date": "115/12/04",
    "status": "流標",
    "round": "3拍",
@@ -1871,10 +2160,10 @@
    "addr": "土地",
    "base": "7.04萬",
    "win": "",
-   "land": false,
-   "court": "新竹法院"
+   "land": false
   },
   {
+   "court": "苗栗法院",
    "date": "115/12/01",
    "status": "承受",
    "round": "3拍",
@@ -1883,10 +2172,10 @@
    "addr": "苗栗市至公路56巷15號4層樓",
    "base": "908.8萬",
    "win": "",
-   "land": false,
-   "court": "苗栗法院"
+   "land": false
   },
   {
+   "court": "苗栗法院",
    "date": "115/12/01",
    "status": "其它",
    "round": "3拍",
@@ -1895,10 +2184,10 @@
    "addr": "土地",
    "base": "0.41萬",
    "win": "",
-   "land": false,
-   "court": "苗栗法院"
+   "land": false
   },
   {
+   "court": "苗栗法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -1907,10 +2196,10 @@
    "addr": "竹南鎮博愛街313巷3號18樓",
    "base": "1008萬",
    "win": "",
-   "land": false,
-   "court": "苗栗法院"
+   "land": false
   },
   {
+   "court": "苗栗法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -1919,10 +2208,10 @@
    "addr": "大湖鄉重光路107巷25號平房",
    "base": "835.6萬",
    "win": "",
-   "land": false,
-   "court": "苗栗法院"
+   "land": false
   },
   {
+   "court": "苗栗法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -1931,10 +2220,10 @@
    "addr": "頭份市尖豐路783巷1弄2號3層樓",
    "base": "464.8萬",
    "win": "",
-   "land": false,
-   "court": "苗栗法院"
+   "land": false
   },
   {
+   "court": "苗栗法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -1943,10 +2232,10 @@
    "addr": "銅鑼鄉銅鑼村17鄰西田洋31號平房(持分,未保存)",
    "base": "35.6萬",
    "win": "",
-   "land": false,
-   "court": "苗栗法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "2拍",
@@ -1955,10 +2244,10 @@
    "addr": "西區美村路一段22號14樓",
    "base": "13975.2萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "2拍",
@@ -1967,10 +2256,10 @@
    "addr": "西屯區惠中路二段52號4層樓",
    "base": "3400萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "3拍",
@@ -1979,10 +2268,10 @@
    "addr": "太平區光興路1558號4層樓",
    "base": "1753.7萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/01",
    "status": "撤回",
    "round": "1拍",
@@ -1991,10 +2280,10 @@
    "addr": "沙鹿區過洋路27巷3號4層樓",
    "base": "1632萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "1拍",
@@ -2003,10 +2292,10 @@
    "addr": "北屯區東光路852巷10號5樓",
    "base": "1130萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "4拍",
@@ -2015,10 +2304,10 @@
    "addr": "清水區華江北街20巷19號4層樓",
    "base": "775.3萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "1拍",
@@ -2027,10 +2316,10 @@
    "addr": "南區工學一街179巷18號9樓-5",
    "base": "750萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/01",
    "status": "撤回",
    "round": "1拍",
@@ -2039,10 +2328,10 @@
    "addr": "北屯區松竹路二段306巷1弄70號4層樓(持分)",
    "base": "425萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "3拍",
@@ -2051,10 +2340,10 @@
    "addr": "外埔區甲后路五段130巷46弄77號1樓",
    "base": "340萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -2063,10 +2352,10 @@
    "addr": "東區東英十七街57號12樓-6",
    "base": "2200萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -2075,10 +2364,10 @@
    "addr": "東區東南街66號6樓-1",
    "base": "1643萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -2087,10 +2376,10 @@
    "addr": "北屯區北屯路439-17巷2弄2號15樓-3",
    "base": "647.2萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "2拍",
@@ -2099,10 +2388,10 @@
    "addr": "神岡區三社路421巷2號5樓",
    "base": "576萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -2111,10 +2400,10 @@
    "addr": "潭子區復興路一段2-17號9樓",
    "base": "515.1萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -2123,10 +2412,10 @@
    "addr": "清水區海濱路387-24號2層樓",
    "base": "375.4萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/02",
    "status": "承受",
    "round": "4拍",
@@ -2135,10 +2424,10 @@
    "addr": "(持分)",
    "base": "217.8萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/02",
    "status": "停拍",
    "round": "3拍",
@@ -2147,10 +2436,10 @@
    "addr": "神岡區溪頭路2號3層樓(無土地,未保存)",
    "base": "205.5萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -2159,10 +2448,10 @@
    "addr": "霧峰區北岸路100號平房(持分,未保存)",
    "base": "77.9萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -2171,10 +2460,10 @@
    "addr": "南區台中路376巷29號平房(持分)",
    "base": "71.2萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -2183,10 +2472,10 @@
    "addr": "霧峰區五福路176巷21號3層樓(持分,無土地)",
    "base": "58.9萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -2195,10 +2484,10 @@
    "addr": "后里區月湖路48巷6號2層樓",
    "base": "3270萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/03",
    "status": "撤回",
    "round": "3拍",
@@ -2207,10 +2496,10 @@
    "addr": "東區建成路639-9號4層樓",
    "base": "1762萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/03",
    "status": "拍定",
    "round": "1拍",
@@ -2219,10 +2508,10 @@
    "addr": "東區建功街110號2層樓",
    "base": "1601萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/03",
    "status": "拍定",
    "round": "4拍",
@@ -2231,10 +2520,10 @@
    "addr": "沙鹿區自強路431號4層樓",
    "base": "1120萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/03",
    "status": "拍定",
    "round": "4拍",
@@ -2243,10 +2532,10 @@
    "addr": "大里區新仁六街1巷13號4層樓",
    "base": "994.4萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/03",
    "status": "停拍",
    "round": "2拍",
@@ -2255,10 +2544,10 @@
    "addr": "大肚區文昌路二段34巷17弄1號3層樓",
    "base": "841.6萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/03",
    "status": "拍定",
    "round": "3拍",
@@ -2267,10 +2556,10 @@
    "addr": "北屯區文昌東八街23-4號5樓",
    "base": "668萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/03",
    "status": "拍定",
    "round": "3拍",
@@ -2279,10 +2568,10 @@
    "addr": "大里區樹王路255號9樓-9",
    "base": "652.8萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "2拍",
@@ -2291,10 +2580,10 @@
    "addr": "公寓",
    "base": "540.8萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/04",
    "status": "拍定",
    "round": "3拍",
@@ -2303,10 +2592,10 @@
    "addr": "沙鹿區南斗路302號4層樓",
    "base": "1990.4萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/04",
    "status": "拍定",
    "round": "3拍",
@@ -2315,10 +2604,10 @@
    "addr": "沙鹿區太平路3-2號3層樓",
    "base": "1587.2萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/04",
    "status": "流標",
    "round": "4拍",
@@ -2327,10 +2616,10 @@
    "addr": "北屯區安順一街60號1樓",
    "base": "1203萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/04",
    "status": "流標",
    "round": "2拍",
@@ -2339,10 +2628,10 @@
    "addr": "龍井區竹師路一段260巷37弄22號4層樓",
    "base": "1100萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/04",
    "status": "撤回",
    "round": "3拍",
@@ -2351,10 +2640,10 @@
    "addr": "豐原區富陽路61號10樓-5",
    "base": "1024萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/04",
    "status": "流標",
    "round": "2拍",
@@ -2363,10 +2652,10 @@
    "addr": "梧棲區大勇南路9號10樓-5",
    "base": "808萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/04",
    "status": "拍定",
    "round": "4拍",
@@ -2375,10 +2664,10 @@
    "addr": "南區文心南路901巷13號16樓-1",
    "base": "722萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/04",
    "status": "流標",
    "round": "4拍",
@@ -2387,10 +2676,10 @@
    "addr": "大雅區昌平路三段689巷80弄5號3層樓",
    "base": "587.7萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
    "date": "115/12/04",
    "status": "流標",
    "round": "4拍",
@@ -2399,10 +2688,46 @@
    "addr": "土地",
    "base": "35.9萬",
    "win": "",
-   "land": false,
-   "court": "台中法院"
+   "land": false
   },
   {
+   "court": "台中法院",
+   "date": "115/12/08",
+   "status": "拍定",
+   "round": "4拍",
+   "deliver": "有點交",
+   "type": "大樓",
+   "addr": "大雅區神林南路115巷48號7樓-1",
+   "base": "471.2萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台中法院",
+   "date": "115/12/08",
+   "status": "撤回",
+   "round": "3拍",
+   "deliver": "有點交",
+   "type": "大樓",
+   "addr": "南屯區春安三街197號3樓-6",
+   "base": "624萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台中法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "有點交",
+   "type": "透天",
+   "addr": "清水區中山路500號-3,2層樓",
+   "base": "2012.8萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "宜蘭法院",
    "date": "115/12/01",
    "status": "其它",
    "round": "3拍",
@@ -2411,10 +2736,10 @@
    "addr": "員山鄉同新路58號4層樓",
    "base": "1267.2萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/01",
    "status": "停拍",
    "round": "1拍",
@@ -2423,10 +2748,10 @@
    "addr": "宜蘭市文昌路73號平房(未保存)",
    "base": "920萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "2拍",
@@ -2435,10 +2760,10 @@
    "addr": "礁溪鄉和平路46號4樓-1",
    "base": "496.4萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -2447,10 +2772,10 @@
    "addr": "蘇澳鎮民生路3號3層樓",
    "base": "294.6萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "4拍",
@@ -2459,10 +2784,10 @@
    "addr": "五結鄉大吉五路61巷18弄25號2層樓(持分)",
    "base": "101.1萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "4拍",
@@ -2471,10 +2796,10 @@
    "addr": "員山鄉永廣路27-1號平房(持分,無土地)",
    "base": "3萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -2483,10 +2808,10 @@
    "addr": "礁溪鄉和平路40巷3號2層樓(持分)",
    "base": "350萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -2495,10 +2820,10 @@
    "addr": "冬山鄉三順路35號2層樓",
    "base": "7200萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -2507,10 +2832,10 @@
    "addr": "礁溪鄉白雲二路132巷7號3層樓",
    "base": "6794萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "2拍",
@@ -2519,10 +2844,10 @@
    "addr": "宜蘭市農權路三段163巷3號16樓-1",
    "base": "2700萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -2531,10 +2856,10 @@
    "addr": "宜蘭市力新路16巷33號1樓",
    "base": "1437萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/03",
    "status": "撤回",
    "round": "1拍",
@@ -2543,10 +2868,10 @@
    "addr": "五結鄉利成路一段50巷5號2層樓",
    "base": "720萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "3拍",
@@ -2555,10 +2880,10 @@
    "addr": "五結鄉孝威南路19-13號2樓",
    "base": "405萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "宜蘭法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -2567,10 +2892,10 @@
    "addr": "礁溪鄉育英路90巷2弄5號2層樓(持分)",
    "base": "250萬",
    "win": "",
-   "land": false,
-   "court": "宜蘭法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "撤回",
    "round": "2拍",
@@ -2579,10 +2904,10 @@
    "addr": "新營區五間厝236號2層樓",
    "base": "5310萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "1拍",
@@ -2591,10 +2916,10 @@
    "addr": "新營區鐵線橋127號平房(未保存)",
    "base": "2052萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -2603,10 +2928,10 @@
    "addr": "新市區忠孝街147號4層樓(無土地)",
    "base": "1240萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "3拍",
@@ -2615,10 +2940,10 @@
    "addr": "東區中華東路二段133巷77弄11號3層樓",
    "base": "1165.6萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -2627,10 +2952,10 @@
    "addr": "安南區？田路379號4層樓",
    "base": "1100萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -2639,10 +2964,10 @@
    "addr": "新市區忠孝街137號4層樓(無土地)",
    "base": "1033萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -2651,10 +2976,10 @@
    "addr": "新市區忠孝街141號4層樓(無土地)",
    "base": "1033萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -2663,10 +2988,10 @@
    "addr": "新市區忠孝街143號4層樓(無土地)",
    "base": "1022萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -2675,10 +3000,10 @@
    "addr": "鹽水區歡雅里歡雅32號平房",
    "base": "910.6萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "4拍",
@@ -2687,10 +3012,10 @@
    "addr": "安南區館前一路112號2樓-1",
    "base": "902.8萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "3拍",
@@ -2699,10 +3024,10 @@
    "addr": "東區中華東路二段133巷77弄2號7樓-1",
    "base": "777.7萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "4拍",
@@ -2711,10 +3036,10 @@
    "addr": "佳里區中興街310巷80號3層樓",
    "base": "706.6萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "停拍",
    "round": "1拍",
@@ -2723,10 +3048,10 @@
    "addr": "安南區府安路四段139-7號3層樓(持分)",
    "base": "670萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "承受",
    "round": "3拍",
@@ -2735,10 +3060,10 @@
    "addr": "安南區媽祖宮路121號2層樓",
    "base": "585.4萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "2拍",
@@ -2747,10 +3072,10 @@
    "addr": "永康區復華八街47巷36號底1樓-1，2，3，5，..",
    "base": "569.59萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "4拍",
@@ -2759,10 +3084,10 @@
    "addr": "永康區中山路101巷2-2號5樓-2",
    "base": "399.5萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "4拍",
@@ -2771,10 +3096,10 @@
    "addr": "新化區中興路67號2層樓(未保存,持分)",
    "base": "30.8萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "2拍",
@@ -2783,10 +3108,10 @@
    "addr": "土地",
    "base": "0.4萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -2795,10 +3120,10 @@
    "addr": "白河區中山路2-80號2層樓",
    "base": "17015.7萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "其它",
    "round": "3拍",
@@ -2807,10 +3132,10 @@
    "addr": "永康區大勇路56號4層樓",
    "base": "2772.8萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -2819,10 +3144,10 @@
    "addr": "學甲區大灣段853地號平房(無門牌,未保存)",
    "base": "1600萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -2831,10 +3156,10 @@
    "addr": "新化區正新路95巷31號3層樓",
    "base": "1539萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -2843,10 +3168,10 @@
    "addr": "安平區永華路二段383號4樓",
    "base": "1254.4萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -2855,10 +3180,10 @@
    "addr": "歸仁區仁愛南街35巷18號2層樓",
    "base": "1250萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -2867,10 +3192,10 @@
    "addr": "永康區永大路二段677巷7號14樓-11",
    "base": "878.6萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -2879,10 +3204,10 @@
    "addr": "永康區華興街97號4樓-1",
    "base": "769.5萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -2891,10 +3216,10 @@
    "addr": "永康區永二街415號8樓-1",
    "base": "691.9萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "2拍",
@@ -2903,10 +3228,10 @@
    "addr": "北區長榮路四段98巷15號平房",
    "base": "656萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -2915,10 +3240,10 @@
    "addr": "安南區文安街45巷1號3層樓",
    "base": "590.1萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "4拍",
@@ -2927,10 +3252,10 @@
    "addr": "新營區金華路一段272號12樓",
    "base": "571.1萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -2939,10 +3264,10 @@
    "addr": "安平區同平路96巷22號2層樓(持分)",
    "base": "563.4萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -2951,10 +3276,10 @@
    "addr": "永康區中正北路177巷15號2層樓",
    "base": "514.9萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -2963,10 +3288,10 @@
    "addr": "南區大同路二段430巷27-3號4樓",
    "base": "507.64萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "3拍",
@@ -2975,10 +3300,10 @@
    "addr": "楠西區民生路106巷12弄13號2層樓",
    "base": "500.71萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -2987,10 +3312,10 @@
    "addr": "新市區社內22-7號2層樓",
    "base": "443.4萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "1拍",
@@ -2999,10 +3324,10 @@
    "addr": "關廟區中山路一段21巷37號2層樓",
    "base": "400萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -3011,10 +3336,10 @@
    "addr": "仁德區行大街250號3層樓(未保存,持分)",
    "base": "88.3萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -3023,10 +3348,10 @@
    "addr": "新營區忠義街14-3號3層樓(持分)",
    "base": "56.4萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "1拍",
@@ -3035,10 +3360,10 @@
    "addr": "六甲區龜港里龜子港281巷61號平房(未保存,持分..",
    "base": "28萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
    "date": "115/12/03",
    "status": "流標",
    "round": "1拍",
@@ -3047,10 +3372,214 @@
    "addr": "土地",
    "base": "38萬",
    "win": "",
-   "land": false,
-   "court": "台南法院"
+   "land": false
   },
   {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "詳如備註",
+   "type": "透天",
+   "addr": "七股區樹林58號-6,3層樓",
+   "base": "1469萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "有點交",
+   "type": "大樓",
+   "addr": "中西區民權路三段400巷10號4樓",
+   "base": "2993.2萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "詳如備註",
+   "type": "透天",
+   "addr": "北區北園街87巷33號2層樓",
+   "base": "611萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "不點交",
+   "type": "大樓",
+   "addr": "北區旭日街120巷6號5樓-2",
+   "base": "1021萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "",
+   "type": "大樓",
+   "addr": "永康區中華路703巷3弄25-48號6樓",
+   "base": "142萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "有點交",
+   "type": "透天",
+   "addr": "永康區富強路二段56巷21號2層樓",
+   "base": "1901萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "有點交",
+   "type": "透天",
+   "addr": "安平區建平九街22巷15號5層樓",
+   "base": "4200萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "",
+   "type": "大樓",
+   "addr": "安平區健康路三段309號23樓-1",
+   "base": "1415萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "撤回",
+   "round": "1拍",
+   "deliver": "",
+   "type": "公寓",
+   "addr": "安南區安中路四段211巷51弄8號4樓-3",
+   "base": "1298萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "不點交",
+   "type": "透天",
+   "addr": "安南區安和路四段596號4層樓(未保存,持分)",
+   "base": "314萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "不點交",
+   "type": "大樓",
+   "addr": "東區勝利路50號8樓-3",
+   "base": "432萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "4拍",
+   "deliver": "有點交",
+   "type": "透天",
+   "addr": "南區三官路7巷37號3層樓",
+   "base": "821.3萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "2拍",
+   "deliver": "有點交",
+   "type": "透天",
+   "addr": "柳營區重溪里五軍營12-6號平房",
+   "base": "2622.3萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "詳如備註",
+   "type": "透天",
+   "addr": "善化區陽光三路171巷6號3層樓",
+   "base": "2108萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "停拍",
+   "round": "1拍",
+   "deliver": "不點交",
+   "type": "透天",
+   "addr": "新營區博愛街80號3層樓(持分)",
+   "base": "470萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "台南法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "不點交",
+   "type": "透天",
+   "addr": "楠西區信義路87號2層樓(持分)",
+   "base": "111萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "高雄法院",
+   "date": "115/12/08",
+   "status": "停拍",
+   "round": "1拍",
+   "deliver": "有點交",
+   "type": "透明房訊／１０４法拍網提供",
+   "addr": "大樓",
+   "base": "6980萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "屏東法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "3拍",
@@ -3059,10 +3588,10 @@
    "addr": "萬丹鄉社皮路2段340號2層樓",
    "base": "347.04萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/01",
    "status": "流標",
    "round": "1拍",
@@ -3071,10 +3600,10 @@
    "addr": "恆春鎮琣頦33巷29號1樓",
    "base": "235.75萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "3拍",
@@ -3083,10 +3612,10 @@
    "addr": "春日鄉古華路3巷43-1號平房(未保存,持分)",
    "base": "2.3萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/01",
    "status": "拍定",
    "round": "3拍",
@@ -3095,10 +3624,10 @@
    "addr": "土地",
    "base": "1.3萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -3107,10 +3636,10 @@
    "addr": "竹田鄉三民路1巷6號平房",
    "base": "1599.2萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/02",
    "status": "撤回",
    "round": "1拍",
@@ -3119,10 +3648,10 @@
    "addr": "屏東市光明街67巷28號5層樓",
    "base": "800萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/02",
    "status": "拍定",
    "round": "3拍",
@@ -3131,10 +3660,10 @@
    "addr": "潮州鎮杭州街108巷3號3層樓",
    "base": "550.4萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/02",
    "status": "停拍",
    "round": "3拍",
@@ -3143,10 +3672,10 @@
    "addr": "屏東市建南路200巷31號3層樓",
    "base": "492.8萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -3155,10 +3684,10 @@
    "addr": "潮州鎮蓬萊段675-1地號平房(未保存)",
    "base": "363.6萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -3167,10 +3696,10 @@
    "addr": "屏東市中正路652巷42號2層樓",
    "base": "225.9萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -3179,10 +3708,10 @@
    "addr": "屏東市光復路350巷15號平房(持分)",
    "base": "143萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/02",
    "status": "承受",
    "round": "4拍",
@@ -3191,10 +3720,10 @@
    "addr": "屏東市大連路64巷29-1號平房(持分)",
    "base": "63.1萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -3203,10 +3732,10 @@
    "addr": "萬巒鄉萬德路94號2層樓(未保存,持分)",
    "base": "31.3萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/02",
    "status": "承受",
    "round": "4拍",
@@ -3215,10 +3744,10 @@
    "addr": "長治鄉單座二巷25弄3號3層樓(持分)",
    "base": "19.77萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
   },
   {
+   "court": "屏東法院",
    "date": "115/12/02",
    "status": "流標",
    "round": "4拍",
@@ -3227,8 +3756,55 @@
    "addr": "內埔鄉和平新路44號平房(持分)",
    "base": "12.8萬",
    "win": "",
-   "land": false,
-   "court": "屏東法院"
+   "land": false
+  },
+  {
+   "court": "屏東法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "3拍",
+   "deliver": "",
+   "type": "公寓",
+   "addr": "屏東市莊敬街一段106巷24-1號2樓",
+   "base": "318.1萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "屏東法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "2拍",
+   "deliver": "有點交",
+   "type": "其它",
+   "addr": "屏東市福建路58號2樓-11(攤位)",
+   "base": "61.2萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "屏東法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "有點交",
+   "type": "大樓",
+   "addr": "屏東市機場北路430號6樓",
+   "base": "581萬",
+   "win": "",
+   "land": false
+  },
+  {
+   "court": "屏東法院",
+   "date": "115/12/08",
+   "status": "流標",
+   "round": "1拍",
+   "deliver": "有點交",
+   "type": "透天",
+   "addr": "新園鄉中正路233巷10號平房(未保存,無土地)",
+   "base": "59萬",
+   "win": "",
+   "land": false
   }
  ]
 }
