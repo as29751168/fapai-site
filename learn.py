@@ -102,18 +102,26 @@ LEARN = [
    ("投標前檢查", "查謄本、共有人人數、是否有占用、是否有約定分管。"),
    ("建議", "不論買不買，都先查謄本和共有人狀況。代標服務費 2% 起，實際依案件報價，詳見「服務與收費」頁。")]),
 ]
+exec(compile(open("learn_more.py", encoding="utf-8").read(), "learn_more.py", "exec"))
+LEARN = [(s, t, l, secs + MORE.get(s, [])) for s, t, l, secs in LEARN] + [n[:4] for n in NEW]   # 12/08 補強＋新文章
+LEARN_REL = {n[0]: n[4] for n in NEW}; LEARN_SRC = {n[0]: n[5] for n in NEW}
+for _s in MORE: LEARN_SRC.setdefault(_s, [LAW_EX] + ([LAW_BID] if _s in ("how-to-bid", "risks", "deposit-invalid", "auction-loan-and-advance", "auction-costs-after-winning", "co-owned-share-auction") else []))
 LEARN_NOTE = "本文為一般資訊，非法律或投資建議，實際內容請以法院拍賣公告為準。"
 
 def _article_ld(t, desc, path):
-    return {"@context": "https://schema.org", "@type": "Article", "headline": t, "description": desc,
-            "author": {"@type": "Organization", "name": NAME}, "publisher": {"@type": "Organization", "name": NAME},
-            "mainEntityOfPage": SITE + path, "inLanguage": "zh-TW"}
+    # 12/08 修正：page() 要的是清單，原本傳單一 dict 會拆成 8 段無效資料
+    return [ORG, {"@context": "https://schema.org", "@type": "Article", "headline": t, "description": desc,
+            "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"},
+            "mainEntityOfPage": SITE + path, "inLanguage": "zh-TW"}]
 
 def learn_article(slug_, t, lead, secs):
     path = f"/learn/{slug_}"
     body = (f'<nav class="bc"><a href="/">首頁</a> › <a href="/learn">法拍小教室</a> › {e(t)}</nav><h1>{e(t)}</h1><p>{e(lead)}</p>'
             + "".join(f'<section class="box"><h2>{e(a)}</h2><p>{e(b)}</p></section>' for a, b in secs)
-            + f'<p style="color:#666;font-size:13px">{e(LEARN_NOTE)}</p>'
+            + (('<section class="box"><h2>依據</h2><ul>' + "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a></li>' for n, u in LEARN_SRC[slug_]) + '</ul></section>') if LEARN_SRC.get(slug_) else "")
+            + f'<p class="note" style="text-align:left">作者：Pitt &amp; Anna 104法拍網團隊（財欣不動產管理顧問有限公司），<a href="/about">認識我們</a>。{e(LEARN_NOTE)}</p>'
+            + (('<section class="box areas"><h2>接著看</h2>' + "".join(f'<a href="/learn/{s}">{e(tt)}</a>' for s, tt, _, _ in LEARN if s in LEARN_REL[slug_]) + '</section>') if slug_ in LEARN_REL else "")
+            + learn_deals()
             + '<section class="box"><h2>想標這間？我們陪你</h2><p>黃先生 Pitt 與林小姐 Anna 夫妻雙人顧問，協助產權調查、現場勘查與代標。</p>'
             + f'<p><a class="btn line" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">LINE 諮詢</a><a class="btn" href="/member#ask">委託代標留言</a></p></section>'
             + '<section class="box"><h2>更多文章</h2><ul>' + "".join(f'<li><a href="/learn/{s}">{e(tt)}</a></li>' for s, tt, _, _ in LEARN if s != slug_) + '</ul></section>')

@@ -10,7 +10,7 @@ FB = "https://www.facebook.com/share/1CnLq9vuJd/?mibextid=wwXIfr"
 e = lambda s: html.escape(str(s or ""), quote=True)
 TW = ("台北", "新北", "桃園")
 
-def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(), YT_CSS="", YT_JS="", yt_card=None, WHY="", COVER=lambda u: u):
+def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_JS="", VIDEOS=None, VIDEOS_KNOW=(), YT_CSS="", YT_JS="", yt_card=None, WHY="", COVER=lambda u: u, DEALS=(), DEAL_NOTE="", CITY_URL={}, AREAS=(), CNAME=None, NEW=(), CUT=()):
     OLD_LD = list(OLD_LD)
 
     def open_date(x):
@@ -66,7 +66,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
 
     TOP = ('<header class="hd"><div class="wrap hd-in"><a class="logo" aria-label="Pitt &amp; Anna 104法拍網團隊，回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="44" height="44">'
            '<span><b>Pitt &amp; Anna</b><small>104法拍網團隊</small></span></a>'
-           '<nav aria-label="主要選單"><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav>'
+           '<nav aria-label="主要選單"><a href="/deals">比實登便宜</a><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav>'
            f'<a class="hd-line" href="{LINE}" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>')
     FOOT = ('<footer class="ft"><div class="wrap"><p><b>Pitt &amp; Anna 104法拍網團隊</b>｜你的法拍購屋夥伴</p>'
             '<p>黃先生 Pitt <a href="tel:0918313888">0918-313-888</a>　林小姐 Anna <a href="tel:0986678928">0986-678-928</a>　'
@@ -196,12 +196,31 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     # 2026-12-02 SEO：全站只留一個品牌實體——有 build.py 傳來的 RealEstateAgent（@id /#org）就用它，避免首頁和內頁變成兩個不同的公司
     _org = [n for n in OLD_LD if n.get("@type") == "RealEstateAgent"]
     if _org: ORG = _org[0]; OLD_LD = [n for n in OLD_LD if n is not ORG]
-    home = (HEAD("Pitt & Anna 104法拍網團隊｜你的法拍購屋夥伴・雙北桃園 3～14 天內開標", "雙北桃園 3～14 天內開標的法拍屋倒數，每天依透明房訊更新。Pitt & Anna 夫妻雙人顧問，陪你看懂公告、算清總成本、一路到點交。", [ORG] + OLD_LD)
+    # 2026-12-08 第一眼就給理由：比附近實登便宜最多的 6 間（雙北桃園優先、要有合格照片）
+    def drow(i, v, x):
+        inf = x.get("資訊") or {}; d = open_date(x)
+        sub = "｜".join(filter(None, [x["區域"].split("-")[0], ("第%s拍" % inf["拍次"]) if inf.get("拍次") else "公告應買", f"{d.month}/{d.day} 開標" if d else ""]))
+        return (f'<a class="dr" href="/h/{e(x["編號"])}"><img {"" if i < 2 else "loading=lazy "}decoding="async" src="{e(COVER(real_photo(x)[0]))}" alt="{e(CNAME(x))} 法拍屋照片" width="112" height="84">'
+                f'<div><h3>{e(CNAME(x))}</h3><p>{e(sub)}</p><p>底價 <b>{e(price(x))}</b></p><strong>比附近實登便宜約 {v:,} 萬</strong></div></a>')
+    good = [(v, x) for v, x in DEALS if x["區域"][:2] in TW and real_photo(x) and not cover_bad(x)][:6]
+    dsec = ("""<style>.drs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.dr{display:flex;gap:12px;background:#fff;color:#18222d;border-radius:12px;padding:10px;text-decoration:none;min-width:0}.dr img{flex:0 0 112px;width:112px;height:84px;object-fit:cover;border-radius:8px;background:#e7edf3}.dr div{min-width:0}.dr h3{margin:0;font-size:16px;line-height:1.35}.dr p{margin:2px 0 0;font-size:14px;color:#4a5763}.dr p b{font-size:17px;color:#12324f}.dr strong{display:inline-block;margin-top:4px;background:#fdecea;color:#a3221a;border-radius:6px;padding:2px 8px;font-size:15px}.dnote{font-size:14px;color:#c8d6e5;margin:10px 0 0}
+.nl{display:grid;grid-template-columns:1fr 1fr;gap:24px}.nl ul{list-style:none;margin:0;padding:0}.nl li a{display:flex;justify-content:space-between;gap:12px;min-height:48px;align-items:center;border-bottom:1px solid #cfd8e1;text-decoration:none;font-size:16px}.nl li span{min-width:0;overflow-wrap:anywhere}.nl li b{white-space:nowrap;color:#c43f22}.ar{display:flex;flex-wrap:wrap;gap:8px}.ar a{display:inline-flex;align-items:center;min-height:44px;border:1px solid #9fb0bf;border-radius:8px;padding:0 12px;text-decoration:none;font-size:15px}
+@media(max-width:900px){.drs,.nl{grid-template-columns:1fr}}</style>"""
+        f'<div class="cd-head"><h2 class="hand"><span>排行</span>比附近實登便宜最多</h2></div><div class="drs">' + "".join(drow(i, v, x) for i, (v, x) in enumerate(good)) + '</div>'
+        f'<p class="dnote">用內政部同社區、同路段實登換算，底價不是成交價，以法院公告正本為準。</p><p class="more"><a href="/deals">看全部 {len(DEALS)} 間便宜排行 →</a></p>') if len(good) >= 3 else ""
+    nli = lambda xs: "".join(f'<li><a href="/h/{e(x["編號"])}"><span>{e(x["區域"][:2])}{e(CNAME(x))}</span><b>{e(price(x))}</b></a></li>' for x in xs)
+    tw1 = lambda xs: sorted(xs, key=lambda x: TW.index(x["區域"][:2]) if x["區域"][:2] in TW else 3)[:8]
+    nsec = ('<section class="sec" style="background:#f2f6fa"><div class="wrap nl">' + (f'<div><h2 class="hand">本週新上架法拍屋</h2><ul>{nli(tw1(NEW))}</ul><p class="ga"><a class="g2" href="/new">看全部新上架</a></p></div>' if NEW else "")
+            + (f'<div><h2 class="hand">剛降價的法拍屋</h2><ul>{nli(tw1(CUT))}</ul><p class="ga"><a class="g2" href="/changes">看全部降價</a></p></div>' if CUT else "") + '</div></section>') if NEW or CUT else ""
+    asec = ('<section class="sec"><div class="wrap"><h2 class="hand">雙北、桃園各區法拍屋</h2><div class="ar">' + "".join(f'<a href="{e(u)}">{e(a)}法拍屋（{n}）</a>' for a, u, n in AREAS) + '</div></div></section>') if AREAS else ""
+    total = sum(city_cnt.values())
+    home = (HEAD("法拍屋查詢與代標｜比實登便宜多少一眼看｜Pitt & Anna 104法拍網團隊", f"全台 {total} 間法拍屋，每天更新。哪一間底價比附近實登便宜、第幾拍、幾號開標、點不點交，一眼看懂。台北、新北、桃園法拍屋代標找 Pitt & Anna。", [ORG] + OLD_LD)
       + TOP +
       '<section class="hero" id="countdown"><div class="wrap">'
       '<div class="hero-top"><div class="hero-who"><img src="/home/assets/pitt_anna.webp" alt="Pitt 與 Anna（Q 版）">'
-      '<div><h1 class="hand">你的<mark>法拍購屋夥伴</mark></h1><p class="hero-sub">Pitt &amp; Anna 夫妻雙人顧問｜看懂公告、算清總成本、陪你到點交</p></div></div>'
+      '<div><h1 class="hand">法拍屋<mark>便宜多少，一眼看</mark></h1><p class="hero-sub">你的法拍購屋夥伴 Pitt &amp; Anna｜看懂公告、算清總成本、陪你到點交</p></div></div>'
       f'<div class="hero-k"><a href="/list?c=台北"><b>{city_cnt.get("台北", 0)}</b><small>台北</small></a><a href="/list?c=新北"><b>{city_cnt.get("新北", 0)}</b><small>新北</small></a><a href="/list?c=桃園"><b>{city_cnt.get("桃園", 0)}</b><small>桃園</small></a></div></div>'
+      + dsec +
       f'<a class="maplink" href="/map">打開地圖，在地圖上找全台法拍屋 →</a>'
       f'<div class="cd-head"><h2 class="hand"><span>倒數</span>雙北桃園 3～14 天內開標</h2>'
       f'<div class="chips" role="group" aria-label="選縣市"><button aria-pressed="true" data-c="">全部 {len(soon)}</button>'
@@ -211,9 +230,9 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
       f'<p class="more"><a id="soonall" data-n="{len(soon)}" href="/list?c={",".join(TW)}&d=3-14&ph=1">看全部雙北桃園 3～14 天內開標 →</a></p><p class="more"><a href="/results">法拍得標價查詢：最近標多少錢 →</a></p>'
       + '<div style="text-align:center">' + SHP.replace("%T%", f"台北、新北、桃園 3～14 天內開標法拍 {len(soon)} 件｜104法拍網 Pitt &amp; Anna").replace("%U%", "/list?c=" + ",".join(TW) + f"&amp;d=3-14&amp;ph=1&amp;n={len(soon)}" + (f"&amp;f={soon[0][1]['編號']}" if soon else "")) + '</div>'
       '</div></section>'
-      + guide + vsec +
+      + nsec + guide + vsec +
       f'<section class="sec"><div class="wrap"><h2 class="hand">各縣市找物件</h2><p class="lead">全台 {total} 件，每天依透明房訊更新。</p><div class="cities">'
-      + "".join(f'<a class="{"hot" if c in TW else ""}" href="/list?c={e(c)}">{e(c)}<b>{n}</b></a>' for c, n in cities) + '</div></div></section>'
+      + "".join(f'<a class="{"hot" if c in TW else ""}" href="{CITY_URL.get(c) or "/list?c=" + e(c)}">{e(c)}法拍屋<b>{n}</b></a>' for c, n in cities) + '</div></div></section>' + asec +
       f'<section class="sec ask"><div class="wrap ask-in"><h2 class="hand">看到喜歡的？傳案名給我們</h2><a class="btn-line" href="{LINE}" target="_blank" rel="noopener">加入 LINE@ 問物件</a>'
       '<span>或直接打給 Anna <a href="tel:0986678928"><b>0986-678-928</b></a></span></div></section>'
       + FOOT + '<div class="cta"><a class="l" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a class="t" href="tel:0918313888">打電話</a></div>' +
