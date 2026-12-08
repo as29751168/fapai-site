@@ -59,14 +59,14 @@
 - 標題：八德 53.18 坪｜公告應買 1,216.8 萬
 - 說明：桃園八德區長興一路 逸極上城 11 樓，屋齡 10 年。應買截止 2027/2/26。建物依現況點交，停車位不在點交範圍。財欣不動產｜以法院公告為準。
 - 按鈕：瞭解詳情
-- 到達頁：https://tomin104.com/h/HW186162?utm_source=line_lap&utm_medium=paid&utm_campaign=HW186162_202612&utm_content=c
+- 到達頁：https://tomin104.com/h/HW186162?utm_source=line_lap&utm_medium=cpc&utm_campaign=HW186162_202612&utm_content=c
 
 **廣告 D｜網站瀏覽：地圖找案件**
 - 標題：家附近有哪些法拍屋？地圖一次看
 - 說明：台北、新北、桃園法拍屋地圖，每日更新，可以只看點交的。Pitt & Anna｜104法拍網團隊（財欣不動產）。以法院公告為準。
 - 按鈕：瞭解詳情
 - 影片：https://youtube.com/shorts/VhI5gvyBt7w
-- 到達頁：https://tomin104.com/map?utm_source=line_lap&utm_medium=paid&utm_campaign=map_202612&utm_content=d
+- 到達頁：https://tomin104.com/map?utm_source=line_lap&utm_medium=cpc&utm_campaign=map_202612&utm_content=d
 
 **小額測試方案（金額是建議，由負責人決定）**
 
@@ -95,7 +95,7 @@
 - 要向 LINE 或代理商確認：不動產業開戶要不要附經紀業相關文件；最低儲值或最低日預算；審核天數；加好友廣告是按好友數還是按點擊收費。
 - 要向 LINE 確認：官方帳號後台能不能分出「從廣告加入」的好友數；現有好友能不能直接設成排除名單。
 - 要向 LINE 確認：好友增加後，目前的官方帳號方案每月免費則數夠不夠、超過怎麼算。
-- 來源參數：`UTM_SOURCES` 現有的 `line` 是官方帳號發訊息用的。付費建議新增 `("line_lap", "paid", "LINE 廣告")`，兩個不要混。
+- 來源參數：`UTM_SOURCES` 現有的 `line` 是官方帳號發訊息用的。付費建議新增 `("line_lap", "cpc", "LINE 廣告")`，兩個不要混。
 - 教學頁、地圖頁的活動名稱規則沒寫。建議 `learn-頁名_年月`、`map_年月`。
 - 要不要在網站裝 LINE 的追蹤碼（LINE Tag）：會把訪客行為送給 LINE，要 Anna 決定，再請網站組評估。第一輪不裝也能測。
 - 要 Anna 決定：預算上限；新好友由誰回（Anna 或 Pitt），晚上與假日怎麼回。

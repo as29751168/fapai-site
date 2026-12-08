@@ -66,7 +66,7 @@ LINE 詢問：https://lin.ee/Y2bGSIB
 拍賣資訊以法院公告為準。不保證得標與點交結果。
 經紀業：財欣不動產｜Pitt & Anna 104法拍網團隊
 ```
-  教學片第一行改成 `https://tomin104.com/learn/auction-loan-and-advance?utm_source=yt&utm_medium=social&utm_campaign=learn_loan_202612`，下面放章節。
+  教學片第一行改成 `https://tomin104.com/learn/auction-loan-and-advance?utm_source=yt&utm_medium=social&utm_campaign=learn-loan_202612`，下面放章節。
 - 置頂留言：`這間 12/24 開標。完整筆錄和要準備多少錢：（同說明欄第一行連結）。有問題加 LINE：https://lin.ee/Y2bGSIB　資訊以法院公告為準｜經紀業：財欣不動產`
 - 標籤：法拍屋、法拍、地區名、社區名、點交、104法拍網。
 
@@ -74,7 +74,7 @@ LINE 詢問：https://lin.ee/Y2bGSIB
 - 素材（都是現有公開片，不會過期）：① `VhI5gvyBt7w` 地圖找法拍（本來就是廣告片）② `okTrFOGL2Q8` 什麼是法拍屋 80 秒 ③ `wgl2A9XtNTM` 看懂點交。物件片開標就過期，不拿來投。
 - 受眾方向：地區先投台北、新北、桃園、新竹；鎖「最近搜過 法拍屋、法拍、地區＋法拍屋、法拍代標、點交 的人」；看過頻道影片的人做再行銷。年齡、收入這類條件房地產廣告能不能設，見第六節。
 - 廣告文字：`法拍屋在哪、點不點交，一張地圖看完。每天更新。以法院公告為準｜經紀業：財欣不動產`
-- 小額測試（建議，金額由負責人定）：兩週，三支片各一組，每組每天約 100 元，合計約 4,000 元上下。連結到官網首頁地圖與 LINE，網址帶 `utm_source=yt`；付費的 medium 與活動名稱請廣告組定（建議 `utm_medium=video_ad`、`ytads_202612`）。
+- 小額測試（建議，金額由負責人定）：兩週，三支片各一組，每組每天約 100 元，合計約 4,000 元上下。連結到官網首頁地圖與 LINE，網址帶 `utm_source=yt_ads`、`utm_medium=cpc`，活動名稱 `ytads_202612`。
 
 ## 四、每週固定工作
 | 誰 | 哪天 | 做什麼 | 交什麼 |

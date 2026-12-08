@@ -39,28 +39,28 @@
 - 標題：法拍屋是什麼？6 個步驟看懂
 - 按鈕：瞭解詳情
 - 影片：https://youtu.be/okTrFOGL2Q8 （什麼是法拍屋？新手 80 秒）
-- 到達頁：https://tomin104.com/learn/what-is-foreclosure-auction?utm_source=fb_ads&utm_medium=paid&utm_campaign=learn-what_202612&utm_content=a
+- 到達頁：https://tomin104.com/learn/what-is-foreclosure-auction?utm_source=fb_ads&utm_medium=cpc&utm_campaign=learn-what_202612&utm_content=a
 
 **廣告 B｜淡水 巧克力花園（代碼 HW197194）**
 - 主文案：淡水區水源街二段 巧克力花園 2 樓，32.82 坪。公告應買價 505 萬，應買截止 2027/2/19。建物拍定後點交，土地持分不點交。想問總共要準備多少錢，加 LINE 傳「臉書 HW197194」。財欣不動產｜拍賣資訊以法院公告為準。
 - 標題：淡水 32.82 坪｜公告應買 505 萬
 - 按鈕：瞭解詳情
 - 影片：https://youtube.com/shorts/SdLoH_TKdEg
-- 到達頁：https://tomin104.com/h/HW197194?utm_source=fb_ads&utm_medium=paid&utm_campaign=HW197194_202612&utm_content=b
+- 到達頁：https://tomin104.com/h/HW197194?utm_source=fb_ads&utm_medium=cpc&utm_campaign=HW197194_202612&utm_content=b
 
 **廣告 C｜淡水 萬通台北2011（代碼 HW198505）**
 - 主文案：淡水區興福寮 萬通台北2011 4 樓，58.35 坪，屋齡 12 年。公告應買價 1,319 萬，應買截止 2027/1/21。建物拍定後點交，土地持分不點交；公告記載有積欠管理費，要先問清楚。加 LINE 傳「臉書 HW198505」。財欣不動產｜以法院公告為準。
 - 標題：淡水 58.35 坪｜公告應買 1,319 萬
 - 按鈕：瞭解詳情
 - 影片：https://youtube.com/shorts/f7DVJNJsmJ8
-- 到達頁：https://tomin104.com/h/HW198505?utm_source=fb_ads&utm_medium=paid&utm_campaign=HW198505_202612&utm_content=c
+- 到達頁：https://tomin104.com/h/HW198505?utm_source=fb_ads&utm_medium=cpc&utm_campaign=HW198505_202612&utm_content=c
 
 **廣告 D｜龜山 芳彬富寓（代碼 HW191004）**
 - 主文案：桃園龜山區文德路 芳彬富寓 6 樓，37.85 坪，屋齡 12 年。公告應買價 1,182.7 萬，應買截止 2027/2/26。建物依現況點交，停車位不在點交範圍。筆錄重點我們整理好了，加 LINE 傳「臉書 HW191004」。財欣不動產｜以法院公告為準。
 - 標題：龜山 37.85 坪｜公告應買 1,182.7 萬
 - 按鈕：瞭解詳情
 - 影片：https://youtube.com/shorts/DB-L63-_hLs
-- 到達頁：https://tomin104.com/h/HW191004?utm_source=fb_ads&utm_medium=paid&utm_campaign=HW191004_202612&utm_content=d
+- 到達頁：https://tomin104.com/h/HW191004?utm_source=fb_ads&utm_medium=cpc&utm_campaign=HW191004_202612&utm_content=d
 
 為什麼挑這三件：都是「公告應買」，截止日在明年 1～2 月，夠跑完兩週測試。12 月下旬開標的案子（信義香榭 12/28、昇中山 12/23 等）等帳戶開好就過期了，不放。
 文案裡不寫「應買截止」為「開標日」；不寫比行情便宜多少；不寫「你是不是…」這種指著個人講的句子（Meta 會退）。
@@ -92,7 +92,7 @@
 - 要向 Meta 確認：台灣帳戶投房地產，特殊廣告類別現在強制到什麼程度、年齡與半徑的實際限制。上面的設定已照最嚴的情況寫。
 - 要向 Meta 確認：沒有 IG 帳號時，能不能用粉專名義投 IG 版位；最低每日預算；審核要幾天。
 - 要影片組確認：上面四支片是不是全部自家畫面（有沒有街景圖、同業字樣）；片中「同社區每坪多少」的比價字卡，投廣告合不合適，請品管組一起看。
-- 來源參數：`UTM_SOURCES` 沒有付費臉書。建議新增 `("fb_ads", "paid", "FB 廣告")`。IG 版位先共用這個來源；要分開看，再向 Meta 確認網址能不能自動帶版位名稱。
+- 來源參數：`UTM_SOURCES` 沒有付費臉書。建議新增 `("fb_ads", "cpc", "FB 廣告")`。IG 版位先共用這個來源；要分開看，再向 Meta 確認網址能不能自動帶版位名稱。
 - 教學頁的活動名稱現有規則沒寫（規則是「案件編號_年月」）。建議用 `learn-頁名_年月`，例：`learn-what_202612`。
 - 要網站組配合：/helper「新詢問速記」的來源選單加「FB 廣告」。
 - 要 Anna 決定：預算上限；要不要之後加「發訊息到 Messenger」的廣告（要有人即時回）。

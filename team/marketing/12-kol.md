@@ -79,9 +79,9 @@
 
 ### 6. 給每位創作者的專屬連結
 
-格式：`/learn/文章?utm_source=kol&utm_medium=influencer&utm_campaign=kol-代號_年月&utm_content=平台`
+格式：`/learn/文章?utm_source=kol&utm_medium=referral&utm_campaign=kol-代號_年月&utm_content=平台`
 例（第一位，代號 k01，2027 年 1 月，放在 YouTube 說明欄）：
-`https://tomin104.com/learn/delivery-or-not?utm_source=kol&utm_medium=influencer&utm_campaign=kol-k01_202701&utm_content=yt`
+`https://tomin104.com/learn/delivery-or-not?utm_source=kol&utm_medium=referral&utm_campaign=kol-k01_202701&utm_content=yt`
 代號用 k01、k02，不用創作者的名字。對照表只放在試算表，不進 repo。
 
 ## 四、每週固定工作
@@ -111,7 +111,7 @@
 - 要不要做、何時做。團隊建議：排在 Google 廣告之後，先談 1 位、最小形式（一則短片或貼文）試。
 - 一則合作的金額上限。
 - Anna 或 Pitt 願不願意露臉受訪。
-- 來源參數新名稱（`UTM_SOURCES` 目前沒有）：建議加 `("kol", "influencer", "網紅合作")`。
+- 來源參數新名稱（`UTM_SOURCES` 目前沒有）：建議加 `("kol", "referral", "網紅合作")`。
 - 活動名稱：原規則是「案件編號_年月」，合作沒有案件編號。建議用「kol-代號_年月」。
 
 要別組接手：

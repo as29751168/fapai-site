@@ -60,12 +60,12 @@ Taboola 是新聞網站文章底下的「推薦閱讀」那一排。看新聞的
 
 ### 4. 連結（帶來源參數）
 
-格式：`/learn/文章?utm_source=taboola&utm_medium=native&utm_campaign=活動名&utm_content=標題代號`
+格式：`/learn/文章?utm_source=taboola&utm_medium=cpc&utm_campaign=活動名&utm_content=標題代號`
 
-- A1：`https://tomin104.com/learn/risks?utm_source=taboola&utm_medium=native&utm_campaign=learn-risks_202701&utm_content=a1`
-- B1：`https://tomin104.com/learn/delivery-or-not?utm_source=taboola&utm_medium=native&utm_campaign=learn-delivery_202701&utm_content=b1`
-- C1：`https://tomin104.com/learn/auction-costs-after-winning?utm_source=taboola&utm_medium=native&utm_campaign=learn-costs_202701&utm_content=c1`
-- D1：`https://tomin104.com/learn/auction-loan-and-advance?utm_source=taboola&utm_medium=native&utm_campaign=learn-loan_202701&utm_content=d1`
+- A1：`https://tomin104.com/learn/risks?utm_source=taboola&utm_medium=cpc&utm_campaign=learn-risks_202701&utm_content=a1`
+- B1：`https://tomin104.com/learn/delivery-or-not?utm_source=taboola&utm_medium=cpc&utm_campaign=learn-delivery_202701&utm_content=b1`
+- C1：`https://tomin104.com/learn/auction-costs-after-winning?utm_source=taboola&utm_medium=cpc&utm_campaign=learn-costs_202701&utm_content=c1`
+- D1：`https://tomin104.com/learn/auction-loan-and-advance?utm_source=taboola&utm_medium=cpc&utm_campaign=learn-loan_202701&utm_content=d1`
 
 A2、B2 把最後的代號換掉即可。活動名不能超過 30 個字（網站的來源記錄只收 30 字以內的英數）。
 
@@ -110,7 +110,7 @@ A2、B2 把最後的代號換掉即可。活動名不能超過 30 個字（網�
 要負責人決定：
 - 要不要做、何時做。團隊建議：排在 Google 廣告測完之後；這條線帶來的是「還在了解」的人，詢問會比較慢。
 - 測試金額上限。
-- 來源參數新名稱（`UTM_SOURCES` 目前沒有）：建議加 `("taboola", "native", "Taboola")`。
+- 來源參數新名稱（`UTM_SOURCES` 目前沒有）：建議加 `("taboola", "cpc", "Taboola")`。
 - 活動名稱：原規則是「案件編號_年月」，文章沒有案件編號。建議文章類用「learn-短名_年月」（例：`learn-risks_202701`）。
 
 要別組接手：

@@ -53,7 +53,7 @@
 ### 4. 連結與來源參數（建議的新名稱，還沒加進 `helper.py`）
 
 - 搜尋：`https://tomin104.com/new-taipei?utm_source=yahoo_search&utm_medium=cpc&utm_campaign=area-newtaipei_年月&utm_content=a1`
-- 原生：`https://tomin104.com/h/HW197917?utm_source=yahoo_native&utm_medium=native&utm_campaign=HW197917_年月&utm_content=n1`
+- 原生：`https://tomin104.com/h/HW197917?utm_source=yahoo_native&utm_medium=cpc&utm_campaign=HW197917_年月&utm_content=n1`
 
 ### 5. 小額測試方案（金額是建議，由負責人決定）
 
@@ -85,7 +85,7 @@
 1. 要向平台或代理商確認：台灣現在能不能自己線上開戶投 Yahoo 搜尋與原生廣告，還是要透過代理商；最低儲值與最低消費；付款方式；能不能開發票給公司。
 2. 要向平台確認：搜尋與原生廣告的標題、內文字數上限與圖片尺寸；能不能直接匯入 Google 廣告的活動。
 3. 要向平台確認：不動產廣告的審核規定；法拍屋、寫到底價與開標日會不會被退；寫到貸款、代墊會不會被歸為金融廣告。
-4. 來源名稱（要負責人同意後加進 `helper.py` 的 `UTM_SOURCES`）：建議 `("yahoo_search", "cpc", "Yahoo 搜尋廣告")`、`("yahoo_native", "native", "Yahoo 原生廣告")`。
+4. 來源名稱（要負責人同意後加進 `helper.py` 的 `UTM_SOURCES`）：建議 `("yahoo_search", "cpc", "Yahoo 搜尋廣告")`、`("yahoo_native", "cpc", "Yahoo 原生廣告")`。
 5. 成效怎麼記：跟 `01-google.md` 第六節第 1 點同一件事，要網站組做「按 LINE 時連同來源一起記」。
 6. 要負責人決定：先前的排序是「量小時 Yahoo 不划算，先不做」。現在決定要做，建議還是等 Google 測試過關再開戶，免得兩邊同時花錢卻分不出誰有效。
 7. 原生廣告的實拍照：HW197917 有沒有自己拍的外觀照，請刊登組或影片組確認；沒有就換一個有實拍照的案件。

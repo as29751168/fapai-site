@@ -46,13 +46,13 @@ Criteo 是「再行銷」：來過我們網站、看過某一間法拍屋的人�
 
 1. 標題：梧棲區四維路法拍屋｜第2拍 底價620萬
    說明：台中梧棲區・大樓46.19坪・開標116/1/14・點交。資訊以法院公告為準。財欣不動產
-   到達頁：`https://tomin104.com/h/HW198484?utm_source=criteo&utm_medium=retargeting&utm_campaign=HW198484_202701&utm_content=dyn`
+   到達頁：`https://tomin104.com/h/HW198484?utm_source=criteo&utm_medium=cpc&utm_campaign=HW198484_202701&utm_content=dyn`
 2. 標題：西屯區寧夏東五街法拍透天｜第2拍 底價2027萬
    說明：台中西屯區・透天38.32坪・開標116/1/14・點交，有未登記增建。資訊以法院公告為準。財欣不動產
-   到達頁：`https://tomin104.com/h/HW197917?utm_source=criteo&utm_medium=retargeting&utm_campaign=HW197917_202701&utm_content=dyn`
+   到達頁：`https://tomin104.com/h/HW197917?utm_source=criteo&utm_medium=cpc&utm_campaign=HW197917_202701&utm_content=dyn`
 3. 標題：淡水清淞法拍屋｜第1拍 底價825萬
    說明：新北淡水區・大樓22.98坪・開標116/1/14・點交情形看公告備註。資訊以法院公告為準。財欣不動產
-   到達頁：`https://tomin104.com/h/HW203587?utm_source=criteo&utm_medium=retargeting&utm_campaign=HW203587_202701&utm_content=dyn`
+   到達頁：`https://tomin104.com/h/HW203587?utm_source=criteo&utm_medium=cpc&utm_campaign=HW203587_202701&utm_content=dyn`
 
 備用的固定橫幅文案（目錄還沒好時用，不帶個別物件）：
 
@@ -106,7 +106,7 @@ Criteo 是「再行銷」：來過我們網站、看過某一間法拍屋的人�
 
 - 要不要現在做。團隊建議：**先不開戶**，等 Google 廣告把流量帶起來、有訪客數字再評估。backlog 原本的看法也是「量小時不划算」。
 - 願不願意在網站裝第三方追蹤碼。裝了就要有隱私權說明，並讓訪客知道。
-- 來源參數新名稱（`UTM_SOURCES` 目前沒有）：建議加 `("criteo", "retargeting", "Criteo")`。活動名稱照原規則「案件編號_年月」。
+- 來源參數新名稱（`UTM_SOURCES` 目前沒有）：建議加 `("criteo", "cpc", "Criteo")`。活動名稱照原規則「案件編號_年月」。
 
 要別組接手：
 

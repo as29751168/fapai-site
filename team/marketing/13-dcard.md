@@ -37,26 +37,26 @@
 - 標題：第一次買房，法拍屋可以考慮嗎？先看懂 6 個步驟
 - 主文案：法拍屋是法院拍賣的房子，不是比較便宜就比較好買。要先準備保證金，得標後短時間內要繳清，還要看點不點交。我們把流程整理成 6 步，看完再決定要不要研究下去。Pitt & Anna｜104法拍網團隊（財欣不動產）。拍賣資訊以法院公告為準。
 - 按鈕：瞭解詳情
-- 到達頁：https://tomin104.com/learn/what-is-foreclosure-auction?utm_source=dcard_ads&utm_medium=paid&utm_campaign=learn-what_202612&utm_content=a
+- 到達頁：https://tomin104.com/learn/what-is-foreclosure-auction?utm_source=dcard_ads&utm_medium=cpc&utm_campaign=learn-what_202612&utm_content=a
 
 **廣告 B｜錢要怎麼準備**
 - 標題：法拍屋不能像一般買房慢慢貸款？錢的順序一次看
 - 主文案：法拍屋得標後，要在法院通知的期限內繳清尾款，一般房貸通常來不及，所以多半要先用「代墊款」，過戶後再轉房貸。能貸幾成看物件和個人條件，沒有固定比例；不點交的房子多數銀行不做。投標前先問銀行。Pitt & Anna｜104法拍網團隊（財欣不動產）。以法院公告與銀行報價為準。
 - 按鈕：瞭解詳情
-- 到達頁：https://tomin104.com/learn/auction-loan-and-advance?utm_source=dcard_ads&utm_medium=paid&utm_campaign=learn-loan_202612&utm_content=b
+- 到達頁：https://tomin104.com/learn/auction-loan-and-advance?utm_source=dcard_ads&utm_medium=cpc&utm_campaign=learn-loan_202612&utm_content=b
 
 **廣告 C｜點交與不點交（用真的案件當例子）**
 - 標題：566.4 萬的竹北小套房，為什麼新手要先停一下？
 - 主文案：竹北光明九路 京燕時尚行館 5 樓，14.25 坪，公告應買價 566.4 萬，應買截止 2027/2/25。價格看起來好入手，但公告寫「不點交」，而且記載現況出租。不點交＝法院不負責把人請走，多數銀行也不貸。這不是叫你買，是拿它當例子，教你怎麼看公告的這一欄。Pitt & Anna｜104法拍網團隊（財欣不動產）。以法院公告為準。
 - 按鈕：瞭解詳情
 - 影片（可選）：https://youtu.be/_cZXTPRa0eQ （本團隊實地勘察）
-- 到達頁：https://tomin104.com/learn/delivery-or-not?utm_source=dcard_ads&utm_medium=paid&utm_campaign=learn-deliver_202612&utm_content=c
-- 案件頁（文內第二個連結，平台允許才放）：https://tomin104.com/h/HW197925?utm_source=dcard_ads&utm_medium=paid&utm_campaign=HW197925_202612&utm_content=c
+- 到達頁：https://tomin104.com/learn/delivery-or-not?utm_source=dcard_ads&utm_medium=cpc&utm_campaign=learn-delivery_202612&utm_content=c
+- 案件頁（文內第二個連結，平台允許才放）：https://tomin104.com/h/HW197925?utm_source=dcard_ads&utm_medium=cpc&utm_campaign=HW197925_202612&utm_content=c
 
 **廣告 D（備用）｜得標後還要繳什麼**
 - 標題：法拍屋得標之後，還有哪些錢要付？
 - 主文案：除了得標價，還有稅費和一些容易漏掉的成本。我們列成清單，投標前先算一次。Pitt & Anna｜104法拍網團隊（財欣不動產）。以法院公告為準。
-- 到達頁：https://tomin104.com/learn/auction-costs-after-winning?utm_source=dcard_ads&utm_medium=paid&utm_campaign=learn-costs_202612&utm_content=d
+- 到達頁：https://tomin104.com/learn/auction-costs-after-winning?utm_source=dcard_ads&utm_medium=cpc&utm_campaign=learn-costs_202612&utm_content=d
 
 **小額測試方案（金額是建議，由負責人決定）**
 
@@ -85,7 +85,7 @@
 - 要向 Dcard 確認：現在有沒有自助投放、最低金額、計費方式、審核天數。
 - 要向 Dcard 確認：不動產、代標服務能不能投；文案能不能寫案件價格；能不能放兩個連結；按鈕文字有哪些可選。
 - 要向 Dcard 確認：能不能選看板與地區；廣告下方開不開放留言、能不能關。
-- 來源參數：`UTM_SOURCES` 沒有 Dcard。建議付費用 `("dcard_ads", "paid", "Dcard 廣告")`；內容社群組的署名文另用 `("dcard", "social", "Dcard")`，兩個分開看。
+- 來源參數：`UTM_SOURCES` 沒有 Dcard。建議付費用 `("dcard_ads", "cpc", "Dcard 廣告")`；內容社群組的署名文另用 `("dcard", "social", "Dcard")`，兩個分開看。
 - 教學頁活動名稱規則沒寫，建議 `learn-頁名_年月`（跟 03、06 一致）。
 - 要品管組看：廣告 C 用真實案件當「風險例子」，說法合不合適。
 - 要 Anna 決定：這條線現在開還是排後面（建議排後面）；預算上限；年輕客人問「自備款很少可不可以買」時的標準說法。

@@ -77,8 +77,8 @@ C 組
 | C | `/results`；三重、新店用 `/results/新北三重區`、`/results/新北新店區` |
 
 連結一律帶來源參數，例：
-`https://tomin104.com/new-taipei?utm_source=google_ads&utm_medium=cpc&utm_campaign=area-newtaipei_年月&utm_content=a1`
-（`google_ads` 是建議的新名稱，還沒加進 `helper.py`，見第六節。）
+`https://tomin104.com/new-taipei?utm_source=google&utm_medium=cpc&utm_campaign=area-newtaipei_年月&utm_content=a1`
+（`google` 是建議的新名稱，還沒加進 `helper.py`，見第六節。）
 
 ### 5. 小額測試方案（金額是建議，由負責人決定）
 
@@ -113,7 +113,7 @@ C 組
 ## 六、還不確定的事
 
 1. 成效怎麼記（要網站組）：網站現在沒有裝 Google 的成效追蹤碼。站內只記到「哪個來源來了幾次」和「哪一頁按了幾次 LINE」，兩個接不起來。要網站組做「按 LINE 時連同來源一起記」，要不要另外裝 Google 追蹤碼請負責人決定。
-2. 來源名稱（要負責人同意後加進 `helper.py` 的 `UTM_SOURCES`）：建議 `("google_ads", "cpc", "Google 廣告")`；之後多媒體用 `("google_display", "display", "Google 多媒體")`。
+2. 來源名稱（要負責人同意後加進 `helper.py` 的 `UTM_SOURCES`）：建議 `("google", "cpc", "Google 廣告")`；之後多媒體用 `("google_display", "cpc", "Google 多媒體")`。
 3. 活動名稱：現有規則是「案件編號_年月」。不是單一案件的廣告，建議用「主題_年月」（`area-newtaipei_202701`、`proxy_202701`、`results_202701`），`utm_content` 放文案代號。請負責人確認。
 4. 要向平台確認：標題與說明的字數上限（本檔以全形字算 2 個字元估）；台灣的不動產廣告有沒有受眾限制；廣告主驗證要哪些文件；寫到貸款、代墊會不會被歸為金融服務廣告；最低消費與付款方式。
 5. 要負責人決定：每月上限；測試地區要不要加台中、高雄（物件多，但沒有得標價資料）；「LINE 詢問免費」能不能寫進文案（目前沒寫）。
