@@ -158,3 +158,5 @@ def team3_box():
 
 # 購屋流程頁（services.py 會包裝 extras_index / write_learn，需放在最後載入）
 exec(compile(open("services.py", encoding="utf-8").read(), "services.py", "exec"))
+# 隱私權說明頁（privacy.py 會再包一層 write_learn，放在 services.py 之後）
+exec(compile(open("privacy.py", encoding="utf-8").read(), "privacy.py", "exec"))

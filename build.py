@@ -906,7 +906,7 @@ def page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre=""
 <style>{CSS}</style>{ld}</head><body>
 <header class="top"><div class="hd"><a class="logo2" aria-label="回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="40" height="40"><span><b>Pitt &amp; Anna</b><small>104法拍網團隊</small></span></a><nav class="nv" aria-label="主要選單"><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav><a class="hl" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>
 {pre}<main>{"" if path in ("/", "/list") else BACK}{body}</main>
-<footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>物件資料來源：透明房訊，每日更新（{e(UPDATED)}），實際拍賣內容請以法院公告為準。</footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
+<footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>物件資料來源：透明房訊，每日更新（{e(UPDATED)}），實際拍賣內容請以法院公告為準。<br><a href="/privacy" style="display:inline-block;padding:10px 2px;font-size:14px;color:#fff">隱私權說明</a></footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
 
 DRAWER = ('<div id="dr"><div class="bk"></div><div class="pn"><button class="x" type="button" id="dx">×</button><div style="clear:both"></div>'
           '<a href="/">首頁</a><a href="/list">物件列表</a><a href="/map">地圖找法拍屋</a><a href="/deals">比實登便宜排行</a><a href="/new">本週新增</a><a href="/round3">第三拍・最後底價</a><a href="/delivery">點交物件</a><a href="/results">法拍得標價查詢</a><a href="/list#areas">各區法拍屋</a><a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a href="/member#ask">委託代標留言</a><a href="/fees">服務與收費</a><a href="/#faq">常見問題</a><a href="/learn">法拍小教室</a><a href="/topic">法拍知識問答</a><a href="/cases">成交案例</a>'
@@ -3067,7 +3067,7 @@ if __name__ == "__main__":
     for x in ITEMS:
         write(f'site/h/{x["編號"]}.html', detail_page(x))
         _i = x.get("資訊") or {}
-        if x.get("狀態", "").startswith(OPEN_ST) and _i.get("總登記坪數") and _i.get("筆錄"): urls.append((f'/h/{x["編號"]}', 0.8, _mod(x)))   # 2026-12-01 收錄救援：sitemap 只放待拍、資料完整的物件頁
+        if x.get("狀態", "").startswith(OPEN_ST + ("流標",)) and _i.get("總登記坪數") and _i.get("筆錄"): urls.append((f'/h/{x["編號"]}', 0.8, _mod(x)))   # 2026-12-01 收錄救援：sitemap 只放待拍、資料完整的物件頁
     ng, nr = write_gone({x["編號"] for x in ITEMS}); urls += GONE_URLS   # 2026-12-04 HW 結案紀錄頁進 sitemap   # 2026-12-01：已下架頁不再放進 sitemap（頁面照舊可收錄）
     areas = {}
     for x in ITEMS: areas.setdefault(area_of(x), []).append(x)
