@@ -205,9 +205,9 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     good = [(v, x) for v, x in DEALS if x["區域"][:2] in TW and real_photo(x) and not cover_bad(x)][:6]
     dsec = ("""<style>.drs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.dr{display:flex;gap:12px;background:#fff;color:#18222d;border-radius:12px;padding:10px;text-decoration:none;min-width:0}.dr img{flex:0 0 112px;width:112px;height:84px;object-fit:cover;border-radius:8px;background:#e7edf3}.dr div{min-width:0}.dr h3{margin:0;font-size:16px;line-height:1.35}.dr p{margin:2px 0 0;font-size:14px;color:#4a5763}.dr p b{font-size:17px;color:#12324f}.dr strong{display:inline-block;margin-top:4px;background:#fdecea;color:#a3221a;border-radius:6px;padding:2px 8px;font-size:15px}.dnote{font-size:14px;color:#c8d6e5;margin:10px 0 0}
 .nl{display:grid;grid-template-columns:1fr 1fr;gap:24px}.nl ul{list-style:none;margin:0;padding:0}.nl li a{display:flex;justify-content:space-between;gap:12px;min-height:48px;align-items:center;border-bottom:1px solid #cfd8e1;text-decoration:none;font-size:16px}.nl li span{min-width:0;overflow-wrap:anywhere}.nl li b{white-space:nowrap;color:#c43f22}.ar{display:flex;flex-wrap:wrap;gap:8px}.ar a{display:inline-flex;align-items:center;min-height:44px;border:1px solid #9fb0bf;border-radius:8px;padding:0 12px;text-decoration:none;font-size:15px}
-@media(max-width:900px){.drs,.nl{grid-template-columns:1fr}}</style>"""
+@media(max-width:900px){.drs,.nl{grid-template-columns:1fr}}@media(max-width:520px){.hero h1{font-size:23px}}</style>"""
         f'<div class="cd-head"><h2 class="hand"><span>排行</span>比附近實登便宜最多</h2></div><div class="drs">' + "".join(drow(i, v, x) for i, (v, x) in enumerate(good)) + '</div>'
-        f'<p class="dnote">用內政部同社區、同路段實登換算，底價不是成交價，以法院公告正本為準。</p><p class="more"><a href="/deals">看全部 {len(DEALS)} 間便宜排行 →</a></p>') if len(good) >= 3 else ""
+        f'<p class="dnote">用內政部同社區、同路段實登換算，底價不是成交價，以法院公告正本為準。</p><p class="more"><a id="dall" href="/deals">看全部 {len(DEALS)} 間便宜排行 →</a></p>') if len(good) >= 3 else ""
     nli = lambda xs: "".join(f'<li><a href="/h/{e(x["編號"])}"><span>{e(x["區域"][:2])}{e(CNAME(x))}</span><b>{e(price(x))}</b></a></li>' for x in xs)
     tw1 = lambda xs: sorted(xs, key=lambda x: TW.index(x["區域"][:2]) if x["區域"][:2] in TW else 3)[:8]
     nsec = ('<section class="sec" style="background:#f2f6fa"><div class="wrap nl">' + (f'<div><h2 class="hand">本週新上架法拍屋</h2><ul>{nli(tw1(NEW))}</ul><p class="ga"><a class="g2" href="/new">看全部新上架</a></p></div>' if NEW else "")
@@ -218,7 +218,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
       + TOP +
       '<section class="hero" id="countdown"><div class="wrap">'
       '<div class="hero-top"><div class="hero-who"><img src="/home/assets/pitt_anna.webp" alt="Pitt 與 Anna（Q 版）">'
-      '<div><h1 class="hand">法拍屋<mark>便宜多少，一眼看</mark></h1><p class="hero-sub">你的法拍購屋夥伴 Pitt &amp; Anna｜看懂公告、算清總成本、陪你到點交</p></div></div>'
+      '<div><h1 class="hand">法拍屋<mark>便宜多少</mark>一眼看</h1><p class="hero-sub">你的法拍購屋夥伴 Pitt &amp; Anna｜看懂公告、算清總成本、陪你到點交</p></div></div>'
       f'<div class="hero-k"><a href="/list?c=台北"><b>{city_cnt.get("台北", 0)}</b><small>台北</small></a><a href="/list?c=新北"><b>{city_cnt.get("新北", 0)}</b><small>新北</small></a><a href="/list?c=桃園"><b>{city_cnt.get("桃園", 0)}</b><small>桃園</small></a></div></div>'
       + dsec +
       f'<a class="maplink" href="/map">打開地圖，在地圖上找全台法拍屋 →</a>'
@@ -240,7 +240,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
       'document.querySelectorAll(".chips button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});'
       'document.querySelectorAll("#board .tk").forEach(function(t){t.style.display=(!c||t.dataset.c===c)?"":"none"});'
       # 12/05 Anna：選了新北，「看全部」要跟著變成新北
-      'var m=document.getElementById("soonall");if(m){m.textContent="看全部"+(c?c+" ":"雙北桃園 ")+"3～14 天內開標 →";m.href="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1";var z=document.getElementById("shp"),q=b.textContent.match(/[0-9]+/)[0],t=document.querySelector("#board .tk[data-c=\\""+c+"\\"] a[href^=\\"/h/\\"]")||document.querySelector("#board a[href^=\\"/h/\\"]");if(z){z.dataset.t=(c||"台北、新北、桃園")+" 3～14 天內開標法拍 "+q+" 件｜104法拍網 Pitt & Anna";z.dataset.u="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1&n="+q+(t?"&f="+t.getAttribute("href").split("/").pop():"")}}}})</script></body></html>')
+      'var da=document.getElementById("dall");if(da)da.href="/deals"+(c?"#"+encodeURIComponent(c):"");var m=document.getElementById("soonall");if(m){m.textContent="看全部"+(c?c+" ":"雙北桃園 ")+"3～14 天內開標 →";m.href="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1";var z=document.getElementById("shp"),q=b.textContent.match(/[0-9]+/)[0],t=document.querySelector("#board .tk[data-c=\\""+c+"\\"] a[href^=\\"/h/\\"]")||document.querySelector("#board a[href^=\\"/h/\\"]");if(z){z.dataset.t=(c||"台北、新北、桃園")+" 3～14 天內開標法拍 "+q+" 件｜104法拍網 Pitt & Anna";z.dataset.u="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1&n="+q+(t?"&f="+t.getAttribute("href").split("/").pop():"")}}}})</script></body></html>')
     # 倒數板放 12 件；篩選縣市時要有該縣市的件，所以板子另外補齊每縣市至少 4 件
     extra = []
     for c in TW:
