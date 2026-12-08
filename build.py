@@ -2984,7 +2984,7 @@ if __name__ == "__main__":
     for x in ITEMS:
         write(f'site/h/{x["編號"]}.html', detail_page(x))
         _i = x.get("資訊") or {}
-        if x.get("狀態", "").startswith(OPEN_ST) and _i.get("總登記坪數") and _i.get("筆錄"): urls.append((f'/h/{x["編號"]}', 0.8, _mod(x)))   # 2026-12-01 收錄救援：sitemap 只放待拍、資料完整的物件頁
+        if x.get("狀態", "").startswith(OPEN_ST + ("流標",)) and _i.get("總登記坪數") and _i.get("筆錄"): urls.append((f'/h/{x["編號"]}', 0.8, _mod(x)))   # 2026-12-01 收錄救援：sitemap 只放待拍、資料完整的物件頁
     ng, nr = write_gone({x["編號"] for x in ITEMS}); urls += GONE_URLS   # 2026-12-04 HW 結案紀錄頁進 sitemap   # 2026-12-01：已下架頁不再放進 sitemap（頁面照舊可收錄）
     areas = {}
     for x in ITEMS: areas.setdefault(area_of(x), []).append(x)

@@ -125,7 +125,7 @@ def privacy_page():
         f"<p>{e(NAME)}｜{e(COMPANY)}</p>", "", "contact")
     h += box("這一頁會更新", "<p>網站功能有變動時，例如開始使用上面說的廣告與分析服務，我們會先更新這一頁，並改掉最上面的「最後更新」日期。</p>")
     h += "</div>"
-    desc = "104法拍網隱私權說明：本站記錄哪些造訪與點擊資料、哪些資料只存在您的裝置、定位怎麼用、之後會使用的廣告與分析服務，以及您可以行使的權利與聯絡方式。"
+    desc = "Pitt & Anna 104法拍網團隊隱私權說明：本站記錄哪些造訪與點擊資料、哪些資料只存在您的裝置、定位怎麼用、之後會使用的廣告與分析服務，以及您可以行使的權利與聯絡方式。"
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "隱私權說明", "description": desc, "url": SITE + "/privacy",
           "inLanguage": "zh-TW", "publisher": {"@type": "Organization", "name": NAME, "legalName": COMPANY}}
     return page(f"隱私權說明｜{NAME}", desc, "/privacy", h, [ld], None, PRIVACY_CSS)
