@@ -34,7 +34,7 @@ Pitt & Anna｜104法拍網團隊
 | 2 | 知識 Reel | 看懂「點交」 | wgl2A9XtNTM | /learn/delivery-or-not |
 | 3 | 案件 Reel | 信義香榭 12樓，12/28 開標 | OEytg5cHB9w | /h/HW197793 |
 | 4 | 知識 Reel | 不點交能買嗎，先看原因 | HOfwnfUMxxg | /learn/why-not-delivered |
-| 5 | 案件 Reel | 福德街公寓（南港），12/24 開標 | fQNSrSpS_fE | /h/HW177385 |
+| 5 | 案件 Reel | 福德街公寓（南港），12/24 開標 | fQNSrSpS_fE（片中有每坪比價字卡，來源確認前先換別支） | /h/HW177385 |
 | 6 | 知識 Reel | 老公寓會都更嗎，先看三件事（不寫增值） | -3JzZS0d6-o | /urban |
 | 7 | 案件 Reel | 萬通台北2011（淡水），公告應買，1/21 截止 | f7DVJNJsmJ8 | /h/HW198505 |
 | 8 | 工具 Reel | 一張地圖看全台法拍屋 | VhI5gvyBt7w | /map |
