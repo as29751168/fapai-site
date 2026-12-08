@@ -12,6 +12,7 @@
 | `/team` | 晨會：看資料有沒有更新、今天哪些事到期、待辦清單排到哪，列出今天建議做的三件事 |
 | `/team 幫我排下週粉專貼文` | 總管判斷歸哪幾組，同時派出去，收回來先過品管，再整理成一份給你 |
 | `/team 週報` | 策略數據組出上週數字和這週優先順序 |
+| `/team 例行` | 照 `team/routine.md` 做今天該做的固定工作，出日報 |
 | 直接點名：「請影片組列出還沒上粉專的片」 | 只叫那一組 |
 
 ## 組織
@@ -54,6 +55,9 @@
 | `team/business.md` | 這個事業的設定 | **重寫** |
 | `team/business.template.md` | 空白設定檔 | 原樣帶走 |
 | `team/backlog.md` | 待辦清單 | 清空重來 |
+| `team/routine.md` | 每天、每週、每月固定要做的事與份量 | 改成新事業的 |
+| `team/daily/`、`team/drafts/` | 每天的日報與草稿 | 不帶走 |
+| `team/marketing/` | 17 條行銷線的起手包與總表 | 只帶格式檔，內容重寫 |
 | `team/new-business.sh` | 複製團隊到另一個資料夾 | 原樣帶走 |
 | `.claude/agents/team-*.md` | 十個組員 | 原樣帶走 |
 | `.claude/skills/team/SKILL.md` | 總管 | 原樣帶走 |
