@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>詢問回覆產生器｜內部</title>
+<style>
+body{font-family:system-ui,"Noto Sans TC",sans-serif;margin:0;background:#f6f4ef;color:#222;font-size:17px;line-height:1.6}
+main{max-width:720px;margin:0 auto;padding:14px}
+h1{font-size:1.3rem;margin:6px 0}.m{color:#666;font-size:.9rem}
+input,select{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:2px solid #1f3a4d;border-radius:10px;margin:6px 0;background:#fff}
+#hits button{display:block;width:100%;text-align:left;background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;margin:6px 0;font-size:16px}
+.card{background:#fff;border-radius:12px;padding:12px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{font-size:1.05rem;margin:0 0 6px}.card pre{white-space:pre-wrap;word-break:break-word;font:inherit;background:#f3f1ea;border-radius:8px;padding:10px;margin:0 0 8px}
+.cp{background:#c9a86a;color:#1f3a4d;border:0;border-radius:10px;padding:14px;font-size:18px;font-weight:700;width:100%}
+.warn{background:#fff0ec;border:2px solid #a4442d;color:#a4442d;border-radius:10px;padding:10px;margin:10px 0;font-weight:700}
+#info{background:#1f3a4d;color:#fff;border-radius:12px;padding:12px;margin:12px 0}#info a{color:#e6c98f}
+#t{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f3a4d;color:#fff;padding:10px 18px;border-radius:22px;display:none}
+</style></head><body><main>
+<h1>詢問回覆產生器</h1>
+<p class="m">內部工具。客人按「請問這個有存貨嗎？」時，不要按預設回覆，來這裡複製第一則。打社區名、路名或代碼都找得到。</p>
+<input id="q" placeholder="例：歐洲桂冠、中埔六街、HW200084" autocomplete="off">
+<select id="ch"><option value="fb_market|social">來源：FB Marketplace</option><option value="fb_group|social">來源：FB 社團</option><option value="fb_page|social">來源：粉專私訊</option><option value="line|social">來源：LINE</option><option value="forum|referral">來源：其他</option></select>
+<select id="who"><option>Anna</option><option>Pitt</option></select>
+<p id="st" class="m">資料載入中…</p><div id="hits"></div><div id="out"></div>
+<div id="t"></div></main>
+<script>
+(function(){
+var D=[],UPD='',LINE='https://lin.ee/Y2bGSIB',SITE='https://tomin104.com',FOOT='財欣不動產｜Pitt & Anna 法拍（實際內容以法院公告為準）';
+var $=function(i){return document.getElementById(i)};
+function toast(s){var t=$('t');t.textContent=s;t.style.display='block';setTimeout(function(){t.style.display='none'},1500)}
+function copy(s){(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(function(){toast('已複製，回去貼上')},function(){window.prompt('長按全選複製',s)})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function bid(x){var m=/(\d+)\/(\d+)\/(\d+)/.exec((x['資訊']||{})['開標日期']||'');return m?new Date(+m[1]+1911,+m[2]-1,+m[3]):null}
+function today(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
+function deliver(x){var m=/點交情形→([^●]+)●/.exec((x['資訊']||{})['筆錄']||'');return m?m[1].trim():''}
+function link(x){var c=$('ch').value.split('|'),n=new Date();return SITE+'/h/'+x['編號']+'?utm_source='+c[0]+'&utm_medium='+c[1]+'&utm_campaign='+x['編號']+'_'+n.getFullYear()+('0'+(n.getMonth()+1)).slice(-2)}
+function build(x){
+ var i=x['資訊']||{},who=$('who').value,d=bid(x),days=d?Math.round((d-today())/864e5):null;
+ var com=i['社區/大樓']?'「'+i['社區/大樓']+'」':'',addr=(i['完整地址']||x['地址']).replace(/^.*｜/,'');
+ var price=String(x['價格']||'').replace(/^售/,''),ping=i['總登記坪數']||x['格局坪數']||'',age=i['屋齡']?'，屋齡 '+i['屋齡']:'',unit=i['每坪單價']?'（約 '+i['每坪單價'].replace('/坪','／坪')+'）':'';
+ var rd=i['拍次']?'第 '+i['拍次']+' 拍':'',ds=d?(d.getMonth()+1)+'/'+d.getDate():'',dv=deliver(x);
+ var ap=x['狀態'].indexOf('公告應買')===0;
+ var when=ap?'目前是公告應買'+(ds?'，'+ds+' 截止':''):(ds?ds+' 開標':'');
+ var L=link(x),out=[],warn='';
+ if(x['狀態'].indexOf('流標')===0)warn='這件上一拍流標，正在等下一拍公告。先用第 ⑦ 則回，不要報舊的開標日。';
+ else if(days!==null&&days<0)warn='這件的日期（'+ds+'）已經過了，結果還沒更新。先用第 ⑦ 則回。';
+ else if(days===0)warn='這件今天開標，來不及投標了。先用第 ⑦ 則回。';
+ if(!i['案號'])warn+=(warn?'\n':'')+'這件資料缺案號，回覆前先對法院公告。';
+ var head=addr+com+(ping?'，'+ping:'')+age+'\n'+[rd?rd+'底價 '+price+unit:'底價 '+price+unit,when].filter(Boolean).join('，');
+ out.push(['① 第一則（對方按「有存貨嗎」就貼這則）','您好，我是 '+who+'，這間還在拍賣中 😊\n'+head+'\n\n想先了解您是自住還是投資？我把法院筆錄重點傳給您，資料比較多，方便加 LINE 嗎？\n'+LINE+'\n\n'+FOOT]);
+ out.push(['② 隔天沒回，補一則（之後不再追）','提醒一下，這間'+(when?when:'還在拍賣中')+'，要投標的話要提前準備保證金。需要我幫您整理總共要準備哪些費用，回我一聲就好。\n'+LINE]);
+ out.push(['③ 對方說「自住」','了解，自住的話最要先看兩件事：\n1. 拍定後能不能順利搬進去'+(dv?'（這間公告的點交情形：'+dv+'）':'')+'\n2. 貸款能貸多少、多久要繳清尾款\n\n這間的法院筆錄和周邊資料在這裡：\n'+L+'\n看完有問題直接在 LINE 問我，我一項一項跟您說明。\n'+LINE]);
+ out.push(['④ 對方說「投資」','了解，投資的話通常先看三個數字：底價跟附近成交行情差多少、拍定後總共要拿出多少錢、多久能交屋。\n這間的資料和法院筆錄在這裡：\n'+L+'\n要我幫您算總成本的話，加 LINE 傳「'+x['編號']+'」給我。\n'+LINE]);
+ out.push(['⑤ 對方問「可以看屋嗎」','法拍屋原則上沒辦法進屋看室內，這是法院拍賣的規定，不是我們不給看。\n我們能做的是：帶您看外觀、樓梯間和周邊環境，並把法院查封筆錄裡寫到的屋況一項一項說明。\n要約時間的話，加 LINE 跟我說您方便的時段。\n'+LINE]);
+ out.push(['⑥ 對方問「要準備多少錢」','法拍要準備的錢分三筆：投標時的保證金、得標後限期繳清的尾款（可以辦貸款）、還有稅費和代標服務費。\n保證金金額每件不同，以法院公告為準。您跟我說大概的自備款和工作狀況，我幫您把這間的三筆金額列出來。\n'+LINE]);
+ out.push(['⑦ 這件已開標、流標或停拍時','謝謝您詢問。這間'+(x['狀態'].indexOf('流標')===0?'上一拍流標，正在等法院公告下一拍的日期和底價':'的開標日已經到了，結果要等法院公告')+'。\n您是看中這個社區，還是這個價位？跟我說一下，我找同區條件接近、還在拍賣中的給您。\n'+LINE+'\n\n'+FOOT]);
+ var h='<div id="info"><b>'+esc(x['編號'])+'｜'+esc(x['地址'])+'</b><br>'+esc([x['狀態'],rd,price,when,dv?'點交：'+dv:''].filter(Boolean).join('｜'))+'<br><a href="/h/'+esc(x['編號'])+'" target="_blank">開物件頁看筆錄 ›</a></div>';
+ if(warn)h+='<div class="warn">'+esc(warn).replace(/\n/g,'<br>')+'</div>';
+ out.forEach(function(o,k){h+='<div class="card"><h2>'+esc(o[0])+'</h2><pre>'+esc(o[1])+'</pre><button class="cp" data-k="'+k+'">複製這則</button></div>'});
+ $('out').innerHTML=h;$('hits').innerHTML='';window._o=out;window._x=x;
+}
+function find(){
+ var q=$('q').value.trim().toLowerCase();$('out').innerHTML='';
+ if(q.length<2){$('hits').innerHTML='';return}
+ var r=D.filter(function(x){var i=x['資訊']||{};return (x['編號']+'|'+x['地址']+'|'+(i['完整地址']||'')+'|'+(i['社區/大樓']||'')).toLowerCase().indexOf(q)>-1});
+ if(r.length===1){build(r[0]);return}
+ $('hits').innerHTML=r.length?r.slice(0,30).map(function(x,k){return '<button data-i="'+D.indexOf(x)+'">'+esc(x['地址'])+'<br><span class="m">'+esc(x['編號']+'｜'+String(x['價格']).replace(/^售/,'')+'｜'+x['狀態'])+'</span></button>'}).join('')+(r.length>30?'<p class="m">還有 '+(r.length-30)+' 筆，請多打幾個字。</p>':''):'<div class="warn">資料裡找不到。可能已結束或撤回，請回：「這間目前不在拍賣名單上，您是看中這個社區還是這個價位？我找條件接近的給您。」</div>';
+}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.i){build(D[+b.dataset.i])}else if(b.dataset.k){copy(window._o[+b.dataset.k][1])}});
+$('q').addEventListener('input',find);
+['ch','who'].forEach(function(i){$(i).addEventListener('change',function(){if(window._x&&$('out').innerHTML)build(window._x)})});
+fetch('/data.json').then(function(r){return r.json()}).then(function(j){D=j['104']||[];UPD=j['更新時間']||'';$('st').textContent='共 '+D.length+' 件，資料時間 '+UPD+'。';var p=new URLSearchParams(location.search).get('id');if(p){$('q').value=p;find()}}).catch(function(){$('st').textContent='資料載入失敗，請重新整理。'});
+})();
+</script></body></html>
