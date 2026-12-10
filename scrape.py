@@ -211,6 +211,15 @@ if __name__ == "__main__":
             x.update(ov.get(x["編號"], {}))
     except Exception as e:
         print("overrides 略過：", e)
+    try:  # 12/10：透明房訊記成公告應買、法院公告其實是現場投標的特別拍賣（data/ying_bid.json，ying_check.py 讀公告正本產生）→ 改回開標日
+        yb = json.load(open("data/ying_bid.json", encoding="utf-8")); td = datetime.date.today()
+        for x in data["104"]:
+            b = yb.get(x["編號"]); i = x.get("資訊") or {}
+            if not b or not i.get("應買截止"): continue
+            y, m, d = map(int, b["date"].split("/"))
+            if datetime.date(y + 1911, m, d) >= td: i.pop("應買截止"); i["開標日期"] = b["date"]; i["銷售狀態"] = "待標"; x["狀態"] = "待標"; print("特別拍賣改回開標日：", x["編號"], b["date"])
+    except Exception as e:
+        print("ying_bid 略過：", e)
     mask_names(data["104"])
     track(data["104"])
     json.dump(data, open("site/data.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
