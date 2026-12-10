@@ -27,20 +27,6 @@
 "to": "11409",
 "unit": 20.8
 },
-"HW148245": {
-"basis": "建物每坪",
-"cheaper": true,
-"diff": 3.6,
-"from": "11411",
-"med": 24.9,
-"n": 30,
-"park": false,
-"pct": 14,
-"ping": 30.4,
-"tier": "同區",
-"to": "11510",
-"unit": 21.3
-},
 "HW166503": {
 "cheaper": false,
 "n": 5,
@@ -136,20 +122,6 @@
 "to": "11504",
 "unit": 44.9
 },
-"HW178806": {
-"basis": "建物每坪",
-"cheaper": true,
-"diff": 11.1,
-"from": "11406",
-"med": 36.6,
-"n": 30,
-"park": false,
-"pct": 30,
-"ping": 42.59,
-"tier": "同區",
-"to": "11509",
-"unit": 25.5
-},
 "HW178836": {
 "basis": "建物每坪",
 "cheaper": true,
@@ -219,11 +191,6 @@
 "tier": "同路段",
 "to": "11404",
 "unit": 22.9
-},
-"HW186352": {
-"cheaper": false,
-"n": 6,
-"tier": "同路段"
 },
 "HW186846": {
 "cheaper": false,
@@ -363,20 +330,6 @@
 "to": "11509",
 "unit": 21.0
 },
-"HW193306": {
-"basis": "含車位每坪",
-"cheaper": true,
-"diff": 6.1,
-"from": "11307",
-"med": 53.1,
-"n": 9,
-"park": true,
-"pct": 11,
-"ping": 13.4,
-"tier": "同區",
-"to": "11506",
-"unit": 47.0
-},
 "HW194447": {
 "basis": "建物每坪",
 "cheaper": true,
@@ -495,16 +448,6 @@
 "to": "11504",
 "unit": 43.0
 },
-"HW196261": {
-"cheaper": false,
-"n": 30,
-"tier": "同區"
-},
-"HW196276": {
-"cheaper": false,
-"n": 6,
-"tier": "同路段"
-},
 "HW196879": {
 "basis": "建物每坪",
 "cheaper": true,
@@ -565,20 +508,6 @@
 "tier": "同社區",
 "to": "11506",
 "unit": 15.4
-},
-"HW197199": {
-"basis": "含車位每坪",
-"cheaper": true,
-"diff": 10.5,
-"from": "11308",
-"med": 51.5,
-"n": 13,
-"park": true,
-"pct": 20,
-"ping": 45.06,
-"tier": "同路段",
-"to": "11508",
-"unit": 41.0
 },
 "HW197202": {
 "cheaper": false,
@@ -981,16 +910,6 @@
 "cheaper": false,
 "n": 30,
 "tier": "同區"
-},
-"HW197851": {
-"cheaper": false,
-"n": 30,
-"tier": "同區"
-},
-"HW197852": {
-"cheaper": false,
-"n": 6,
-"tier": "同社區"
 },
 "HW197855": {
 "basis": "建物每坪",
@@ -1406,25 +1325,6 @@
 "n": 5,
 "tier": "同區"
 },
-"HW198477": {
-"basis": "含車位每坪",
-"cheaper": true,
-"diff": 6.0,
-"from": "11309",
-"med": 44.0,
-"n": 6,
-"park": true,
-"pct": 14,
-"ping": 81.11,
-"tier": "同路段",
-"to": "11505",
-"unit": 38.0
-},
-"HW198479": {
-"cheaper": false,
-"n": 9,
-"tier": "同社區"
-},
 "HW198481": {
 "cheaper": false,
 "n": 30,
@@ -1642,39 +1542,6 @@
 "to": "11507",
 "unit": 8.3
 },
-"HW198685": {
-"basis": "含車位每坪",
-"cheaper": true,
-"diff": 13.9,
-"from": "11307",
-"med": 67.1,
-"n": 20,
-"park": true,
-"pct": 21,
-"ping": 103.84,
-"tier": "同區",
-"to": "11509",
-"unit": 53.2
-},
-"HW198686": {
-"cheaper": false,
-"n": 11,
-"tier": "同區"
-},
-"HW198693": {
-"basis": "建物每坪",
-"cheaper": true,
-"diff": 10.0,
-"from": "11308",
-"med": 18.9,
-"n": 6,
-"park": false,
-"pct": 53,
-"ping": 31.56,
-"tier": "同社區",
-"to": "11505",
-"unit": 8.9
-},
 "HW198694": {
 "basis": "建物每坪",
 "cheaper": true,
@@ -1713,20 +1580,24 @@
 "n": 17,
 "tier": "同路段"
 },
-"HW198704": {
-"cheaper": false,
-"n": 11,
-"tier": "同路段"
-},
 "HW198706": {
 "cheaper": false,
 "n": 26,
 "tier": "同路段"
 },
 "HW198919": {
-"cheaper": false,
+"basis": "建物每坪",
+"cheaper": true,
+"diff": 9.9,
+"from": "11304",
+"med": 53.1,
 "n": 4,
-"tier": "同路段"
+"park": false,
+"pct": 19,
+"ping": 33.38,
+"tier": "同路段",
+"to": "11501",
+"unit": 43.2
 },
 "HW199088": {
 "basis": "建物每坪",
@@ -1756,17 +1627,6 @@
 "to": "11508",
 "unit": 45.5
 },
-"HW199201": {
-"cheaper": false,
-"n": 14,
-"skip": "差太多，可能不是同類物件",
-"tier": "同區"
-},
-"HW199203": {
-"cheaper": false,
-"n": 7,
-"tier": "同路段"
-},
 "HW199204": {
 "cheaper": false,
 "n": 30,
@@ -1790,25 +1650,6 @@
 "tier": "同區",
 "to": "11510",
 "unit": 43.4
-},
-"HW200259": {
-"basis": "含車位每坪",
-"cheaper": true,
-"diff": 4.7,
-"from": "11308",
-"med": 33.5,
-"n": 7,
-"park": true,
-"pct": 14,
-"ping": 192.3,
-"tier": "同社區",
-"to": "11506",
-"unit": 28.8
-},
-"HW200260": {
-"cheaper": false,
-"n": 7,
-"tier": "同社區"
 },
 "HW200263": {
 "basis": "建物每坪",
@@ -1851,25 +1692,6 @@
 "tier": "同路段",
 "to": "11507",
 "unit": 82.5
-},
-"HW200497": {
-"cheaper": false,
-"n": 30,
-"tier": "同區"
-},
-"HW200504": {
-"basis": "建物每坪",
-"cheaper": true,
-"diff": 6.6,
-"from": "11307",
-"med": 41.9,
-"n": 3,
-"park": false,
-"pct": 16,
-"ping": 35.23,
-"tier": "同路段",
-"to": "11502",
-"unit": 35.3
 },
 "HW200510": {
 "basis": "建物每坪",
@@ -1971,20 +1793,6 @@
 "cheaper": false,
 "n": 30,
 "tier": "同路段"
-},
-"HW200553": {
-"basis": "含車位每坪",
-"cheaper": true,
-"diff": 8.3,
-"from": "11306",
-"med": 33.4,
-"n": 27,
-"park": true,
-"pct": 25,
-"ping": 35.15,
-"tier": "同路段",
-"to": "11506",
-"unit": 25.1
 },
 "HW200554": {
 "basis": "建物每坪",
@@ -2381,16 +2189,6 @@
 "cheaper": false,
 "n": 5,
 "tier": "同路段"
-},
-"HW203209": {
-"cheaper": false,
-"n": 14,
-"tier": "同路段"
-},
-"HW203211": {
-"cheaper": false,
-"n": 30,
-"tier": "同區"
 },
 "HW203216": {
 "cheaper": false,
