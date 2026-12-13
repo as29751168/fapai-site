@@ -2728,5 +2728,24 @@
 "cheaper": false,
 "n": 3,
 "tier": "同路段"
+},
+"HW205168": {
+"cheaper": false,
+"n": 3,
+"tier": "同路段"
+},
+"HW205169": {
+"basis": "含車位每坪",
+"cheaper": true,
+"diff": 1.8,
+"from": "11307",
+"med": 26.6,
+"n": 6,
+"park": true,
+"pct": 7,
+"ping": 102.79,
+"tier": "同社區",
+"to": "11506",
+"unit": 24.8
 }
 }
