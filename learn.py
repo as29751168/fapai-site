@@ -119,7 +119,7 @@ def learn_article(slug_, t, lead, secs):
     body = (f'<nav class="bc"><a href="/">首頁</a> › <a href="/learn">法拍小教室</a> › {e(t)}</nav><h1>{e(t)}</h1><p>{e(lead)}</p>'
             + "".join(f'<section class="box"><h2>{e(a)}</h2><p>{e(b)}</p></section>' for a, b in secs)
             + (('<section class="box"><h2>依據</h2><ul>' + "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a></li>' for n, u in LEARN_SRC[slug_]) + '</ul></section>') if LEARN_SRC.get(slug_) else "")
-            + f'<p class="note" style="text-align:left">作者：Pitt &amp; Anna 104法拍網團隊（財欣不動產管理顧問有限公司），<a href="/about">認識我們</a>。{e(LEARN_NOTE)}</p>'
+            + f'<p class="note" style="text-align:left">作者：Tomin104 法拍網 Pitt&amp;Anna（財欣不動產管理顧問有限公司），<a href="/about">認識我們</a>。{e(LEARN_NOTE)}</p>'
             + (('<section class="box areas"><h2>接著看</h2>' + "".join(f'<a href="/learn/{s}">{e(tt)}</a>' for s, tt, _, _ in LEARN if s in LEARN_REL[slug_]) + '</section>') if slug_ in LEARN_REL else "")
             + learn_deals()
             + '<section class="box"><h2>想標這間？我們陪你</h2><p>黃先生 Pitt 與林小姐 Anna 夫妻雙人顧問，協助產權調查、現場勘查與代標。</p>'
@@ -152,7 +152,7 @@ def extras_index():
     return h
 
 def team3_box():
-    return ('<section class="box team"><img src="/brand/team3.jpg" alt="黃先生 Pitt 與林小姐 Anna 拿著鑰匙" width="585" height="800" loading="lazy" onerror="this.parentNode.remove()">'
+    return ('<section class="box team"><img src="/home/assets/pitt_anna.webp" alt="黃先生 Pitt 與林小姐 Anna" width="480" height="463" loading="lazy" onerror="this.remove()">'
             '<div><h2>想標這間？我們陪你</h2><p>產權調查、現場勘查、出價策略，由兩位顧問一起把關。</p>'
             f'<p><a class="btn line" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">LINE 詢問</a> <a class="btn" href="tel:0918313888">電話洽詢</a></p></div></section>')
 

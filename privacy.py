@@ -55,7 +55,7 @@ def privacy_page():
         "手機定位只在您的手機上計算，位置不會傳給我們。",
         "之後會使用 Google、Meta、LINE 的服務來看廣告成效。" + ("" if PRIVACY_TRACKERS_ON else "現在還沒啟用。"),
         "想查詢、更正或刪除您的資料，用 LINE 或電話跟我們說。"]), "sum")
-    h += box("誰在管這個網站", f"<p>本站「104法拍網」（tomin104.com）由{e(COMPANY)}經營，對外稱「{e(NAME)}」。</p>"
+    h += box("誰在管這個網站", f"<p>本站「Tomin104 法拍網」（tomin104.com）由{e(COMPANY)}經營，對外稱「{e(NAME)}」。</p>"
              "<p>下面說的「我們」，就是指這家公司。</p>")
     h += box("您逛網站時，我們記了什麼", "<p>只記次數，不記是誰。</p>" + ul([
         "<b>按鈕被按了幾次：</b>例如「LINE@ 問物件」在哪一頁、哪一天被按了幾次。",
@@ -125,7 +125,7 @@ def privacy_page():
         f"<p>{e(NAME)}｜{e(COMPANY)}</p>", "", "contact")
     h += box("這一頁會更新", "<p>網站功能有變動時，例如開始使用上面說的廣告與分析服務，我們會先更新這一頁，並改掉最上面的「最後更新」日期。</p>")
     h += "</div>"
-    desc = "Pitt & Anna 104法拍網團隊隱私權說明：本站記錄哪些造訪與點擊資料、哪些資料只存在您的裝置、定位怎麼用、之後會使用的廣告與分析服務，以及您可以行使的權利與聯絡方式。"
+    desc = "Tomin104 法拍網 Pitt&Anna隱私權說明：本站記錄哪些造訪與點擊資料、哪些資料只存在您的裝置、定位怎麼用、之後會使用的廣告與分析服務，以及您可以行使的權利與聯絡方式。"
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "隱私權說明", "description": desc, "url": SITE + "/privacy",
           "inLanguage": "zh-TW", "publisher": {"@type": "Organization", "name": NAME, "legalName": COMPANY}}
     return page(f"隱私權說明｜{NAME}", desc, "/privacy", h, [ld], None, PRIVACY_CSS)

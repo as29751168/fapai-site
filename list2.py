@@ -108,7 +108,7 @@ function render(keep){var arr=S.s?cards.slice().sort(function(x,y){var X=x.datas
 var N=0;function name(){var a=S.a.length?S.a.slice(0,3).join('、'):S.c.length?S.c.slice(0,3).join('、')+(S.c.length>3?'等':''):'全台';
  var t=S.y.join('、');if(S.q&&t.indexOf(S.q)<0&&a.indexOf(S.q)<0)t+=S.q;return a+(S.d&&LAB.d[S.d]?' '+LAB.d[S.d].trim().replace(/內?$/,'')+'內開標':'')+t+'法拍'}
 function shUrl(m){var f=[].filter.call(g.children,function(c){return c.style.display!=='none'})[0],q=qs(S);return location.origin+'/list'+(q?q+'&':'?')+'n='+N+(f?'&f='+f.getAttribute('href').split('/').pop():'')+'&utm_source=share&utm_medium='+m}
-function share(){var T=name()+' '+N+' 件｜104法拍網 Pitt & Anna';
+function share(){var T=name()+' '+N+' 件｜Tomin104 法拍網 Pitt&Anna';
  if(navigator.share){navigator.share({title:T,text:T,url:shUrl('native')}).catch(function(){});return}
  var w=$('l2sh');w.hidden=false;$('l2sl').href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(shUrl('line'))+'&text='+encodeURIComponent(T);
  $('l2sc').textContent='複製連結';$('l2sc').onclick=function(){var u=T+'\n'+shUrl('copy'),b=this;try{navigator.clipboard.writeText(u).then(function(){b.textContent='已複製，貼給客人就好'},function(){prompt('複製這段文字',u)})}catch(e){prompt('複製這段文字',u)}};

@@ -172,7 +172,7 @@ def pages(B):
                 + (f'<h2>同區還在待拍的物件</h2><div class="grid">{"".join(card(x) for x in near)}</div>' if near else "") + end + B["contact_box"]())
         ld = [B["ORG"], {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": SITE + path, "description": intro, "inLanguage": "zh-TW", "dateModified": xs[0]["date"]},
               {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + p} for i, (n, p) in enumerate([("首頁", "/"), ("法拍屋得標價查詢", "/results")] + ([] if hub else [(h1, path)]))]}]
-        B["write"](f"site{path}.html", page(f"{title}｜{NAME}", intro[:150], path, body, ld, SITE + "/og.jpg").replace("</body>", JS + B["AB_JS"] + "</body>", 1))
+        B["write"](f"site{path}.html", page(f"{title}｜{NAME}", intro[:150], path, body, ld, SITE + "/og-tomin104.jpg").replace("</body>", JS + B["AB_JS"] + "</body>", 1))
         return path, 0.8 if hub else 0.6, xs[0]["date"]
     if not R: return []
     by = {}

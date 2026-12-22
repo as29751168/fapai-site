@@ -64,14 +64,14 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
                 f'<a class="tk-ask" href="{LINE}" data-q="{q}" onclick="try{{navigator.clipboard.writeText(decodeURIComponent(this.dataset.q))}}catch(e){{}}" target="_blank" rel="noopener">問同社區實登差價 →</a>'
                 '</div></article>')
 
-    TOP = ('<header class="hd"><div class="wrap hd-in"><a class="logo" aria-label="Pitt &amp; Anna 104法拍網團隊，回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="44" height="44">'
-           '<span><b>Pitt &amp; Anna</b><small>104法拍網團隊</small></span></a>'
+    TOP = ('<header class="hd"><div class="wrap hd-in"><a class="logo" aria-label="Tomin104 法拍網 Pitt&amp;Anna，回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="44" height="44">'
+           '<span><b>Tomin104 法拍網</b><small>Pitt&amp;Anna</small></span></a>'
            '<nav aria-label="主要選單"><a href="/deals">比實登便宜</a><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav>'
            f'<a class="hd-line" href="{LINE}" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>')
-    FOOT = ('<footer class="ft"><div class="wrap"><p><b>Pitt &amp; Anna 104法拍網團隊</b>｜你的法拍購屋夥伴</p>'
+    FOOT = ('<footer class="ft"><div class="wrap"><p><b>Tomin104 法拍網 Pitt&amp;Anna</b>｜你的法拍購屋夥伴</p>'
             '<p>黃先生 Pitt <a href="tel:0918313888">0918-313-888</a>　林小姐 Anna <a href="tel:0986678928">0986-678-928</a>　'
-            f'<a href="{LINE}" target="_blank" rel="noopener">LINE@</a>　<a href="{YT}" target="_blank" rel="noopener">YouTube</a>　<a href="{FB}" target="_blank" rel="noopener">粉絲專頁</a></p>'
-            '<p class="ft-s">經紀業：財欣不動產管理顧問有限公司｜物件資料來源：透明房訊，每日更新；拍賣條件以法院公告為準，遇停拍、撤回、拍定即失效。</p>'
+            f'<a href="{LINE}" target="_blank" rel="noopener">LINE @tomin104</a>　<a href="{YT}" target="_blank" rel="noopener">YouTube</a>　<a href="{FB}" target="_blank" rel="noopener">粉絲專頁</a></p>'
+            '<p class="ft-s">經紀業：財欣不動產管理顧問有限公司｜拍次、底價、開標日來源：司法院與金服法拍公告；照片與坪數整理：透明房訊；拍賣條件以法院公告為準，遇停拍、撤回、拍定即失效。</p>'
             '<p><a href="/privacy" style="display:inline-block;padding:10px 2px">隱私權說明</a></p></div></footer>')
     CSS = """
     *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#18222d;background:#fff;line-height:1.6}
@@ -121,6 +121,8 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     .btn-line{background:#05803c;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:12px 24px;font-size:17px}
     .ft{background:#12324f;color:#c8d6e5;padding:24px 0 96px;font-size:14px}.cta{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;padding:8px 12px;display:flex;gap:8px;z-index:9}.cta a{flex:1;text-align:center;padding:12px;border-radius:8px;font-size:16px;color:#fff;text-decoration:none;font-weight:700}.cta .l{background:#05a14b}.cta .t{background:#12324f}@media(min-width:901px){.cta{display:none}.ft{padding-bottom:24px}}.ft a{color:#fff}.ft b{color:#fff}.ft-s{font-size:12px;opacity:.85}
     .pv{background:#e2553b;color:#fff;text-align:center;font-size:13px;padding:4px}
+    .hd .hd-in{max-width:1340px;gap:14px}.hd nav{gap:14px}.hd nav a,.logo b,.hd-line{white-space:nowrap}
+    @media(max-width:1320px){.hd .hd-in{flex-wrap:wrap;row-gap:6px;padding-top:6px}.hd nav{order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none;padding:0 0 8px}.hd nav::-webkit-scrollbar{display:none}.hd-line{margin-left:auto}}
     @media(max-width:900px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.duo{grid-template-columns:1fr}.duo img{max-width:260px;margin:0 auto;display:block}.notes{grid-template-columns:1fr}.hd-in{flex-wrap:wrap;row-gap:6px;padding-top:6px}.hd nav{order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none;gap:8px;padding:0 0 6px}.hd nav::-webkit-scrollbar{display:none}.hd nav a{flex:0 0 auto;border:1px solid #c9d3dc;border-radius:999px;padding:5px 12px;font-size:14px}.hd-line{margin-left:auto}.hero-k{margin-left:0}}
     @media(max-width:520px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chips button{white-space:nowrap;padding:3px 10px;font-size:14px}.hero-sub{font-size:13px}.hero{padding:16px 0 22px}.hero-k a b{font-size:20px}.cd-head{margin:14px 0 10px}.tk-left{font-size:12px;padding:2px 7px}.tk-left b{font-size:16px}.tk-meta{font-size:12px}.tk-date{font-size:12px}.hero-k a{min-width:0;flex:1}.hero-k{width:100%}.tk h3{font-size:14px}.tk-price b{font-size:18px}.tk-price{gap:10px}.tk-body{padding:8px 10px 10px}.tk-ask{font-size:12px}.tk-see{font-size:12px;padding:2px 6px}
     .hero h1{font-size:26px}.hero-who img{width:72px;height:72px}.chips{margin-left:0}.ppl{grid-template-columns:1fr}.logo small{display:none}}
@@ -128,9 +130,9 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     @media(max-width:520px){.board{grid-template-columns:1fr;gap:16px}.tk h3{font-size:18px}.tk-meta,.tk-date{font-size:15px}.tk-rd{font-size:14px;padding:1px 8px}.tk-left{font-size:14px;padding:4px 10px}.tk-left b{font-size:18px}.tk-price{gap:20px}.tk-price b{font-size:26px}.tk-price b.sm{font-size:18px}.tk-price small{font-size:14px}.tk-see{font-size:14px;padding:6px 10px}.tk-ask{font-size:15px;display:flex;align-items:center;min-height:44px}.tk-body{padding:14px 16px 16px}.chips{flex-wrap:wrap;overflow:visible;gap:8px}.chips button{min-height:44px;font-size:16px;padding:0 16px}.hero-sub{font-size:15px}.hero-k a small{font-size:14px}}
     """
     HEAD = lambda title, desc, ld, path="/": (f'<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{SITE}{path}"><meta property="og:locale" content="zh_TW"><meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/home/assets/pitt_anna.webp"><link rel="icon" href="/home/assets/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#12324f"><meta name="robots" content="index,follow,max-image-preview:large">'
+            f'<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{SITE}{path}"><meta property="og:locale" content="zh_TW"><meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/og-tomin104.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/home/assets/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#12324f"><meta name="robots" content="index,follow,max-image-preview:large">'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet" media="(min-width:900px)"><!--HAND-->'
-            f'<style>{CSS}</style>' + "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in ld) + '<link rel="alternate" type="application/rss+xml" title="最新法拍物件｜Pitt &amp; Anna 104法拍網團隊" href="https://tomin104.com/feed.xml"></head><body>'
+            f'<style>{CSS}</style>' + "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in ld) + '<link rel="alternate" type="application/rss+xml" title="最新法拍物件｜Tomin104 法拍網 Pitt&amp;Anna" href="https://tomin104.com/feed.xml"></head><body>'
             )
 
     # 2026-12-07 Anna 要學 OSE 的引導技巧：先說出客人的煩惱 → 答案 → 真實數字 → 放心 → 三步開始 → 只請他做一件小事。文字、數字都是自己的
@@ -216,7 +218,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
             f'更多影片在 <a href="{YT}" target="_blank" rel="noopener">YouTube「我的法拍屋最新情報」</a></p>'
             + YT_CSS + '<div class="ytw">' + "".join(yt_card(v, t) for v, t in vids) + '</div></div></section>' + YT_JS) if vids and yt_card else ""
 
-    ORG = {"@context": "https://schema.org", "@type": "RealEstateAgent", "@id": SITE + "/#organization", "legalName": "財欣不動產管理顧問有限公司", "name": "Pitt & Anna 104法拍網團隊", "url": SITE,
+    ORG = {"@context": "https://schema.org", "@type": "RealEstateAgent", "@id": SITE + "/#organization", "legalName": "財欣不動產管理顧問有限公司", "name": "Tomin104 法拍網 Pitt&Anna", "url": SITE,
            "telephone": "+886-986-678-928", "parentOrganization": {"@type": "Organization", "name": "財欣不動產管理顧問有限公司"},
            "employee": [{"@type": "Person", "name": "Pitt", "url": f"{SITE}/team/pitt"}, {"@type": "Person", "name": "Anna", "url": f"{SITE}/team/anna"}],
            "sameAs": [YT, FB]}
@@ -241,7 +243,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
             + (f'<div><h2 class="hand">剛降價的法拍屋</h2><ul>{nli(tw1(CUT))}</ul><p class="ga"><a class="g2" href="/changes">看全部降價</a></p></div>' if CUT else "") + '</div></section>') if NEW or CUT else ""
     asec = ('<section class="sec"><div class="wrap"><h2 class="hand">雙北、桃園各區法拍屋</h2><div class="ar">' + "".join(f'<a href="{e(u)}">{e(a)}法拍屋（{n}）</a>' for a, u, n in AREAS) + '</div></div></section>') if AREAS else ""
     total = sum(city_cnt.values())
-    home = (HEAD("法拍屋查詢與代標｜比實登便宜多少一眼看｜Pitt & Anna 104法拍網團隊", f"全台 {total} 間法拍屋，每天更新。哪一間底價比附近實登便宜、第幾拍、幾號開標、點不點交，一眼看懂。台北、新北、桃園法拍屋代標找 Pitt & Anna。", [ORG] + OLD_LD)
+    home = (HEAD("法拍屋查詢與代標｜比實登便宜多少一眼看｜Tomin104 法拍網 Pitt&Anna", f"全台 {total} 間法拍屋，每天更新。哪一間底價比附近實登便宜、第幾拍、幾號開標、點不點交，一眼看懂。台北、新北、桃園法拍屋代標找 Pitt & Anna。", [ORG] + OLD_LD)
       + TOP +
       '<section class="hero" id="countdown"><div class="wrap">'
       '<div class="hero-top"><div class="hero-who"><img src="/home/assets/pitt_anna.webp" alt="Pitt 與 Anna（Q 版）">'
@@ -255,10 +257,10 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
       f'<div class="board" id="board">{board}</div>'
       '<button type="button" id="tkmore" onclick="document.getElementById(&quot;board&quot;).classList.add(&quot;all&quot;);this.remove()">再看更多 3～14 天內開標</button>'
       f'<p class="more"><a id="soonall" data-n="{len(soon)}" href="/list?c={",".join(TW)}&d=3-14&ph=1">看全部雙北桃園 3～14 天內開標 →</a></p><p class="more"><a href="/results">法拍得標價查詢：最近標多少錢 →</a></p>'
-      + '<div style="text-align:center">' + SHP.replace("%T%", f"台北、新北、桃園 3～14 天內開標法拍 {len(soon)} 件｜104法拍網 Pitt &amp; Anna").replace("%U%", "/list?c=" + ",".join(TW) + f"&amp;d=3-14&amp;ph=1&amp;n={len(soon)}" + (f"&amp;f={soon[0][1]['編號']}" if soon else "")) + '</div>'
+      + '<div style="text-align:center">' + SHP.replace("%T%", f"台北、新北、桃園 3～14 天內開標法拍 {len(soon)} 件｜Tomin104 法拍網 Pitt&amp;Anna").replace("%U%", "/list?c=" + ",".join(TW) + f"&amp;d=3-14&amp;ph=1&amp;n={len(soon)}" + (f"&amp;f={soon[0][1]['編號']}" if soon else "")) + '</div>'
       '</div></section>'
       + nsec + guide + vsec +
-      f'<section class="sec"><div class="wrap"><h2 class="hand">各縣市找物件</h2><p class="lead">全台 {total} 件，每天依透明房訊更新。</p><div class="cities">'
+      f'<section class="sec"><div class="wrap"><h2 class="hand">各縣市找物件</h2><p class="lead">全台 {total} 件，依司法院與金服法拍公告更新。</p><div class="cities">'
       + "".join(f'<a class="{"hot" if c in TW else ""}" href="{CITY_URL.get(c) or "/list?c=" + e(c)}">{e(c)}法拍屋<b>{n}</b></a>' for c, n in cities) + '</div></div></section>' + asec +
       f'<section class="sec ask"><div class="wrap ask-in"><h2 class="hand">看到喜歡的？傳案名給我們</h2><a class="btn-line" href="{LINE}" target="_blank" rel="noopener">加入 LINE@ 問物件</a>'
       '<span>或直接打給 Anna <a href="tel:0986678928"><b>0986-678-928</b></a></span></div></section>'
@@ -267,7 +269,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
       'document.querySelectorAll(".chips button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});'
       'document.querySelectorAll("#board .tk").forEach(function(t){t.style.display=(!c||t.dataset.c===c)?"":"none"});'
       # 12/05 Anna：選了新北，「看全部」要跟著變成新北
-      'var da=document.getElementById("dall");if(da)da.href="/deals"+(c?"#"+encodeURIComponent(c):"");var m=document.getElementById("soonall");if(m){m.textContent="看全部"+(c?c+" ":"雙北桃園 ")+"3～14 天內開標 →";m.href="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1";var z=document.getElementById("shp"),q=b.textContent.match(/[0-9]+/)[0],t=document.querySelector("#board .tk[data-c=\\""+c+"\\"] a[href^=\\"/h/\\"]")||document.querySelector("#board a[href^=\\"/h/\\"]");if(z){z.dataset.t=(c||"台北、新北、桃園")+" 3～14 天內開標法拍 "+q+" 件｜104法拍網 Pitt & Anna";z.dataset.u="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1&n="+q+(t?"&f="+t.getAttribute("href").split("/").pop():"")}}}})</script></body></html>')
+      'var da=document.getElementById("dall");if(da)da.href="/deals"+(c?"#"+encodeURIComponent(c):"");var m=document.getElementById("soonall");if(m){m.textContent="看全部"+(c?c+" ":"雙北桃園 ")+"3～14 天內開標 →";m.href="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1";var z=document.getElementById("shp"),q=b.textContent.match(/[0-9]+/)[0],t=document.querySelector("#board .tk[data-c=\\""+c+"\\"] a[href^=\\"/h/\\"]")||document.querySelector("#board a[href^=\\"/h/\\"]");if(z){z.dataset.t=(c||"台北、新北、桃園")+" 3～14 天內開標法拍 "+q+" 件｜Tomin104 法拍網 Pitt&Anna";z.dataset.u="/list?c="+encodeURIComponent(c||"台北,新北,桃園").replace(/%2C/g,",")+"&d=3-14&ph=1&n="+q+(t?"&f="+t.getAttribute("href").split("/").pop():"")}}}})</script></body></html>')
     # 倒數板放 12 件；篩選縣市時要有該縣市的件，所以板子另外補齊每縣市至少 4 件
     extra = []
     for c in TW:
@@ -293,16 +295,16 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
         other = "anna" if k == "pitt" else "pitt"
         ld = [{"@context": "https://schema.org", "@type": "Person", "name": p["n"], "alternateName": p["zh"] + " " + p["n"],
                "jobTitle": "法拍代標顧問", "telephone": p["t"], "url": f"{SITE}/team/{k}", "image": f"{SITE}/home/assets/pitt_anna.webp",
-               "worksFor": {"@type": "RealEstateAgent", "name": "Pitt & Anna 104法拍網團隊", "url": SITE,
+               "worksFor": {"@type": "RealEstateAgent", "name": "Tomin104 法拍網 Pitt&Anna", "url": SITE,
                             "parentOrganization": {"@type": "Organization", "name": "財欣不動產管理顧問有限公司"}},
                "knowsAbout": ["法拍屋", "法院拍賣", "點交", "代標", "投標保證金"], "areaServed": "台灣", "sameAs": [YT, FB]},
               {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                   {"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"},
                   {"@type": "ListItem", "position": 2, "name": f'{p["zh"]} {p["n"]}', "item": f"{SITE}/team/{k}"}]}]
-        pg = (HEAD(f'{p["zh"]} {p["n"]}｜法拍代標顧問｜Pitt & Anna 104法拍網團隊', f'{p["zh"]} {p["n"]}，Pitt & Anna 104法拍網團隊法拍代標顧問。' + "、".join(d.split("：")[0] for d in p["do"]) + f'。電話 {p["tel"]}。', ld, f"/team/{k}")
+        pg = (HEAD(f'{p["zh"]} {p["n"]}｜法拍代標顧問｜Tomin104 法拍網 Pitt&Anna', f'{p["zh"]} {p["n"]}，Tomin104 法拍網 Pitt&Anna法拍代標顧問。' + "、".join(d.split("：")[0] for d in p["do"]) + f'。電話 {p["tel"]}。', ld, f"/team/{k}")
           + TOP + '<section class="sec"><div class="wrap duo"><img src="/home/assets/pitt_anna.webp" alt="Pitt 與 Anna（Q 版）">'
           f'<div><p style="margin:0 0 6px"><a href="/" onclick="if(document.referrer.indexOf(location.host)>-1&&history.length>1){{history.back();return false}}" style="display:inline-block;padding:7px 14px 7px 10px;border:1px solid #c9c2b2;border-radius:999px;color:#1d3b53;text-decoration:none;background:#fff">‹ 回上頁</a></p><p style="margin:0;color:#5b6875">首頁 › 認識我們</p><h1 class="hand" style="font-size:34px;margin:4px 0">{p["zh"]} {p["n"]}</h1>'
-          f'<p class="lead">法拍代標顧問｜Pitt &amp; Anna 104法拍網團隊（夫妻雙人顧問）</p>'
+          f'<p class="lead">法拍代標顧問｜Tomin104 法拍網 Pitt&amp;Anna（夫妻雙人顧問）</p>'
           f'<p style="font-size:18px;background:#fff6c7;padding:12px 16px;border-radius:6px" class="hand">「{e(p["say"])}」</p>'
           '<h2 style="font-size:20px;margin:18px 0 6px">我負責</h2><ul>' + "".join(f"<li>{e(d)}</li>" for d in p["do"]) + '</ul>'
           f'<p><a class="btn-line" href="{LINE}" target="_blank" rel="noopener">LINE@ 問物件</a>　<a href="tel:{p["tel"].replace("-", "")}"><b>{p["tel"]}</b></a></p>'

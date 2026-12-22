@@ -32,7 +32,7 @@ export function shareTitle(q, pk) {
   let t = y.join("、");
   if (kw.length >= 2 && kw.length <= 12 && !t.includes(kw) && !place.includes(kw) && (TYPES.includes(kw) || all.some(x => (x.n || "").includes(kw)))) t += kw;
   const day = { "0-7": " 7天內開標", "3-14": " 3～14天內開標", "0-30": " 30天內開標" }[q.get("d")] || "";
-  return `${place}${day}${t}法拍 ${Number(q.get("n"))} 件｜104法拍網 Pitt & Anna`;
+  return `${place}${day}${t}法拍 ${Number(q.get("n"))} 件｜Tomin104 法拍網 Pitt&Anna`;
 }
 async function sharePreview(context, url) {
   const [res, pj] = await Promise.all([context.next(), context.env.ASSETS.fetch(new URL("/pk.json", url))]);

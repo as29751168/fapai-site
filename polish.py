@@ -5,18 +5,18 @@
 import os, re, json, html
 
 SITE = "https://tomin104.com"
-OG = SITE + "/og.jpg"
+OG = SITE + "/og-tomin104.jpg"
 _T = re.compile(r"<title>(.*?)</title>", re.S)
 _D = re.compile(r'<meta name="description" content="(.*?)">', re.S)
 _C = re.compile(r'<link rel="canonical" href="(.*?)">')
 _CARD = '<meta name="twitter:card" content="summary">'
 
-# 2026-12-08 負責人說「推」：標題結尾縮成自己的品牌「Pitt & Anna」（「104法拍網」是公司品牌，不單獨用，也不留在結尾佔字數）
-_SUF = "｜Pitt &amp; Anna 104法拍網團隊"
+# 2026-12-08 負責人說「推」：標題結尾縮短；2026-12-16 品牌改名後縮成「Tomin104 法拍網」
+_SUF = "｜Tomin104 法拍網 Pitt&amp;Anna"
 _TT = re.compile(r'(<title>[^<]*?|<meta property="og:title" content="[^"]*?|<meta name="twitter:title" content="[^"]*?|<meta property="og:image:alt" content="[^"]*?)' + re.escape(_SUF) + r'(</title>|">)')
 
 def short_title(h):
-    return _TT.sub(lambda m: m.group(1) + "｜Pitt &amp; Anna" + m.group(2), h)
+    return _TT.sub(lambda m: m.group(1) + "｜Tomin104 法拍網" + m.group(2), h)
 
 def polish_html(h):
     """回傳 (新內容, 補了分享圖嗎, 補了結構化資料嗎)"""
@@ -34,7 +34,7 @@ def polish_html(h):
     if "application/ld+json" not in h and c:
         d = _D.search(h)
         o = {"@context": "https://schema.org", "@type": "WebPage", "name": html.unescape(title), "url": html.unescape(c.group(1)), "inLanguage": "zh-Hant-TW",
-             "isPartOf": {"@type": "WebSite", "name": "Pitt & Anna 104法拍網團隊", "url": SITE + "/"}, "publisher": {"@id": SITE + "/#org"}}
+             "isPartOf": {"@type": "WebSite", "name": "Tomin104 法拍網 Pitt&Anna", "url": SITE + "/"}, "publisher": {"@id": SITE + "/#org"}}
         if d: o["description"] = html.unescape(d.group(1))
         ld = '<script type="application/ld+json">' + json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
         h = h.replace("</head>", ld + "</head>", 1); b = 1

@@ -4,7 +4,7 @@
 import html, json, os, re, shutil, time, urllib.parse, datetime
 
 SITE = "https://tomin104.com"          # 網站正式網址
-NAME = "Pitt & Anna 104法拍網團隊"   # 2026-11-24 Anna 定案品牌名稱（個人名稱＋104法拍網團隊）
+NAME = "Tomin104 法拍網 Pitt&Anna"   # 2026-12-16 使用者定案品牌名稱（舊名 Pitt & Anna 104法拍網團隊 放 alternateName，搜尋舊名仍找得到）
 PHONE_A, PHONE_P = "0986-678-928", "0918-313-888"
 LINKS = {
     "LINE": "https://lin.ee/Y2bGSIB",
@@ -12,11 +12,11 @@ LINKS = {
     "YouTube": "https://youtube.com/@anna-n9999?si=laOYfE2Bm2VMPYDa",
     "LINE 社群": "https://line.me/ti/g2/6-QeB1Co7tP6e-Qhln_j0swFD4q0ZIFqdSmUDQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default",
 }
-# 2026-11-19 Anna「全部照改」：對外統一 Pitt & Anna｜104法拍網團隊、財欣全名；不放公司總機、土城地址（統一對外資料_20261119.md）
+# 2026-11-19 Anna「全部照改」：對外統一 Tomin104 法拍網 Pitt&Anna、財欣全名；不放公司總機、土城地址（統一對外資料_20261119.md）
 TEAM = NAME
 COMPANY = "財欣不動產管理顧問有限公司"
 SLOGAN = "你的法拍購屋夥伴"
-INTRO = "Pitt & Anna｜104法拍網團隊，你的法拍購屋夥伴。透明房訊品牌深耕法拍逾 40 年，全台都有服務：投標諮詢、全程代標、點交協助，從看懂公告、評估總成本，到得標後續一路陪你。"
+INTRO = "Tomin104 法拍網 Pitt&Anna，你的法拍購屋夥伴。透明房訊品牌深耕法拍逾 40 年，全台都有服務：投標諮詢、全程代標、點交協助，從看懂公告、評估總成本，到得標後續一路陪你。"
 PHOTO_BASE = "https://www.104woo.com.tw/"
 
 D = json.load(open("site/data.json", encoding="utf-8"))
@@ -24,14 +24,20 @@ D = json.load(open("site/data.json", encoding="utf-8"))
 # 2026-11-19 筆錄遮個資：法院沒遮的姓名（債務人朱○、第三人張○○…）與電話，產生頁面前一律隱去，連 data.json 一起寫回
 _SUR = "陳林黃張李王吳劉蔡楊許鄭謝洪郭邱曾廖賴徐周葉蘇莊呂江何蕭羅高潘簡朱鍾游彭詹胡施沈余盧梁趙顏柯翁魏孫戴范方宋鄧杜傅侯曹薛丁卓阮馬董温溫唐藍石蔣古紀姚連馮歐程湯黎田康姜白汪鄒尤巫鐘涂龔嚴韓袁金童陸夏柳凃邵錢伍倪于譚駱熊任甘秦顧毛章史官萬俞雷粘饒闕凌崔尹孔辛武辜陶段龍韋葛池孟褚殷麥賀賈莫文管關向包丘梅華裴利全樊房佘花安左魯塗穆鮑蒲郝谷成邢"
 _ROLE = r"(債務人|債權人|所有權人|所有人|承租人|出租人|占有人|佔有人|占用人|佔用人|使用人|現住人|居住人|第三人|關係人|代理人|管理人|屋主|房客|配偶|之子|之女|之妻|之夫|之父|之母|兒子|女兒|胞弟|胞兄|胞姊|胞妹|姓名|即)"
-_PNAME = re.compile(_ROLE + r"(?!陳報|陳述|陳明|陳稱|陳情|管理|代理|何人|方形|全體)([" + _SUR + r"][一-鿿]{1,2}?)(?=在場|到場|稱|陳稱|陳述|表示|說明|答稱|自稱|供稱|指稱|自行|居住|使用|占用|佔用|承租|及|、|，|,|。|等人|之|（|\(|君|先生|小姐|女士|現|\d|自住|自用|自己|所有|名下|一人|夫妻|全家|與|於|向|已|仍|尚|目前|則|並|亦|在)")
+_PNAME = re.compile(_ROLE + r"(?!陳報|陳述|陳明|陳稱|陳情|管理|代理|何人|方形|全體)([" + _SUR + r"](?:(?![不未均皆])[一-鿿]){1,2}?)(?=在場|到場|不在場|未在場|均不在|未到場|稱|陳稱|陳述|表示|說明|答稱|自稱|供稱|指稱|自行|居住|使用|占用|佔用|承租|及|、|，|,|。|等人|之|（|\(|君|先生|小姐|女士|現|\d|自住|自用|自己|所有|名下|一人|夫妻|全家|與|於|向|已|仍|尚|目前|則|並|亦|在)")
 _PPHONE = re.compile(r"(?<![\d,])0(?:9\d{2}[-\s]?\d{3}[-\s]?\d{3}|\d{1,2}[-)）\s]?\d{3,4}[-\s]?\d{4})(?![\d,號])")
 # 2026-12-08 品管查到兩筆漏遮：姓名前面不是「債務人、承租人」這類稱謂，而是「現由某某占用」「向某某承租」。補一條：介詞＋姓名＋占用／承租／居住…
-_PNAME2 = re.compile(r"(現由|改由|仍由|均由|係由|由|向|與|租予|租與|出租予|出租與|借予|借與|交由)(?!孫子|孫女)([" + _SUR + r"][一-鿿]{1,2}?)(?<![市縣區鄉鎮村里局處所會院行社司府部署人方])(?=占用|佔用|占有|佔有|承租|居住|使用|簽訂|訂立|訂有|借用|借住|收取)")
+_PNAME2 = re.compile(r"(現由|改由|仍由|均由|係由|由|向|與|租予|租與|出租予|出租與|借予|借與|交由)(?!孫子|孫女)([" + _SUR + r"](?:(?![不未均皆])[一-鿿]){1,2}?)(?<![市縣區鄉鎮村里局處所會院行社司府部署人方])(?=占用|佔用|占有|佔有|承租|居住|使用|簽訂|訂立|訂有|借用|借住|收取)")
+# 2026-12-16 使用者圈出：金服公告的「投標地點…洽詢電話：(」電話遮掉後剩半個括號，對客人沒用，整段拿掉；「2多戶合拍」這類提醒保留。法院總機的空括號也拿掉
+_BIDAT = re.compile(r"[，,、]?[ \t]*投標地點[：:][^\n]*")
+def _drop_bid(t):
+    t = _BIDAT.sub("", t)
+    t = re.sub(r"[(（]+電話已隱去[)）][^()（）\n，。]{0,10}[)）]?", "", t)
+    t = re.sub(r"\n[ \t]*[◎●※][ \t]*(?=\n|$)", "", "\n" + t)[1:]; return re.sub(r"[◎]+[ \t]*(?=\n|$)", "", t)
 def _hide_pii(t):
     t = _PNAME2.sub(lambda m: m.group(1) + "（姓名已隱去）", t)
     t = _PNAME.sub(lambda m: m.group(0) if re.search(r"先|小姐|女士", m.group(2)) else m.group(1) + "（姓名已隱去）", t)
-    return _PPHONE.sub("（電話已隱去）", t)
+    return _drop_bid(_PPHONE.sub("（電話已隱去）", t))
 # 2026-11-19：舊資料的「格局坪數」是建坪（不含公設），有總登記坪數就改用總坪數，跟買屋網、HO 一致
 _area_n = 0
 for _x in D.get("104", []):
@@ -64,6 +70,14 @@ for _x in D.get("104", []):
         if _o.get(_f) and ("？" in _o[_f] or "?" in _o[_f] or "（" in _o[_f]):
             _n = _fixchar(_o[_f], _ref)
             if _n != _o[_f]: _o[_f] = _n; _ch = True
+    # 12/16：換拍次後案名還留著上一拍的尾巴（遠雄國都已是第3拍 1/12 開標，案名仍寫「待下公告」）。和目前狀態、日期不合的尾巴就拿掉
+    _d = re.findall(r"\d+", _inf.get("開標日期") or ""); _ing = (_x.get("狀態") or "").startswith("待標")
+    def _tail(m):
+        if not _ing: return m[0]
+        if re.search("待|流標|停拍|應買", m[1]): return ""
+        k = re.match(r"(\d+)/(\d+)", m[1]); return "" if k and len(_d) > 2 and (int(k[1]), int(k[2])) != (int(_d[1]), int(_d[2])) else m[0]
+    _n = re.sub(r"\s*[｜|]\s*(流標[^｜|\s]*|待下?[^｜|\s]{0,3}公告|停拍[^｜|\s]*|\d+/\d+(?:應買截止|開標))(?=$|[｜|\s])", _tail, _x.get("地址") or "").strip()
+    if _n != _x.get("地址"): _x["地址"] = _n; _ch = True
     if _ch: _name_n += 1
 _area_n += _name_n
 if _name_n: print("案名舊底價改寫:", _name_n, "件")
@@ -72,6 +86,7 @@ for _x in D.get("104", []):
     _inf = _x.get("資訊") or {}
     if _inf.get("筆錄") and "\n鄰近資訊\n法拍物件\n" in _inf["筆錄"]:
         _inf["筆錄"] = _inf["筆錄"].split("\n鄰近資訊\n法拍物件\n")[0].rstrip()
+    if "投標地點" in (_inf.get("案號") or ""): _inf["案號"] = re.sub(r"(字第\d+號).*", r"\1", _inf["案號"], flags=re.S)   # 12/16：案號欄混進投標地點
     if _inf.get("筆錄"):
         _new = _hide_pii(_inf["筆錄"])
         if _new != _inf["筆錄"]: _inf["筆錄"] = _new; _pii_n += 1
@@ -185,7 +200,7 @@ def og_pick(ph):
     for u in ph[:4]:
         if _is_street(u) or u in NOT_REAL: continue   # 2026-12-05：分享圖不用街景
         if og_dims(u): return u
-    return SITE + "/og.jpg"
+    return SITE + "/og-tomin104.jpg"
 PHOTO_DEAD = []
 def live_photos(ph):
     """第一張讀得到就照原樣（個別失效由瀏覽器移除）；第一張失效就逐張檢查，只留還讀得到的透明房訊照片"""
@@ -220,6 +235,8 @@ def photos(x):
     if isinstance(v, str): v = [v]
     sk = POSTER_SKIP.get(x["編號"])
     if sk: v = [p for p in v if p not in sk] or v   # 全部被跳過就保留原樣，不讓頁面沒照片
+    # 12/16：我們帳號上傳的第一張、還沒看過圖的，多半是舊價海報（光復南路 5,865 萬那張）；3 張以上就先藏起來，看過圖再放回
+    if len(v) >= 3 and v[0].startswith("Media/0986678928/") and "poster" not in (PHOTO_SCORE.get(v[0]) or {}) and v[0].rsplit("/", 1)[-1] not in _pb.get("ok", []): v = v[1:]
     v = sorted([p for p in v if not _old_poster(p)], key=lambda p: photo_tier(p, v))   # 2026-12-07 卡片、物件頁、分享圖、比較頁同一套順序：精修 → 合格 → 未檢查 → 有箭頭／遮蓋／太暗 → 海報 → 街景
     o = P.get(x["編號"][2:]); o = o if isinstance(o, list) else v
     NOT_REAL.update(PHOTO_BASE + urllib.parse.quote(p, safe="/") for p in v if photo_tier(p, o) in (4, 5))
@@ -235,7 +252,7 @@ except FileNotFoundError: _pb = {}
 for _p in [*PHOTO_SCORE]:
     if _p.rsplit("/", 1)[-1] in _pb.get("ok", []): PHOTO_SCORE[_p]["poster"] = 0
     if _p.rsplit("/", 1)[-1] in _pb.get("poster", []): PHOTO_SCORE[_p]["poster"] = 1
-def _old_poster(p): s = PHOTO_SCORE.get(p) or {}; return bool(s.get("poster")) and not s.get("plan")
+def _old_poster(p): s = PHOTO_SCORE.get(p) or {}; return p.rsplit("/", 1)[-1] in _pb.get("poster", []) or bool(s.get("poster")) and not s.get("plan")
 def _is_street(p):
     p = urllib.parse.unquote(p)
     return "wwwphoto/street/" in p or p.startswith("street/") or p.rsplit("/", 1)[-1] in PHOTO_BLOCK
@@ -446,11 +463,11 @@ nav.bc{font-size:14px}nav.bc a{display:inline-block;padding:10px 0}
 @media(max-width:640px){.card .tg,.cv .tg,.tg.l,.tg.r{font-size:14px!important;padding:3px 8px!important}}
 .mb{min-width:44px;min-height:44px}.areas a{display:inline-block;padding:10px 0}@media(max-width:640px){.tag{font-size:14px;padding:3px 8px}label{font-size:14px}}
 /* 2026-11-29 手機頁首太寬，右邊 ☰ 被切掉、整頁可以左右滑：縮字距與按鈕寬度，☰ 維持 44px 好按 */
-@media(max-width:420px){.hd{padding:0 12px;gap:8px}header.top a.logo{font-size:15px;letter-spacing:0}header.top a.lg{padding:8px 10px;font-size:13px;letter-spacing:0}.mb{min-width:44px;min-height:44px;padding:0 10px}}.logo2{display:flex;align-items:center;gap:10px;text-decoration:none;flex:0 0 auto}.logo2 img{border-radius:50%;object-fit:cover;object-position:50% 20%;background:#dbe9f7}.logo2 b{display:block;font-size:18px;color:#12324f;line-height:1.1}.logo2 small{color:#5b6875;font-size:12px}header.top{border-bottom:3px solid #12324f}header.top .nv{display:flex;gap:16px;margin-left:auto}header.top .nv a{text-decoration:none;font-weight:700;font-size:15px;color:#12324f;white-space:nowrap}header.top .nv a:hover{color:#e2553b}a.hl{background:#05803c;color:#fff!important;text-decoration:none;font-weight:700;border-radius:999px;padding:8px 16px;font-size:15px;white-space:nowrap}@media(max-width:900px){header.top .hd{flex-wrap:wrap;row-gap:6px;height:auto!important;max-height:none!important}header.top .nv{display:flex;order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none;gap:8px;padding:0 0 4px}header.top .nv::-webkit-scrollbar{display:none}header.top .nv a{flex:0 0 auto;border:1px solid #c9d3dc;border-radius:999px;padding:5px 12px;font-size:14px}a.hl{margin-left:auto}}.cta .l,body .cta .l{background:#05a14b;color:#fff}.cta .t,body .cta .t{background:#12324f;color:#fff}a.btn.line,.btn.line{background:#05803c;color:#fff!important}footer{padding-bottom:90px}@media(min-width:901px){.cta:not(:has(.sh)){display:none}body:not(:has(.cta .sh)) footer{padding-bottom:16px}}"""
+@media(min-width:769px) and (max-width:1180px){header.top .hd{gap:10px;padding:0 12px}header.top nav.nv{display:flex;flex:1 1 0;min-width:0;gap:12px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}header.top nav.nv a{flex:0 0 auto;font-size:13.5px;letter-spacing:0}header.top a.hl{flex:0 0 auto}}@media(max-width:420px){.hd{padding:0 12px;gap:8px}header.top a.logo{font-size:15px;letter-spacing:0}header.top a.lg{padding:8px 10px;font-size:13px;letter-spacing:0}.mb{min-width:44px;min-height:44px;padding:0 10px}}.logo2{display:flex;align-items:center;gap:10px;text-decoration:none;flex:0 0 auto}.logo2 img{border-radius:50%;object-fit:cover;object-position:50% 20%;background:#dbe9f7}.logo2 b{display:block;font-size:18px;color:#12324f;line-height:1.1}.logo2 small{color:#5b6875;font-size:12px}header.top{border-bottom:3px solid #12324f}header.top .nv{display:flex;gap:16px;margin-left:auto}header.top .nv a{text-decoration:none;font-weight:700;font-size:15px;color:#12324f;white-space:nowrap}header.top .nv a:hover{color:#e2553b}a.hl{background:#05803c;color:#fff!important;text-decoration:none;font-weight:700;border-radius:999px;padding:8px 16px;font-size:15px;white-space:nowrap}@media(max-width:900px){header.top .hd{flex-wrap:wrap;row-gap:6px;height:auto!important;max-height:none!important}header.top .nv{display:flex;order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none;gap:8px;padding:0 0 4px}header.top .nv::-webkit-scrollbar{display:none}header.top .nv a{flex:0 0 auto;border:1px solid #c9d3dc;border-radius:999px;padding:5px 12px;font-size:14px}a.hl{margin-left:auto}}.cta .l,body .cta .l{background:#05a14b;color:#fff}.cta .t,body .cta .t{background:#12324f;color:#fff}a.btn.line,.btn.line{background:#05803c;color:#fff!important}footer{padding-bottom:90px}@media(min-width:901px){.cta:not(:has(.sh)){display:none}body:not(:has(.cta .sh)) footer{padding-bottom:16px}}"""
 
 ORG = {
     "@context": "https://schema.org", "@type": "RealEstateAgent", "@id": SITE + "/#org",
-    "name": NAME, "alternateName": [TEAM, "104法拍網團隊"], "legalName": COMPANY, "slogan": SLOGAN, "url": SITE + "/",
+    "name": NAME, "alternateName": ["Tomin104", "Tomin104 法拍網", "Pitt & Anna 104法拍網團隊"], "legalName": COMPANY, "slogan": SLOGAN, "url": SITE + "/",
     "telephone": ["+886-918-313-888", "+886-986-678-928"],
     # 2026-12-02 SEO 專案：品牌實體補齊（地址照 Google 商家檔案已公開的桃園地址；服務區域寫到縣市；sameAs 改正式網址）
     "address": {"@type": "PostalAddress", "streetAddress": "莊敬路一段346號4樓", "addressLocality": "桃園區", "addressRegion": "桃園市", "postalCode": "330", "addressCountry": "TW"},
@@ -549,7 +566,7 @@ def collection_page(path, h1, intro, xs, groups=None, crumb=None):
           {"@context": "https://schema.org", "@type": "ItemList", "name": h1, "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(xs[:100])]},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": crumb or h1, "item": SITE + path}]}]
     if faq: ld.append(faq_ld(faq))
-    return page(f"{h1}｜{len(xs)}件｜{NAME}", intro[:150], path, body, ld, SITE + "/og.jpg")
+    return page(f"{h1}｜{len(xs)}件｜{NAME}", intro[:150], path, body, ld, SITE + "/og-tomin104.jpg")
 
 
 # ---------- 2026-11-25 標籤集合頁（91APP 模組 1）：從欄位自動貼標，3 件以上才收錄 ----------
@@ -617,7 +634,7 @@ def tag_pages():
         h1 = f"{place}{name}法拍屋"
         path = f"/tag/{slug(place)}/{code}"
         rule = {"hot": "熱門精選是 10 年內新屋、開標日未過的物件，和首頁本週精選同一套規則。", "round3-delivery": "第三拍以上而且法院筆錄記載點交。", "age15": "屋齡以建物登記資料推算。"}.get(code, "")
-        intro = f"{place}目前符合「{name}」的待標法拍物件共 {len(xs)} 件，依拍次與開標日排序。每天依透明房訊資料自動更新（{UPDATED}），開標日過、拍定或撤回的物件當天移除；底價與日期以法院公告為準。{rule}"
+        intro = f"{place}目前符合「{name}」的待標法拍物件共 {len(xs)} 件，依拍次與開標日排序。拍次、底價與開標日依司法院與金服法拍公告更新（{UPDATED}）；底價與日期以法院公告為準。{rule}"
         h = collection_page(path, h1, intro, xs, crumb=h1)
         sib = tag_links(place, "其他條件的" + place + "法拍屋")
         h = h.replace('<section class="box" id="contact">', sib + '<section class="box" id="contact">', 1) if sib else h
@@ -631,9 +648,9 @@ def tag_index(out):
     """/tag 總索引：縣市層的標籤頁（3 件以上）"""
     cities = [c for c in _CITY_FULL.values() if any(t[2] == c and t[1] >= 3 for t in out)]
     body = ('<nav class="bc"><a href="/">首頁</a> › 依條件找法拍屋</nav><h1>依條件找法拍屋</h1>'
-            f'<p>依縣市、類型、總價帶、拍次、點交、屋齡與熱門精選整理的待標法拍物件，每天依透明房訊資料自動更新（{UPDATED}）；3 件以上才單獨成頁，底價與日期以法院公告為準。</p>'
+            f'<p>依縣市、類型、總價帶、拍次、點交、屋齡與熱門精選整理的待標法拍物件，拍次、底價與開標日依司法院與金服法拍公告更新（{UPDATED}）；3 件以上才單獨成頁，底價與日期以法院公告為準。</p>'
             + "".join(tag_links(c, c) for c in cities) + contact_box())
-    return page(f"依條件找法拍屋｜縣市・類型・總價・拍次・點交｜{NAME}", "依縣市、類型、總價帶、拍次、點交、屋齡15年內與熱門精選整理的待標法拍屋，每日更新。", "/tag", body, [ORG], SITE + "/og.jpg")
+    return page(f"依條件找法拍屋｜縣市・類型・總價・拍次・點交｜{NAME}", "依縣市、類型、總價帶、拍次、點交、屋齡15年內與熱門精選整理的待標法拍屋，每日更新。", "/tag", body, [ORG], SITE + "/og-tomin104.jpg")
 
 
 # ---------- 2026-11-25 法拍知識主題群（91APP 模組 2）----------
@@ -668,7 +685,7 @@ TOPICS = [
       ("物件頁哪裡看得到這些資訊？", "每件物件頁都附法院筆錄全文，點交、使用情形與相關記載一律以筆錄原文為準。")],
      [], []),
     ("proxy", "代標流程與費用", "從看懂公告、評估總成本、投標到點交，可以全程委託。",
-     [("可以委託代標嗎？", "可以。Pitt & Anna 104法拍網團隊全台都有服務，提供投標諮詢、全程代標、得標後點交處理。"),
+     [("可以委託代標嗎？", "可以。Tomin104 法拍網 Pitt&Anna全台都有服務，提供投標諮詢、全程代標、得標後點交處理。"),
       ("代標服務費怎麼算？", "2% 起，實際依案件報價。不含代書費、契稅、規費、貸款手續費。"),
       ("法拍屋可以看屋嗎？", "一般法拍屋查封後無法入內參觀，可依建物平面圖推斷格局，或參考同棟樓上樓下。我們會用法院筆錄和公開資料幫你評估。"),],
      ["proxy-bid-process", "what-is-foreclosure-auction"], [("/fees", "服務與收費")]),
@@ -722,12 +739,12 @@ def recent_sold_row(n=10):
 
 def cases_page():
     secs = "".join(f'<section class="box"><h2>{e(c["title"])}</h2>' + kv(c["rows"]) + f'<p class="note">{e(c["note"])}</p></section>' for c in CASES)
-    body = ('<nav class="bc"><a href="/">首頁</a> › 代標成交案例</nav><h1>代標成交案例｜Pitt & Anna 104法拍網團隊</h1>'
+    body = ('<nav class="bc"><a href="/">首頁</a> › 代標成交案例</nav><h1>代標成交案例｜Tomin104 法拍網 Pitt&Anna</h1>'
             f'<p>以下是 {e(NAME)} 協助客戶投標的真實案例，只寫拍賣紀錄與公開的實價登錄，不公開社區名、案號與客戶身分。</p>'
             + secs + recent_sold_row() + '<section class="box areas"><h2>延伸閱讀</h2><a href="/about">關於我們</a><a href="/fees">服務與收費</a><a href="/topic/proxy">代標流程與費用</a></section>' + contact_box())
     ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": "代標成交案例", "url": SITE + "/cases", "inLanguage": "zh-TW", "publisher": {"@id": SITE + "/#org"}},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "代標成交案例", "item": SITE + "/cases"}]}]
-    return page(f"代標成交案例｜{NAME}", "Pitt & Anna 104法拍網團隊代標成交案例：樹林一間金服第三拍得標 590 萬，只寫拍賣紀錄與公開實價登錄。", "/cases", body, ld)
+    return page(f"代標成交案例｜{NAME}", "Tomin104 法拍網 Pitt&Anna代標成交案例：樹林一間金服第三拍得標 590 萬，只寫拍賣紀錄與公開實價登錄。", "/cases", body, ld)
 
 def _twn_first(x):   # 雙北先，桃園次之，其他縣市接著
     return {"台北": 0, "新北": 1, "桃園": 2}.get(x["區域"][:2], 3)
@@ -742,7 +759,7 @@ def week_new_page():
         groups += [(f"{d} 新增・雙北", tw), (f"{d} 新增・其他縣市", ot)]
     xs = [x for _, gx in groups for x in gx]
     tw_n = sum(1 for x in xs if _twn_first(x) <= 1)
-    intro = f"最近 7 天透明房訊新上架的法拍物件共 {len(xs)} 件，其中雙北 {tw_n} 件。依新增日期分區，雙北排前面，其他縣市接著列。每天自動更新（{UPDATED}），拍次與底價以法院公告為準。"
+    intro = f"最近 7 天新上架的法拍物件共 {len(xs)} 件，其中雙北 {tw_n} 件。依新增日期分區，雙北排前面，其他縣市接著列。最近更新 {UPDATED}，拍次與底價以法院公告為準。"
     return collection_page("/new", "本週新增法拍屋", intro, xs, groups)
 
 def round3_page():
@@ -894,19 +911,19 @@ CTA_BACK_CSS = ("main>.goback{display:none}"
 def page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre="", fab=True, image_alt=None):
     url = SITE + path
     ld = "".join(f'<script type="application/ld+json">{jd(o)}</script>' for o in (jsonld or []))
-    wh = ((1200, 630) if image == SITE + "/og.jpg" else og_dims(image)) if image else None
+    wh = ((1200, 630) if image == SITE + "/og-tomin104.jpg" else og_dims(image)) if image else None
     og_img = (f'<meta property="og:image" content="{e(image)}">' + (f'<meta property="og:image:width" content="{wh[0]}"><meta property="og:image:height" content="{wh[1]}">' if wh else "")
-              + f'<meta property="og:image:alt" content="{e((image_alt if image != SITE + "/og.jpg" else None) or title)}"><meta name="twitter:card" content="summary_large_image">') if image else '<meta name="twitter:card" content="summary">'
+              + f'<meta property="og:image:alt" content="{e((image_alt if image != SITE + "/og-tomin104.jpg" else None) or title)}"><meta name="twitter:card" content="summary_large_image">') if image else '<meta name="twitter:card" content="summary">'
     return f'''<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(url)}"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(url)}"><meta property="og:locale" content="zh_TW">{og_img}
-<link rel="alternate" type="text/plain" href="{SITE}/llms.txt" title="llms.txt"><link rel="alternate" type="application/rss+xml" title="最新法拍物件｜Pitt &amp; Anna 104法拍網團隊" href="{SITE}/feed.xml">{extra_head}
+<link rel="alternate" type="text/plain" href="{SITE}/llms.txt" title="llms.txt"><link rel="alternate" type="application/rss+xml" title="最新法拍物件｜Tomin104 法拍網 Pitt&amp;Anna" href="{SITE}/feed.xml">{extra_head}
 <style>{CSS}</style>{ld}</head><body>
-<header class="top"><div class="hd"><a class="logo2" aria-label="回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="40" height="40"><span><b>Pitt &amp; Anna</b><small>104法拍網團隊</small></span></a><nav class="nv" aria-label="主要選單"><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav><a class="hl" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>
+<header class="top"><div class="hd"><a class="logo2" aria-label="回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="40" height="40"><span><b>Tomin104 法拍網</b><small>Pitt&amp;Anna</small></span></a><nav class="nv" aria-label="主要選單"><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav><a class="hl" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>
 {pre}<main>{"" if path in ("/", "/list") else BACK}{body}</main>
-<footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>物件資料來源：透明房訊，每日更新（{e(UPDATED)}），實際拍賣內容請以法院公告為準。<br><a href="/privacy" style="display:inline-block;padding:10px 2px;font-size:14px;color:#fff">隱私權說明</a></footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
+<footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>拍次、底價、開標日來源：司法院與金服法拍公告；照片與坪數整理：透明房訊。更新 {e(UPDATED)}，實際拍賣內容請以法院公告為準。<br><a href="/privacy" style="display:inline-block;padding:10px 2px;font-size:14px;color:#fff">隱私權說明</a></footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
 
 DRAWER = ('<div id="dr"><div class="bk"></div><div class="pn"><button class="x" type="button" id="dx">×</button><div style="clear:both"></div>'
           '<a href="/">首頁</a><a href="/list">物件列表</a><a href="/map">地圖找法拍屋</a><a href="/deals">比實登便宜排行</a><a href="/new">本週新增</a><a href="/round3">第三拍・最後底價</a><a href="/delivery">點交物件</a><a href="/results">法拍得標價查詢</a><a href="/list#areas">各區法拍屋</a><a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a href="/member#ask">委託代標留言</a><a href="/fees">服務與收費</a><a href="/#faq">常見問題</a><a href="/learn">法拍小教室</a><a href="/topic">法拍知識問答</a><a href="/cases">成交案例</a>'
@@ -1117,7 +1134,7 @@ def community_page(key, g):
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": ([{"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"}]
               + ([{"@type": "ListItem", "position": 2, "name": cc[3], "item": f"{SITE}/{cc[0]}"}] if cc else []) + [{"@type": "ListItem", "position": 3 if cc else 2, "name": f"{name}法拍屋"}])}]
     if cur: ld.append(faq_ld(list_faq(name + "法拍屋", cur)))
-    return page(title, desc, f"/c/{slug(key)}", body, ld, SITE + "/og.jpg")
+    return page(title, desc, f"/c/{slug(key)}", body, ld, SITE + "/og-tomin104.jpg")
 def _road(x):
     a = re.sub(r"^.{2,3}?[市縣].{1,3}?[區鄉鎮市]", "", (x.get("資訊") or {}).get("完整地址") or "")
     m = re.match(r"([^\d]{1,8}?(?:路|街|大道)(?:[一二三四五六七八九十]段)?)", a)
@@ -1606,12 +1623,12 @@ def deals_page():
            ("為什麼會比較便宜？", "常見原因是流標後降價、不能進屋看、付款時間短，或有占用、租約要處理。每間原因不同，投標前要看法院公告和筆錄。")]
     body = (f'<nav class="bc"><a href="/">首頁</a> › 比實登便宜排行</nav><h1>比實登便宜的法拍屋排行（{len(xs)} 間）</h1>'
             f'<p>底價和附近實價登錄差最多的，排在最前面。每天更新。</p><section class="box areas"><h2>選縣市</h2>' + "".join(f'<a href="#{e(c)}">{e(c)}（{len(g[c])}）</a>' for c in cs) + '</section>'
-            + '<div style="text-align:center">' + SHP.replace("%T%", f"比附近實登便宜的法拍屋 {len(xs)} 間，最多差約 {top:,} 萬｜104法拍網 Pitt &amp; Anna").replace("%U%", "/deals") + '</div>'
+            + '<div style="text-align:center">' + SHP.replace("%T%", f"比附近實登便宜的法拍屋 {len(xs)} 間，最多差約 {top:,} 萬｜Tomin104 法拍網 Pitt&amp;Anna").replace("%U%", "/deals") + '</div>'
             + "".join(f'<h2 class="sec" id="{e(c)}">{e(c)}比實登便宜的法拍屋（{len(g[c])} 間）</h2><div class="grid">{"".join(card(x) for x in ph_first(g[c]))}</div>' for c in cs)
             + f'<section class="box"><h2>先看懂這個數字</h2>' + "".join(f"<details><summary>{e(a)}</summary><p>{e(b)}</p></details>" for a, b in faq) + '<p><a class="btn" href="/results">查附近最近標多少</a></p></section>' + know_box() + contact_box())
     ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": t, "url": SITE + "/deals", "description": d, "inLanguage": "zh-TW"}, faq_ld(faq),
           {"@context": "https://schema.org", "@type": "ItemList", "name": t, "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": _short_name(x)} for i, x in enumerate(xs[:50])]}]
-    return page(f"{t}｜{NAME}", d, "/deals", body, ld, SITE + "/og.jpg")
+    return page(f"{t}｜{NAME}", d, "/deals", body, ld, SITE + "/og-tomin104.jpg")
 def learn_deals():
     xs = [x for x in deal_items() if has_cover(x)][:4]
     return ('<h2 class="sec">現在比附近實登便宜的法拍屋</h2><div class="grid">' + "".join(card(x) for x in xs) + '</div><p><a class="btn" href="/deals">看全部排行</a></p>') if xs else ""
@@ -1691,6 +1708,22 @@ SL_JS = ('<script>document.querySelectorAll(".sl").forEach(function(s){var t=s.q
          'function u(){var k=t.querySelectorAll("img").length;if(Date.now()-lock<700&&k>1)return;var i=Math.min(k,Math.round(t.scrollLeft/(t.clientWidth||1))+1);cur=i-1;if(c)c.textContent=i+" / "+k;if(k<2){if(p)p.remove();if(n)n.remove();if(c)c.remove()}}'
          't.addEventListener("scroll",u,{passive:true});var cur=0,lock=0;function go(d){var w=t.clientWidth||1,k=t.querySelectorAll("img").length;cur=(cur+d+k)%k;lock=Date.now();t.scrollLeft=cur*w;if(c)c.textContent=(cur+1)+" / "+k}if(p)p.onclick=function(){go(-1)};if(n)n.onclick=function(){go(1)};u()})</script>')
 
+# 2026-12-16 使用者：每天把法院公告存檔。物件頁的拍賣紀錄改用存檔（court_archive.py site 產生），每一拍的日期、底價、結果都列出來
+try: COURT_H = json.load(open("data/court_history.json", encoding="utf-8"))
+except (FileNotFoundError, ValueError): COURT_H = {"items": {}}
+def hist_rows(x):
+    h = COURT_H["items"].get(x["編號"]) or []
+    if not h: return ""
+    t = datetime.date.today(); rows = []
+    for n, d, p, r, _s in reversed(h):
+        y, m, dd = map(int, d.split("/")); past = datetime.date(y + 1911, m, dd) < t
+        r = r or ("應買中" if n == "公告應買" and past else "等結果" if past else "即將開標" if n != "公告應買" else "即將開始")
+        if is_flow(x) and r == "等結果": r = "流標"
+        rows.append(f"<tr><td>{e(n)}</td><td>{e(d)}{' 起' if n == '公告應買' else ''}</td><td>{p:,g} 萬</td><td>{e(r)}</td></tr>")
+    s0 = COURT_H.get("since", ""); s0 = f"{int(s0[:4]) - 1911}/{int(s0[4:6])}/{int(s0[6:])}" if s0 else ""
+    return ('<section class="box"><h2>歷次拍賣紀錄</h2><table class="hist"><tr><th>場次</th><th>日期</th><th>底價</th><th>結果</th></tr>' + "".join(rows)
+            + f'</table><p class="note" style="text-align:left">{s0} 起每天存檔司法院與金服公告，更早的場次是本站原有紀錄，可能不完整。「未拍定」表示之後又排了下一場。實際以法院公告為準。</p></section>')
+
 def detail_page(x):
     inf = dict(x.get("資訊", {}))
     notes, sched = inf.pop("筆錄", ""), inf.pop("拍賣紀錄", "")
@@ -1762,6 +1795,8 @@ def detail_page(x):
                 if _a and _b and abs(float(_a.group()) - float(_b.group())) < 1: _v = re.sub(r"^售", "", x["價格"]).replace("萬", " 萬")
             rows.append(f"<tr><td>{e(m.group(1))}</td><td>{e(m.group(2) or '')}</td><td>{e(_v)}</td></tr>" if m else f'<tr><td colspan="3">{e(ln)}</td></tr>')
         srows = '<section class="box"><h2>拍賣紀錄（拍次／拍賣日期／底標價）</h2><table><tr><th>拍次</th><th>日期（月/日）</th><th>底標價</th></tr>' + "".join(rows) + "</table></section>"
+    _hs = hist_rows(x)
+    if _hs: srows = _hs
     nsec = f'<section class="box"><h2>法院筆錄</h2><div class="notes nrd">{notes_html(notes)}</div></section>' if notes else ""
     sim = related_box(x, comm, area)
     cc = city_of(x)
@@ -1799,7 +1834,7 @@ def detail_page(x):
     _upd = f'<p class="upd">資料更新 {e(UPDATED)}</p>'
     # 12/05 Anna 傳 591 截圖：價格下面三欄大數字一眼看完（拍次｜權狀坪數｜每坪），照片上直接放 返回／比較／收藏／分享
     _uv = (inf.get("每坪單價") or "").replace("/坪", "")
-    _kst = ('<div class="kst">' + f'<div><b>{"公告應買" if is_ying(x) else "第" + e(inf.get("拍次") or "-") + "拍"}</b><span>{e(ying_end(x)) if is_ying(x) else e(inf.get("開標日期") or "") + " 開標"}</span></div>'
+    _kst = ('<div class="kst">' + f'<div><b>{"公告應買" if is_ying(x) else "第" + e(inf.get("拍次") or "-") + "拍"}</b><span>{e(ying_end(x)) if is_ying(x) else (e(inf["開標日期"]) + " 開標") if inf.get("開標日期") else "停拍中" if inf.get("銷售狀態") == "停拍" else "等公告"}</span></div>'
             + f'<div><b>{e(inf.get("總登記坪數") or x.get("格局坪數") or "-")}</b><span>權狀坪數</span></div>'
             + f'<div><b>{e(_uv or "-")}</b><span>每坪單價</span></div></div>')
     _dbar = (f'<div class="dbar" id="dbar" hidden><a class="db bk3" href="/" aria-label="返回">‹</a><b>{e(comm or _short_name(x))}</b>'
@@ -1832,7 +1867,7 @@ def detail_page(x):
             + '</section>' + _jn
             + (f'<section class="box" id="key"><h2>重點整理</h2>{_key}</section>' if _key else "") + video_box(x)
             + f'<section class="box" id="tools" data-price="{price_num(x["價格"])}" data-addr="{e(x["地址"])}" data-map="{e(map_query(x))}" data-id="{e(x["編號"])}"></section>'
-            + f'<section class="box" id="spec"><h2>詳細資料</h2>{det}{top}' + (('<details class="fold"><summary>拍賣紀錄（拍次／日期／底標價）</summary>' + re.sub(r'<section class="box"><h2>.*?</h2>', "", srows).replace("</section>", "") + '</details>') if srows else "") + '</section>'
+            + f'<section class="box" id="spec"><h2>詳細資料</h2>{det}{top}' + (('<details class="fold"><summary>歷次拍賣紀錄（場次／日期／底價／結果）</summary>' + re.sub(r'<section class="box"><h2>.*?</h2>', "", srows).replace("</section>", "") + '</details>') if srows else "") + '</section>'
             + (f'<section class="box" id="size"><h2>坪數說明</h2>{size}<p class="note" style="text-align:left">坪數依透明房訊整理的法院公告與謄本資料；沒有資料的項目不列，實際以法院公告正本為準。</p></section>' if size else "")
             + _ck + comm_hist_box(x)
             + ('<section class="box" id="notes"><h2>法院筆錄</h2>'
@@ -1842,7 +1877,7 @@ def detail_page(x):
             + env_html(x).replace('<section class="box" id="loc"><h2>周邊環境</h2>', '<section class="box" id="loc"><h2>周邊配套</h2>' + _mapb, 1) + _ask + _hotb
             + (f'<section class="box" id="faq"><details class="fold"><summary>常見問題（{len(_faq)} 題）</summary>' + "".join(f"<details open><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in _faq) + "</details></section>" if _faq else "")
             + sim.replace('<section class="box"><h2>更多法拍物件', '<section class="box" id="more"><h2>更多法拍物件', 1) + (f'<section class="box intro"><h2>物件簡介</h2><p>{e(lead)}</p></section>' if lead else "") + _bc
-            + f'<p class="note foot">本頁由 {e(NAME)}整理，資料來源：法院拍賣公告、透明房訊（{e(UPDATED)} 更新）。金額、拍次、點交與實際狀況以法院公告正本為準；實價登錄數字依內政部實價登錄，出處與期間寫在該區。</p>' + _gate + AB_CSS + GATE_JS + AB_JS + SL_JS)
+            + f'<p class="note foot">本頁由 {e(NAME)}整理，拍次、底價、開標日來源：司法院與金服法拍公告（{e(UPDATED)} 更新）；照片與坪數整理：透明房訊。金額、拍次、點交與實際狀況以法院公告正本為準；實價登錄數字依內政部實價登錄，出處與期間寫在該區。</p>' + _gate + AB_CSS + GATE_JS + AB_JS + SL_JS)
     _fi = body.find('<p class="note foot">')
     _hd, _tl = body[:_fi], body[_fi:]
     _hd = re.sub(r'[，,]?\s*(?:實際(?:內容|結果)?|一切)?(?:以|依)法院(?:拍賣)?公告(?:正本)?為準[。]?', '。', _hd)
@@ -1888,7 +1923,7 @@ def detail_page(x):
 FAQ = [
     ("什麼是法拍屋的「點交」與「不點交」？", "點交是指拍定後，由法院協助將房屋點交給得標人；不點交則需得標人自行處理占用問題。各物件是否點交，請見該物件的「法院筆錄」與執行公告。"),
     ("法拍屋的「拍次」是什麼意思？", "拍次是法院拍賣的次數。第一拍無人應買（流標）後，法院通常會減價再拍，實際底價與日期以各物件「拍賣紀錄」及法院公告為準。"),
-    ("可以委託代標嗎？需要準備什麼？", "可以。Pitt & Anna｜104法拍網團隊全台都有服務，提供投標諮詢、全程代標、得標後點交處理，請透過電話或 LINE@ 聯絡黃先生 Pitt 或林小姐 Anna。"),
+    ("可以委託代標嗎？需要準備什麼？", "可以。Tomin104 法拍網 Pitt&Anna全台都有服務，提供投標諮詢、全程代標、得標後點交處理，請透過電話或 LINE@ 聯絡黃先生 Pitt 或林小姐 Anna。"),
     ("法拍屋可以看屋嗎？", "一般法拍屋查封後無法入內參觀，可依建物平面圖推斷格局，或參考同棟樓上樓下。能看屋的物件會在資料中另行註明。"),
     ("代標服務費怎麼算？", "2% 起，實際依案件報價。服務項目請見「服務與收費」頁。"),
     ("法拍屋得標後多久能交屋？", "點交物件走司法程序，一般約 4 至 6 個月，有狀況會順延；不點交物件則取決於與占用人的協商，時間較難預估。"),
@@ -1924,7 +1959,7 @@ def drafts():
     if nw:
         fb.append(f'本週新增 {nw} 筆物件，完整清單看網站 ↓')
         ln.append(f'本週新增 {nw} 筆，完整清單：')
-    fb += [f'{SITE}/?utm_source=fb', "", "想了解代標、產權調查與貸款，歡迎私訊或來電 黃先生 Pitt 0918-313-888、林小姐 Anna 0986-678-928 😊", "", "#法拍屋 #法拍 #法拍屋代標 #透明房訊 #104法拍網"]
+    fb += [f'{SITE}/?utm_source=fb', "", "想了解代標、產權調查與貸款，歡迎私訊或來電 黃先生 Pitt 0918-313-888、林小姐 Anna 0986-678-928 😊", "", "#法拍屋 #法拍 #法拍屋代標 #透明房訊 #Tomin104法拍網"]
     ln += [f'{SITE}/?utm_source=line', "", "有興趣請直接回覆，或聯絡 黃先生 Pitt 0918-313-888、林小姐 Anna 0986-678-928"]
     return "\n".join(fb), "\n".join(ln)
 
@@ -2085,7 +2120,7 @@ header.top a.lg{background:#05a14b;color:#fff;border:0;border-radius:999px;font-
 .lv .card .pr b{font-family:inherit;font-size:26px;color:#12324f}
 .lv.js .card{opacity:0;transform:translateY(18px);transition:opacity .45s ease,transform .45s ease,box-shadow .2s}
 .lv.js .card.in{opacity:1;transform:none}
-@media(max-width:640px){header.top a.logo{font-size:0;gap:8px}header.top a.logo:after{content:"Pitt & Anna";font-size:18px}header.top a.logo:before{width:36px;height:36px;flex-basis:36px}header.top a.lg{padding:7px 12px;font-size:14px}.lv-hero{margin-top:-20px;padding:16px 16px 18px}.lv-hero .lh{font-size:26px}.lv .grid{grid-template-columns:1fr;gap:16px}}
+@media(max-width:640px){header.top a.logo{font-size:0;gap:8px}header.top a.logo:after{content:"Tomin104 法拍網";font-size:18px}header.top a.logo:before{width:36px;height:36px;flex-basis:36px}header.top a.lg{padding:7px 12px;font-size:14px}.lv-hero{margin-top:-20px;padding:16px 16px 18px}.lv-hero .lh{font-size:26px}.lv .grid{grid-template-columns:1fr;gap:16px}}
 @media(prefers-reduced-motion:reduce){.lv.js .card{opacity:1;transform:none;transition:none}}
 </style>"""
 LV_JS = """<script>(function(){var W=document.querySelector('.lv');if(!W||!('IntersectionObserver' in window))return;W.classList.add('js');
@@ -2135,7 +2170,7 @@ var go=$('go');function done(){if(document.activeElement)document.activeElement.
 F.forEach(function(i){$(i).addEventListener('input',function(){if(i==='c')areas();if(i==='pr')OVR=null;if(i==='y'){TY=[];TL=''}f()})});
 $('rs').addEventListener('click',function(){TY=[];TL='';OVR=null;DR=null;CS=null;PH=0;F.forEach(function(i){$(i).value=''});areas();chipsOn();f()});var Q=new URLSearchParams(location.search);if(Q.get('c')){$('c').value=Q.get('c');areas()}var pq=Q.get('p');if(pq){var pp=pq.split('-');if([].some.call($('pr').options,function(o){return o.value===pq}))$('pr').value=pq;else if(pp.length===2&&!isNaN(pp[0])&&!isNaN(pp[1]))OVR=[+pp[0],+pp[1]]}if(Q.get('t')){TY=Q.get('t').split(',');TL=Q.get('tl')||Q.get('t')}if(Q.get('d')){var dd=Q.get('d').split('-'),rk2=function(n){var t=new Date(Date.now()+8*3600e3+n*864e5);return (t.getUTCFullYear()-1911)*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()};DR=[rk2(+dd[0]),rk2(+dd[1])];DRL=dd[0]+'～'+dd[1]+' 天內開標'}if(Q.get('cs'))CS=Q.get('cs').split(',');if(Q.get('ph'))PH=1;areas();chipsOn();if(Q.get('q')){$('q').value=Q.get('q');nl()}f()})();</script>"""
     lead = (f'{LV_CSS}<div class="lv"><section class="lv-hero">{BACK}<h1 class="lh">全部<mark>法拍屋</mark>物件</h1><p class="ls">共 {len(ITEMS)} 筆，含拍次、開標日期、底標價與法院筆錄，每日更新。</p><div id="list"></div>' if list_mode else
-            f'<p>Pitt &amp; Anna 104法拍網團隊整理全台法拍屋、金拍屋物件資訊（資料來源：透明房訊），含拍次、開標日期、底標價與法院筆錄，並提供投標諮詢、全程代標、得標後點交處理。目前共 {len(ITEMS)} 筆物件。</p>' + hero_html() + '<h2 class="sec" id="list">全部法拍屋物件</h2>')
+            f'<p>Tomin104 法拍網 Pitt&amp;Anna整理全台法拍屋、金拍屋物件資訊（資料來源：司法院與金服法拍公告、透明房訊），含拍次、開標日期、底標價與法院筆錄，並提供投標諮詢、全程代標、得標後點交處理。目前共 {len(ITEMS)} 筆物件。</p>' + hero_html() + '<h2 class="sec" id="list">全部法拍屋物件</h2>')
     body = (lead +
             f'<div class="chips" id="rc"><b>拍次：</b><button type="button" data-v="" class="on">全部（{len(ITEMS)}）</button>'
             f'<button type="button" data-v="1">第1拍（{sum(1 for x in ITEMS if round_of(x)==1)}）</button><button type="button" data-v="2">第2拍（{sum(1 for x in ITEMS if round_of(x)==2)}）</button>'
@@ -2161,13 +2196,13 @@ $('rs').addEventListener('click',function(){TY=[];TL='';OVR=null;DR=null;CS=null
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
           {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(ITEMS[:50])]}]
     first = next((photos(x)[0] for x in ITEMS if photos(x)), None)
-    return page(f"全台法拍屋查詢｜台北・新北・桃園・台中・台南・高雄法拍屋｜{NAME}", f"全台各縣市法拍屋物件查詢，含拍次、開標日期、底標價與法院筆錄；提供法拍屋代標、產權調查、不點交處理、貸款諮詢。共{len(ITEMS)}筆，每日更新。", "/list" if list_mode else "/", body, ld, SITE + "/og.jpg", LV_HEAD if list_mode else "", "" if list_mode else hero_banner(), fab=True)
+    return page(f"全台法拍屋查詢｜台北・新北・桃園・台中・台南・高雄法拍屋｜{NAME}", f"全台各縣市法拍屋物件查詢，含拍次、開標日期、底標價與法院筆錄；提供法拍屋代標、產權調查、不點交處理、貸款諮詢。共{len(ITEMS)}筆，每日更新。", "/list" if list_mode else "/", body, ld, SITE + "/og-tomin104.jpg", LV_HEAD if list_mode else "", "" if list_mode else hero_banner(), fab=True)
 
 def list_page(path, h1, desc, xs):
     title = f"{h1}｜{len(xs)}筆｜{NAME}"
     body = (f'<nav class="bc"><a href="/">首頁</a> › {e(h1)}</nav><h1>{e(h1)}（{len(xs)}筆）</h1><p>{e(desc)}</p><div class="grid">{"".join(card(x) for x in ph_first(xs))}</div>' + contact_box())
     ld = [ORG, {"@context": "https://schema.org", "@type": "ItemList", "name": h1, "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(xs)]}]
-    return page(title, desc, path, body, ld, SITE + "/og.jpg")
+    return page(title, desc, path, body, ld, SITE + "/og-tomin104.jpg")
 
 def wan(n): return f"{n / 100000000:.1f}".rstrip("0").rstrip(".") + "億" if n >= 100000000 else f"{n / 10000:,.0f}萬"
 
@@ -2232,7 +2267,7 @@ def dist_parts(a, xs):
     if pp: faq.append((f"{short}法拍屋每坪多少錢？", f"以底價換算，目前每坪約 {pp[0]:g}～{pp[-1]:g} 萬，中間值約 {pp[len(pp) // 2]:g} 萬。底價不等於成交價，熱門物件常會高於底價得標。"))
     if r3: faq.append((f"{short}有第三拍以上的法拍屋嗎？", f"有 {r3} 件。第三拍底價通常比第一拍低約三成多，但第三拍流標後會進入公告應買，仍要先查清產權與點交。"))
     faq.append((f"{short}法拍屋可以委託代標嗎？", f"可以。{NAME}（黃先生 Pitt、林小姐 Anna）提供{short}法拍屋投標諮詢、全程代標與得標後點交處理，LINE@ {LINKS['LINE']}，電話 {PHONE_P}（Pitt）、{PHONE_A}（Anna）。"))
-    by = f'<p class="note">整理：黃先生 Pitt、林小姐 Anna（{e(NAME)}）｜最後更新 {e(UPDATED)}｜資料來源：透明房訊、法院拍賣公告</p>'
+    by = f'<p class="note">整理：黃先生 Pitt、林小姐 Anna（{e(NAME)}）｜最後更新 {e(UPDATED)}｜資料來源：司法院與金服法拍公告、透明房訊</p>'
     return lead, obs, lk, faq, by
 
 def area_page(a, xs):
@@ -2251,7 +2286,7 @@ def area_page(a, xs):
         bl = [{"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"}] + ([{"@type": "ListItem", "position": 2, "name": city[3], "item": f"{SITE}/{city[0]}"}] if city else []) + [{"@type": "ListItem", "position": 3 if city else 2, "name": f"{a}法拍屋", "item": f"{SITE}/area/{slug(a)}"}]
         ld.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": bl})
         ld[1]["author"] = [{"@type": "Person", "name": "黃先生 Pitt"}, {"@type": "Person", "name": "林小姐 Anna"}]; ld[1]["publisher"] = {"@id": SITE + "/#org"}
-    return title, page(title, desc, f"/area/{slug(a)}", body, ld, SITE + "/og.jpg")
+    return title, page(title, desc, f"/area/{slug(a)}", body, ld, SITE + "/og-tomin104.jpg")
 
 CITIES = [
     ("taipei", "台北", ["台北"], "台北法拍屋", "台北市"),
@@ -2280,7 +2315,7 @@ CITIES = [c for c in CITIES if any(x["區域"][:2] in c[2] for x in ITEMS)]   # 
 def city_faq(kw, scope):
     return [
         (f"{kw}怎麼查詢？", f"在本頁可直接瀏覽{scope}目前的法拍屋物件，每筆都有拍次、開標日期、底標價與法院筆錄，資料每日更新。想縮小範圍可點下方各行政區。"),
-        (f"{kw}可以委託代標嗎？", "可以。Pitt & Anna 104法拍網團隊全台都有服務，提供投標諮詢、全程代標、得標後點交處理，請電話或 LINE 聯絡黃先生 Pitt 或林小姐 Anna。"),
+        (f"{kw}可以委託代標嗎？", "可以。Tomin104 法拍網 Pitt&Anna全台都有服務，提供投標諮詢、全程代標、得標後點交處理，請電話或 LINE 聯絡黃先生 Pitt 或林小姐 Anna。"),
         (f"{kw}第三拍以上的物件為什麼值得注意？", "第一拍流標後，法院通常會降價再拍。第三拍以上價格往往較低，但仍須先查清產權、占用與點交情形，再評估合理出價。"),
         ("點交與不點交差在哪裡？", "點交是拍定後由法院協助將房屋點交給得標人；不點交則需得標人自行處理占用問題。各物件請看「法院筆錄」中的點交情形。"),
         ("法拍屋可以看屋嗎？", "一般查封後無法入內，可依建物平面圖推斷格局，或參考同棟其他樓層。能看屋的物件會另行註明。"),
@@ -2298,7 +2333,7 @@ def city_page(slug_, short, prefixes, kw, scope):
     others = "".join(f'<a href="/{c[0]}">{e(c[3])}</a>' for c in CITIES if c[0] != slug_)
     faq = city_faq(kw, scope)
     fh = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq)
-    intro = (f'<p>{e(kw)}專區：Pitt &amp; Anna 104法拍網團隊整理{e(scope)}目前共 {len(xs)} 筆法拍屋，其中第三拍以上 {n3} 筆，資料{e(UPDATED[:10])}更新。'
+    intro = (f'<p>{e(kw)}專區：Tomin104 法拍網 Pitt&amp;Anna整理{e(scope)}目前共 {len(xs)} 筆法拍屋，其中第三拍以上 {n3} 筆，資料{e(UPDATED[:10])}更新。'
              f'每筆物件都列出拍次、開標日期、底標價與法院筆錄，並由黃先生 Pitt、林小姐 Anna 提供代標與產權調查。</p>')
     body = (f'<nav class="bc"><a href="/">首頁</a> › {e(kw)}</nav><h1>{e(kw)}｜{e(scope)}最新法拍物件（{len(xs)}筆）</h1>{intro}'
             f'<section class="box areas"><h2>{e(short)}各區法拍屋</h2>{al}</section>'
@@ -2316,7 +2351,7 @@ def city_page(slug_, short, prefixes, kw, scope):
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"},
               {"@type": "ListItem", "position": 2, "name": kw, "item": f"{SITE}/{slug_}"}]}]
-    return page(title, desc, f"/{slug_}", body, ld, SITE + "/og.jpg")
+    return page(title, desc, f"/{slug_}", body, ld, SITE + "/og-tomin104.jpg")
 
 TYPES = [("townhouse", "透天", "透天"), ("shop", "店面", "店面"), ("apartment", "公寓", "公寓"), ("building", "大樓", "大樓"), ("mansion", "華廈", "華廈"), ("studio", "套房", "套房")]
 
@@ -2348,7 +2383,7 @@ def type_page(c, t):
               {"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"},
               {"@type": "ListItem", "position": 2, "name": c[3], "item": f"{SITE}/{c[0]}"},
               {"@type": "ListItem", "position": 3, "name": kw, "item": f"{SITE}/{slug_}"}]}]
-    return page(title, desc, f"/{slug_}", body, ld, SITE + "/og.jpg")
+    return page(title, desc, f"/{slug_}", body, ld, SITE + "/og-tomin104.jpg")
 
 FEE_ITEMS = [
  ("追蹤法院核發權利移轉證書", "", 1), ("協助產權過戶", "相關代書費、稅費另計，詳見附註一", 1), ("撰擬點交聲請狀", "", 1), ("向法院遞交點交書狀", "", 1), ("持續追蹤點交進度", "", 1),
@@ -2368,23 +2403,23 @@ def fees_page():
             f'<section class="box"><h2>全程代標</h2><p style="font-size:20px"><b>2% 起</b></p><p>實際依案件報價。</p></section>'
             f'<section class="box"><h2>全程代標包含</h2><ol>{rows}</ol></section>'
             f'<section class="box"><h2>費用附註</h2>{nh}</section>' + know_box() + contact_box())
-    desc = "Pitt & Anna 104法拍網團隊全程代標收費：2% 起，實際依案件報價，並列出服務項目與費用附註。"
+    desc = "Tomin104 法拍網 Pitt&Anna全程代標收費：2% 起，實際依案件報價，並列出服務項目與費用附註。"
     ld = [ORG, {"@context": "https://schema.org", "@type": "Service", "name": "法拍屋代標服務", "provider": {"@id": SITE + "/#org"}, "areaServed": "TW", "description": desc}]
-    return page(f"服務與收費｜法拍屋代標費用｜{NAME}", desc, "/fees", body, ld, SITE + "/og.jpg")
+    return page(f"服務與收費｜法拍屋代標費用｜{NAME}", desc, "/fees", body, ld, SITE + "/og-tomin104.jpg")
 
 def know_box():
     items = [("what-is-foreclosure-auction", "法拍屋是什麼？流程"), ("delivery-or-not", "點交與不點交"), ("how-long-to-move-in", "得標後多久交屋"), ("deposit-invalid", "投標保證金"), ("proxy-bid-process", "委託代標怎麼進行")]
     return '<section class="box areas"><h2>法拍知識與服務</h2>' + "".join(f'<a href="/learn/{s}">{e(t)}</a>' for s, t in items) + '<a href="/process">購屋流程</a><a href="/fees">服務與收費</a><a href="/about">關於我們</a>' + ('<a href="/promo">年前上車｜2 萬代標券</a>' if _today() <= PROMO_END else '') + '</section>'
 
 ABOUT_FAQ = [
-    ("這個網站是誰在經營？", "由 Pitt & Anna｜104法拍網團隊經營，網站每日更新法拍物件的拍次、開標日期、底標價與法院筆錄，實際內容以法院公告為準。"),
+    ("這個網站是誰在經營？", "由 Tomin104 法拍網 Pitt&Anna經營，網站每日更新法拍物件的拍次、開標日期、底標價與法院筆錄，實際內容以法院公告為準。"),
     ("誰負責代標服務？", "由黃先生 Pitt 與林小姐 Anna 夫妻雙人顧問負責，提供產權調查、現場勘查、標價評估、點交與交屋協助。"),
     ("怎麼聯絡？服務哪些地區？", f"黃先生 Pitt {PHONE_P}、林小姐 Anna {PHONE_A}，或傳「案名」或地址到 LINE@ https://lin.ee/Y2bGSIB。全台都有服務。"),
 ]
 
 def about_page():
     fh = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in ABOUT_FAQ)
-    body = ('<nav class="bc"><a href="/">首頁</a> › 關於我們</nav><h1>關於 Pitt & Anna｜104法拍網團隊</h1>'
+    body = ('<nav class="bc"><a href="/">首頁</a> › 關於我們</nav><h1>關於 Tomin104 法拍網 Pitt&Anna</h1>'
             f'<p>{e(INTRO)}</p><p>本站每天更新法拍物件，實際內容以法院拍賣公告為準。</p>'
             '<section class="box"><h2>我們的團隊</h2><p>黃先生 Pitt 與林小姐 Anna 夫妻雙人顧問，協助產權調查、現場勘查、標價評估、投標、點交與交屋。</p>'
             f'<p>經紀業：{e(COMPANY)}。<a href="/cases">看代標成交案例</a></p></section>'
@@ -2392,9 +2427,9 @@ def about_page():
             '<section class="box"><h2>我們提供的服務</h2><ul><li>全程代標：2% 起，實際依案件報價</li></ul><p><a href="/fees">查看服務項目與收費說明</a></p></section>'
             f'<section class="box"><h2>聯絡我們</h2><ul><li>林小姐 Anna：{e(PHONE_A)}</li><li>黃先生 Pitt：{e(PHONE_P)}</li><li>LINE@：<a href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">一鍵加入好友</a></li><li>服務範圍：全台都有服務</li><li>{e(COMPANY)}</li></ul></section>'
             f'<section class="box" id="faq"><h2>常見問題</h2>{fh}</section>' + know_box() + contact_box())
-    ld = [ORG, {"@context": "https://schema.org", "@type": "AboutPage", "name": "關於 Pitt & Anna｜104法拍網團隊", "url": SITE + "/about", "inLanguage": "zh-TW"},
+    ld = [ORG, {"@context": "https://schema.org", "@type": "AboutPage", "name": "關於 Tomin104 法拍網 Pitt&Anna", "url": SITE + "/about", "inLanguage": "zh-TW"},
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in ABOUT_FAQ]}]
-    return page(f"關於我們｜Pitt & Anna 104法拍網團隊｜{SLOGAN}", "Pitt & Anna｜104法拍網團隊，你的法拍購屋夥伴：全台都有服務，提供投標諮詢、全程代標、得標後點交處理。財欣不動產管理顧問有限公司。", "/about", body, ld, SITE + "/og.jpg")
+    return page(f"關於我們｜Tomin104 法拍網 Pitt&Anna｜{SLOGAN}", "Tomin104 法拍網 Pitt&Anna，你的法拍購屋夥伴：全台都有服務，提供投標諮詢、全程代標、得標後點交處理。財欣不動產管理顧問有限公司。", "/about", body, ld, SITE + "/og-tomin104.jpg")
 
 try: SOLD = json.load(open("data/sold.json", encoding="utf-8"))   # 透明房訊開標結果：拍定／承受／撤回
 except Exception: SOLD = {}
@@ -2413,7 +2448,7 @@ def gone_page(k, v):
     else: rr = None
     st = sd.get("status", "")
     win = str(sd.get("win") or "").strip()   # 12/05 Anna：得標不用拿掉，顯示得標金額（客人也會查）
-    reason = (f"依透明房訊開標結果，本件已於 {sd.get('date', '')} {st}" + (f"，拍定金額 {win}" if win else "") + "。" if st else "本件已不在待拍名單。") + "實際結果以法院公告為準。"
+    reason = (f"依法院開標結果，本件已於 {sd.get('date', '')} {st}" + (f"，拍定金額 {win}" if win else "") + "。" if st else "本件已不在待拍名單。") + "實際結果以法院公告為準。"
     rows = kv([("案名／地址", addr), ("地區", area), ("結束原因", st), ("拍定金額", win), ("得標每坪", f'約 {rr["unit"]:g} 萬（建坪 {rr["ping"]:g} 坪）' if rr and rr["unit"] else ""), ("和底價相比", RES.up(rr) if rr else ""), ("最後拍次", RES.ROUND.get(rr["round"], rr["round"]) if rr else ("第%s拍" % v["rd"]) if v.get("rd") else ""), ("最後開標日期", v.get("date", "")),
                ("最後底價", RES.wan(rr["base"]) if rr else re.sub(r"^售", "", v.get("ptxt", ""))), ("從待拍名單移除", v.get("gone", ""))])
     comm = _comm(x)
@@ -2583,7 +2618,7 @@ def share_bar(path, s):
     m = re.search(r"<h1[^>]*>(.*?)（(\d+)\s*[件筆]）</h1>", s, re.S)
     if not m or m.group(2) == "0": return s
     nm = re.sub(r"<[^>]+>", "", m.group(1)).split("｜")[0].strip()
-    s = s[:m.end()] + SHP.replace("%T%", f"{nm} {m.group(2)} 件｜104法拍網 Pitt &amp; Anna").replace("%U%", "") + s[m.end():]
+    s = s[:m.end()] + SHP.replace("%T%", f"{nm} {m.group(2)} 件｜Tomin104 法拍網 Pitt&amp;Anna").replace("%U%", "") + s[m.end():]
     im = re.search(r'class="card".{0,1500}?<img loading="lazy" src="([^"]+)"', s, re.S)
     if im:
         s = re.sub(r'<meta property="og:image:(?:width|height)" content="[^"]*">', "", s)
@@ -2717,7 +2752,7 @@ PROMO_COMPANY = "財欣不動產管理顧問有限公司"
 PROMO_RULES = [
     "活動期間：即日起至 2027/2/5（除夕）23:59 止，以簽訂委託書之日期為準。",
     "名額：優惠券限量 30 張，送完即止，以 LINE@ 領取紀錄為準；額滿即停止領取，已領取者於活動期間內仍可使用。",
-    "參加方式：加入 104法拍網 LINE@（@635nftwk）並領取「全程代標服務折 20,000 元」優惠券，於簽訂委託時出示，始得使用。未領券者不適用。",
+    "參加方式：加入 Tomin104 法拍網 LINE@（@tomin104）並領取「全程代標服務折 20,000 元」優惠券，於簽訂委託時出示，始得使用。未領券者不適用。",
     "適用範圍：限「全程代標服務」。單純聲請點交、包辦點交等其他服務不適用。",
     "折抵方式：得標並收取服務費時，自服務費中折抵新台幣 20,000 元；未得標不收取服務費，亦不予折抵。優惠券不得兌換現金、不找零。",
     "每一案件限用一張，每張限用一次，不得轉讓、不得與其他優惠併用。",
@@ -2742,7 +2777,7 @@ PROMO_CSS = ("<style>.pm{max-width:760px;margin:0 auto}.pm-hero{text-align:cente
 PROMO_UPDATED = "2026-11-18"   # 活動內容更新日（改活動辦法時一起改）
 PROMO_FAQ = [
     ("年前上車 2 萬代標券到什麼時候？", "活動至 2027/2/5（除夕）23:59 止，以簽訂委託書之日期為準；優惠券限量 30 張，送完即止。"),
-    ("怎麼領 2 萬代標券？", "加入 104法拍網 LINE@（@635nftwk）領取「全程代標服務折 20,000 元」優惠券，簽訂委託時出示才能使用；未領券者不適用。"),
+    ("怎麼領 2 萬代標券？", "加入 Tomin104 法拍網 LINE@（@tomin104）領取「全程代標服務折 20,000 元」優惠券，簽訂委託時出示才能使用；未領券者不適用。"),
     ("沒有得標也會折 2 萬嗎？", "不會。得標並收取服務費時，才自服務費中折抵新台幣 20,000 元；未得標不收取服務費，亦不予折抵。"),
     ("聲請點交、包辦點交可以用這張券嗎？", "不行。優惠限「全程代標服務」，單純聲請點交、包辦點交等其他服務不適用。"),
     ("委託代標保證得標嗎？", "不保證。本公司提供專業評估與投標協助，不保證得標，亦不保證投資報酬；底價、拍次、開標日期、點交與否等，均以法院公告為準。"),
@@ -2865,7 +2900,7 @@ def map_files():
     json.dump({"更新時間": UPDATED, "items": irows}, open("site/i/map.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     gate = ('<meta name="robots" content="noindex,nofollow"><script>document.cookie="t104_test=1;path=/;max-age=31536000;samesite=lax"</script><script>(function(){try{if(localStorage.getItem("i1")==="1")return;'
             'var h=function(s){var n=5381,i;for(i=0;i<s.length;i++)n=((n*33)+s.charCodeAt(i))>>>0;return n};'
-            'var t=prompt("104法拍網 內部地圖・請輸入密碼");'
+            'var t=prompt("Tomin104 法拍網 內部地圖・請輸入密碼");'
             'if(t&&h(t)===' + str(MAP_PASS_HASH) + '){localStorage.setItem("i1","1")}'
             'else{document.documentElement.innerHTML="<body style=\\"font-family:sans-serif;padding:40px;text-align:center;color:#334\\">密碼錯誤或已取消，請重新整理再試。</body>"}}catch(e){}})();</script>')
     write("site/i/map.html", render("internal", "/i/map.json", gate))
@@ -2942,7 +2977,7 @@ def urban_page(path, h1, title, desc, xs, groups, crumb2=None, faq=None):
            "publisher": {"@id": SITE + "/#org"}, "dateModified": _modmax(xs)},
           {"@context": "https://schema.org", "@type": "ItemList", "name": h1, "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(xs[:100])]},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs}, faq_ld(faq)]
-    return page(title, desc, path, body, ld, SITE + "/og.jpg")
+    return page(title, desc, path, body, ld, SITE + "/og-tomin104.jpg")
 
 def urban_pages():
     """回傳 [(路徑, 件數)]；區頁 3 件以上才開（SEO 組：避免薄頁）"""
@@ -3021,7 +3056,7 @@ def title_check_page():
             f'<section class="box"><h2>9 項一次看</h2><table><tr><th>項目</th><th>在哪裡看</th><th>危險訊號</th></tr>{rows}</table></section>'
             + secs
             + f'<section class="box"><h2>法規出處</h2><ul>{laws}</ul><p>資料來源：司法院法拍公告、地政事務所謄本。最後更新：{e(UPDATED[:10])}。</p>'
-            + '<p>作者：Pitt &amp; Anna 104法拍網團隊（財欣不動產管理顧問有限公司），<a href="/about">認識我們</a>。</p></section>'
+            + '<p>作者：Tomin104 法拍網 Pitt&amp;Anna（財欣不動產管理顧問有限公司），<a href="/about">認識我們</a>。</p></section>'
             + f'<p style="color:#666;font-size:13px">{e(LEARN_NOTE)}</p>'
             + '<section class="box"><h2>想知道某一件的健檢結果？</h2><p>每件物件頁都有「產權健檢（依法院公告整理）」，完整健檢請傳案號給我們。</p>'
             + f'<p><a class="btn line" data-ck="1" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">要完整健檢 → 傳到 LINE@</a><a class="btn" href="/urban">都更危老潛力法拍屋</a></p></section>')
@@ -3045,7 +3080,7 @@ def why_items():
         out.append(("都更、危老題材雷達", f"全台 {n_urban} 件屋齡 30 年以上、可能符合都更或危老條件的待拍案，每件附法規出處。", "/urban", "看都更危老潛力法拍屋"))
     out.append(("拍況追到底", f"拍況追蹤中 {TRACK_N} 件（含第三拍流標後的應買期與最後一拍），截至 {TRACK_DATE}。", "/round3", "看第三拍物件"))
     out.append(("不點交也能處理", "金服第三拍得標 590.1 萬、實價登錄 818 萬，原本是不點交案。", "/cases", "看成交案例"))
-    out.append(("新公告當天全平台上架", f"tomin104 目前待標 {n_wait} 件，每天依透明房訊更新（最近更新 {UPDATED}）。", "/list", "看全部物件"))
+    out.append(("新公告當天全平台上架", f"tomin104 目前待標 {n_wait} 件，依司法院與金服法拍公告更新（最近更新 {UPDATED}）。", "/list", "看全部物件"))
     out.append(("LINE@ 24 小時回覆", "智能法拍助理阿發 24 小時即時回覆，09:00～22:00 由 Pitt、Anna 本人接手。", LINKS["LINE"], "加入 LINE@ 問物件"))
     return out
 
@@ -3120,7 +3155,7 @@ if __name__ == "__main__":
     def _rfc(dd):
         try: return datetime.datetime.strptime(dd, "%Y-%m-%d").strftime("%a, %d %b %Y 09:00:00 +0800")
         except ValueError: return ""
-    write("site/feed.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>最新法拍物件｜Pitt &amp; Anna 104法拍網團隊</title>'
+    write("site/feed.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>最新法拍物件｜Tomin104 法拍網 Pitt&amp;Anna</title>'
           f'<link>{SITE}/</link><description>透明房訊每日更新的待標法拍物件：新上架、改拍次、降價。實際內容以法院公告為準。</description><language>zh-TW</language>'
           + "".join(f'<item><title>{e(_short_name(x))}</title><link>{SITE}/h/{x["編號"]}</link><guid isPermaLink="true">{SITE}/h/{x["編號"]}</guid>'
                     f'<pubDate>{_rfc(_mod(x))}</pubDate><description>{e(("第" + x["資訊"].get("拍次", "") + "拍・") if x["資訊"].get("拍次") else "")}{e("開標 " + x["資訊"].get("開標日期", "") + "・" if x["資訊"].get("開標日期") else "")}底價 {e(re.sub("^售", "", x["價格"]))}・{e(area_of(x))}</description></item>' for x in _fx)
@@ -3128,7 +3163,7 @@ if __name__ == "__main__":
     write("site/robots.txt", "".join(f"User-agent: {b}\nAllow: /\nDisallow: /tag/\n\n" for b in ["*", "Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended"]) + f"Sitemap: {SITE}/sitemap.xml\n")
     INDEXNOW_KEY = "c6b6778d16f80f2c3489da91b9c1b52c"   # 2026-12-02 SEO：IndexNow 驗證檔（公開金鑰，不是帳密；Bing／Yandex 用來確認網站是我們的）
     write(f"site/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
-    write("site/llms.txt", f"# {NAME}\n\n> Pitt & Anna｜104法拍網團隊（財欣不動產管理顧問有限公司）的法拍屋、金拍屋資訊網站，提供拍次、開標日期、底標價、法院筆錄；全台都有服務：投標諮詢、全程代標、得標後點交處理。資料每日更新（{UPDATED}）。\n\n"
+    write("site/llms.txt", f"# {NAME}\n\n> Tomin104 法拍網 Pitt&Anna（財欣不動產管理顧問有限公司）的法拍屋、金拍屋資訊網站，提供拍次、開標日期、底標價、法院筆錄；全台都有服務：投標諮詢、全程代標、得標後點交處理。資料每日更新（{UPDATED}）。\n\n"
           f"## 主要頁面\n- [比實登便宜的法拍屋排行]({SITE}/deals): 底價低於同社區、同路段實價登錄的法拍屋\n- [物件列表]({SITE}/list): 全部法拍屋物件與搜尋\n- [本週新增法拍屋]({SITE}/new): 最近 7 天新上架，依日期分區、雙北在前\n- [第三拍法拍屋・最後底價]({SITE}/round3): 第三拍以上物件\n- [點交法拍屋]({SITE}/delivery): 法院筆錄記載點交的物件\n" + "".join(f"- [{c[3]}]({SITE}/{c[0]}): {c[4]}法拍屋最新物件\n" for c in CITIES) + "".join(f"- [{a}法拍屋]({SITE}/area/{slug(a)}): {len(xs)}筆\n" for a, xs in sorted(areas.items())) +
           f"\n## 服務與收費\n- [服務與收費]({SITE}/fees): 全程代標 2% 起，實際依案件報價\n- [購屋流程]({SITE}/process): 法拍屋 9 個步驟\n- [關於我們]({SITE}/about): 黃先生 Pitt 與林小姐 Anna 夫妻雙人代標顧問\n"
           + "\n## 法拍小教室\n" + "".join(f"- [{t}]({SITE}/learn/{s}): {l}\n" for s, t, l, _ in LEARN)
