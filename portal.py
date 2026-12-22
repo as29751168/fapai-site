@@ -248,8 +248,10 @@ def sub_box():
 def home_v3(items_n, land_n, share_n, sold_n):
     """首頁接客版預覽（/v3，noindex）：①代標首屏 ②五個入口 ③誰幫你・收費・案例 ④精選 3 件 ⑤訂閱 ⑥開始諮詢（回電表單）；開標資料收進各自頁面"""
     try:
-        pool = [x for x in deal_items() if live_photos(photos(x))]   # 12/23：deal_items 已排除開標前 2 天內（有效廣告期）、離島、差不到 50 萬的
-        pool += [x for x in ITEMS if x not in pool and is_ying(x) and live_photos(photos(x))]
+        try: _use = json.load(open("../fapai-site-build-tools/court_data/use_check.json", encoding="utf-8"))
+        except Exception: _use = {}
+        # 12/23：deal_items 已排除開標前 2 天內（有效廣告期）、離島、差不到 50 萬的；首頁精選只挑公告正本查得到「住宅／住家」用途的（遠雄國都是一般事務所）
+        pool = [x for x in deal_items() if live_photos(photos(x)) and (_use.get(x["編號"]) or {}).get("res")]
         pool.sort(key=lambda x: -(deal_of(x) or 0)); feat, seen_c = [], set()
         for x in pool:
             c = area_of(x)[:3]
@@ -263,9 +265,11 @@ def home_v3(items_n, land_n, share_n, sold_n):
             ("找投資物件", "看底價比實價登錄便宜的物件", "/list?k=1", "n3"), ("查土地或持分", f"法拍土地 {land_n:,} 筆、持分 {share_n:,} 筆", "/land", "n4"), ("先學法拍", "點交、保證金、流程一次看懂", "/learn", "n5")]
     css = ("<style>.v3h{background:#16303f;color:#fff;border-radius:18px;padding:22px 18px;margin:6px 0 16px}.v3h h1{font-size:clamp(1.45rem,5.4vw,2.2rem);line-height:1.3;margin:0 0 10px;color:#fff}"
            ".v3h p{margin:0 0 14px;line-height:1.7;color:#dbe7ee}.v3h .co{font-size:13px;color:#a9c0cc;margin:10px 0 0}.v3h .bt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}"
-           ".v3h .btn{margin:0;font-size:17px;font-weight:800;padding:13px 18px;border-radius:12px}.v3h .lbh{color:#a9c0cc;flex-basis:100%}.v3h .sec{background:transparent;border:2px solid #fff;color:#fff}"
+           ".v3h .btn{margin:0;font-size:17px;font-weight:800;padding:13px 16px;border-radius:12px;flex:1 1 140px;text-align:center}.v3h .lbh{display:none}.v3h .sec{background:#e8742a;border:0;color:#fff}.v3h .co2{margin:10px 0 0}.v3h .co2 a{color:#fff;font-weight:700}"
+           "@media(max-width:480px){.v3h{padding:16px 14px;margin-top:0}.v3h h1{font-size:1.35rem}.v3h p{margin:0 0 10px}}"
            ".need{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 18px}.need a{display:block;border:1px solid #d9e6df;border-radius:14px;padding:14px;background:#fff;text-decoration:none;color:#1d3b53}"
            ".need a b{display:block;font-size:17px;margin:0 0 4px}.need a span{font-size:13.5px;color:#5b6875}.need a.n1{background:#fff4ea;border-color:#e8742a}.need a.n1 b{color:#c4561a}"
+           ".team .ph{float:left;width:56px;height:56px;border-radius:50%;background:#dfe8e3;color:#2f5d50;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 10px 0 0}"
            ".team{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.team div{background:#f7f9f8;border-radius:12px;padding:12px}.team b{font-size:16px}"
            ".fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.fcw .fcb{display:block;text-align:center;margin:8px 0 0;font-weight:800}.fcw .lbh{display:none}"
            ".sbf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.sbf select{font-size:16px;padding:11px;border:1px solid #b9c9c0;border-radius:10px}.sbf .btn{margin:0;text-align:center;font-weight:800}"
@@ -273,21 +277,21 @@ def home_v3(items_n, land_n, share_n, sold_n):
            ".st3 li{counter-increment:s;padding:6px 0 6px 36px;position:relative;line-height:1.6}.st3 li:before{content:counter(s);position:absolute;left:0;top:5px;width:26px;height:26px;border-radius:50%;background:#2f5d50;color:#fff;text-align:center;line-height:26px;font-weight:800}"
            + CB_CSS + "</style>")
     body = (css + '<section class="v3h"><h1>法拍屋代標｜Pitt &amp; Anna 幫你查風險、算總成本</h1>'
-            '<p>從看懂法院公告、查產權與點交、算清總成本、投標，到得標後點交、過戶，我們一路陪你。</p><div class="bt">'
-            + line_btn("傳案名，請我們評估", ask_msg, "v3hero", cls="btn line", hint="按下會複製訊息，加好友後貼上案名送出")
-            + f'<a class="btn sec" href="#need">我還沒找到物件</a></div><p class="co">{e(COMPANY)}｜統一編號 22857204｜不動產經紀業</p></section>'
+            '<p>看公告、查點交、算總成本、投標到交屋過戶，一路陪你。</p><div class="bt">'
+            + line_btn("傳案名，請幫我看", ask_msg, "v3hero", cls="btn line", hint=" ")
+            + f'<a class="btn sec" href="#cb">請 Anna 回電</a></div><p class="co2"><a href="#need">我還沒找到物件 →</a></p><p class="co">{e(COMPANY)}｜統一編號 22857204｜不動產經紀業</p></section>'
             '<h2 id="need" style="font-size:1.2rem;margin:0 0 10px">你現在是哪一種？</h2><div class="need">'
             + "".join(f'<a class="{c}" href="{u}"><b>{e(t)}</b><span>{e(s)}</span></a>' for t, s, u, c in need) + '</div>'
             '<section class="box"><h2>誰幫你看、怎麼收費</h2><div class="team">'
-            '<div><b>黃先生 Pitt</b><br>產權、現場與投標<br><a href="tel:0918313888">0918-313-888</a></div>'
-            '<div><b>林小姐 Anna</b><br>委託說明、得標後點交協助<br><a href="tel:0986678928">0986-678-928</a></div>'
+            '<div><span class="ph" aria-label="Pitt 照片（待補）">P</span><b>黃先生 Pitt</b><br>產權、現場與投標<br><a href="tel:0918313888">0918-313-888</a></div>'
+            '<div><span class="ph" aria-label="Anna 照片（待補）">A</span><b>林小姐 Anna</b><br>委託說明、得標後點交協助<br><a href="tel:0986678928">0986-678-928</a></div>'
             f'<div><b>代標服務費</b><br>2% 起，實際依案件報價<br><a href="/fee">看代標收費與流程</a></div></div>'
             '<h3 style="margin:16px 0 6px">真實案例：樹林一間</h3><p style="margin:0 0 6px;line-height:1.7">金融資產服務公司拍賣（金服案）第三拍，得標 590.1 萬元，15.33 坪（約每坪 38.5 萬元）；查封筆錄記載拍賣後不點交。之後同戶實價登錄 818 萬元（這是成交價，不是獲利）。</p>'
             '<p style="margin:0;font-size:13px;color:#5b6875">每件法拍屋條件不同，過去成交不代表未來結果。<a href="/cases">看我們怎麼處理這一案</a></p></section>'
             f'<section class="box"><h2>本週精選 3 件</h2><div class="fgrid">{fc}</div><p style="text-align:center;margin:12px 0 0"><a class="btn" href="/list">看全部 {items_n:,} 件法拍物件</a></p></section>'
             + sub_box()
             + '<section class="box" id="ask"><h2>開始諮詢：三步</h2><ol class="st3"><li>傳案名或地址給我們</li><li>我們先看法院公告，把要查的風險說清楚</li><li>想委託，再談查證範圍與費用</li></ol><div class="bt" style="display:flex;flex-wrap:wrap;gap:10px">'
-            + line_btn("用 LINE 傳案名", ask_msg, "v3ask", cls="btn line", hint="加好友後貼上送出") + '<a class="btn" href="tel:0986678928">打給 Anna</a></div>' + callback_form() + '</section>'
+            + line_btn("用 LINE 傳案名", ask_msg, "v3ask", cls="btn line", hint="加好友後貼上送出") + '<a class="btn" href="tel:0986678928">打給 Anna</a></div>' + '<div id="cb"></div>' + callback_form() + '</section>'
             + f'<section class="box"><h2>開標資料</h2><div class="dl"><a href="/schedule">投標總表</a><a href="/sold">開標結果・近期拍定</a><a href="/stopped">提前停拍</a><a href="/daily">每日新增</a><a href="/search">綜合查詢</a><a href="/map">地圖找法拍屋</a><a href="/results">附近得標價</a></div></section>'
             + CB_JS + AB_JS)
     h = page(f"法拍屋代標｜Pitt & Anna 幫你查風險、算總成本｜{NAME}", f"法拍屋代標找 Pitt & Anna：傳案名先幫你看法院公告、點交與總成本，代標服務費 2% 起、實際依案件報價。{COMPANY}。", "/v3", body, [ORG])

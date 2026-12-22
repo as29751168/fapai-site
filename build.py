@@ -933,7 +933,11 @@ CTA_BACK_CSS = ("main>.goback{display:none}"
                 "body .cta .bk{background:#fff;color:var(--navy);border:2px solid var(--navy)}"
                 "@media(max-width:420px){body .cta a,body .cta button{font-size:15px}body .cta .sh,body .cta .bk{flex:0 0 56px}}")
 
-def page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre="", fab=True, image_alt=None):
+GEN_MSG = "我想了解法拍屋代標，請幫我看公告和點交條件。"
+def page(*a, **k):
+    """12/23 GPT 第三輪：預填連結建站時就寫進 HTML（搜尋引擎、LINE 內建瀏覽器、JS 沒跑都一樣），JS 只當備援"""
+    return _page(*a, **k).replace('href="https://lin.ee/Y2bGSIB"', 'href="' + OA_URL + urllib.parse.quote(GEN_MSG) + '"')
+def _page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre="", fab=True, image_alt=None):
     url = SITE + path
     ld = "".join(f'<script type="application/ld+json">{jd(o)}</script>' for o in (jsonld or []))
     wh = ((1200, 630) if image == SITE + "/og-tomin104.jpg" else og_dims(image)) if image else None
@@ -1587,7 +1591,7 @@ def loc_box(x):
 OA_URL = "https://line.me/R/oaMessage/%40635nftwk/?"
 def line_btn(label, msg, src, cls="btn line", hint=None):
     """LINE@ 按鈕：A 版連 lin.ee 並把訊息複製起來＋顯示提示；B 版（?v=b）直接開 LINE 對話預填 msg"""
-    return (f'<a data-src="{e(src)}" class="{cls} lb" href="{e(LINKS["LINE"])}" data-b="{e(OA_URL + urllib.parse.quote(msg))}" data-msg="{e(msg)}" target="_blank" rel="noopener">{e(label)}</a>'
+    return (f'<a data-src="{e(src)}" class="{cls} lb" href="{e(OA_URL + urllib.parse.quote(msg))}" data-b="{e(OA_URL + urllib.parse.quote(msg))}" data-msg="{e(msg)}" target="_blank" rel="noopener">{e(label)}</a>'
             f'<small class="lbh">{e(hint or ("加好友後傳「" + msg.splitlines()[0] + "」"))}</small>')
 COPY_HINT = "按下會複製案名，加好友後貼上送出"
 AB_CSS = ("<style>.lbh{display:block;font-size:12.5px;color:#5b6875;margin:6px 0 0}.ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#f1faf4;border:1px solid #cfe9d8;border-radius:12px;padding:12px 14px;margin:12px 0}"
@@ -1941,7 +1945,7 @@ def detail_page(x):
     share_name = f"{comm}法拍屋｜{_sa}" if comm else f"{_sa}法拍屋"
     ask = f'我想問這間：{share_name}' + chr(10) + f'{SITE}/h/{x["編號"]}'
     oa = "https://line.me/R/oaMessage/%40635nftwk/?" + urllib.parse.quote(ask)
-    cta = (f'<div class="cta dcta"><span class="who"><img src="/home/assets/pitt_anna.webp" alt="" width="36" height="36"><span><b>Pitt &amp; Anna</b><small>財欣不動產</small></span></span><a class="l lb" id="ask" href="{e(LINKS["LINE"])}" data-b="{e(OA_URL + urllib.parse.quote("我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"]))}" data-msg="{e("我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"])}" target="_blank" rel="noopener">請幫我看這案</a><a class="t" href="tel:0986678928">打給 Anna</a></div>'
+    cta = (f'<div class="cta dcta"><span class="who"><img src="/home/assets/pitt_anna.webp" alt="" width="36" height="36"><span><b>Pitt &amp; Anna</b><small>財欣不動產</small></span></span><a class="l lb" id="ask" href="{e(OA_URL + urllib.parse.quote("我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"]))}" data-b="{e(OA_URL + urllib.parse.quote("我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"]))}" data-msg="{e("我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"])}" target="_blank" rel="noopener">請幫我看這案</a><a class="t" href="tel:0986678928">打給 Anna</a></div>'
            f'<script>document.getElementById("ask").onclick=function(){{var t={jd(ask)},s="";try{{s=sessionStorage.getItem("tm_src")||""}}catch(e){{}};if(s)t+=" （來源:"+s+"）";try{{navigator.clipboard.writeText(t)}}catch(e){{}}var m=document.createElement("div");m.className="toast";m.textContent="已複製這間的資料，加好友後貼上送出就好";document.body.appendChild(m);setTimeout(function(){{m.remove()}},4000)}};'
            # 2026-11-27 Anna「這個怎麼不能分享」：手機叫出系統分享（LINE、FB、Messenger…），電腦就複製；內容照 Anna 給的格式＝第一行案名、第二行網址
            f'var ST={jd("我發現這個物件，想跟你分享" + chr(10) + share_name + chr(10) + SITE + "/h/" + x["編號"])},SU={jd(SITE + "/h/" + x["編號"])};'
@@ -1952,7 +1956,8 @@ def detail_page(x):
            'm.onclick=function(ev){var k=ev.target.dataset&&ev.target.dataset.k;if(ev.target===m||k==="x")m.hidden=true;if(k==="copy"){try{navigator.clipboard.writeText(ST);ev.target.textContent="已複製"}catch(e){prompt("複製這段文字",ST)}}};document.body.appendChild(m)}'
            ''   # 12/05：分享改放照片上與上方固定列（學 591），右下浮動鈕拿掉
            '[].forEach.call(document.querySelectorAll("#share,[data-share]"),function(b){b.onclick=SH});</script>')
-    return page(full_title, desc, f'/h/{x["編號"]}', body + team3_box() + cta, ld, og_pick(ph), "<style>footer{padding-bottom:90px}" + CTA_BACK_CSS + "</style>", "", False, f'{x["地址"]} 法拍屋實拍照片')
+    _hq = OA_URL + urllib.parse.quote("我想了解【" + _short_name(x) + "】，請幫我看公告和點交條件。" + chr(10) + SITE + "/h/" + x["編號"])
+    return (page(full_title, desc, f'/h/{x["編號"]}', body + team3_box() + cta, ld, og_pick(ph), "<style>footer{padding-bottom:90px}" + CTA_BACK_CSS + "</style>", "", False, f'{x["地址"]} 法拍屋實拍照片')).replace('id="hlq" href="' + OA_URL + urllib.parse.quote(GEN_MSG) + '"', 'id="hlq" href="' + e(_hq) + '"').replace('>傳案名問我們</a>', '>問這案</a>', 1)
 
 FAQ = [
     ("什麼是法拍屋的「點交」與「不點交」？", "點交是指拍定後，由法院協助將房屋點交給得標人；不點交則需得標人自行處理占用問題。各物件是否點交，請見該物件的「法院筆錄」與執行公告。"),
