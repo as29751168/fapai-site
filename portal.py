@@ -225,10 +225,11 @@ def callback_form(case=""):
             '<label>方便聯絡時段<select name="when"><option>都可以</option><option>上午</option><option>下午</option><option>晚上</option></select></label>'
             '<input name="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">'
             '<button type="submit">送出，請 Anna 回電</button><p class="cbm" role="status"></p>'
+            f'<p class="cbt">{e(COMPANY)}｜不動產經紀業｜代標服務費 2% 起，實際依案件報價</p>'
             '<small>只用來回電談這個案子，不會給其他人。先傳案名，我們先看公告、把待查的風險說清楚；想委託，再確認查證範圍與費用。</small></form>')
 CB_CSS = (".cbf{background:#fff;border:1px solid #d9e6df;border-radius:14px;padding:16px;margin:14px 0;display:grid;gap:10px}.cbf h3{margin:0;font-size:18px;color:#1d3b53}"
           ".cbf label{display:grid;gap:4px;font-size:14px;color:#33424f}.cbf input,.cbf select{font-size:17px;padding:11px;border:1px solid #b9c9c0;border-radius:10px;min-width:0}"
-          ".cbf button{font-size:17px;font-weight:800;padding:13px;border:0;border-radius:12px;background:#e8742a;color:#fff;cursor:pointer}.cbf small{color:#5b6875;font-size:12.5px}.cbm{margin:0;font-weight:700}")
+          ".cbf button{font-size:17px;font-weight:800;padding:13px;border:0;border-radius:12px;background:#e8742a;color:#fff;cursor:pointer}.cbf small{color:#5b6875;font-size:12.5px}.cbm{margin:0;font-weight:700}.cbt{margin:0;font-size:13px;color:#1d3b53;background:#f1faf4;border-radius:8px;padding:6px 10px}")
 CB_JS = ('<script>document.querySelectorAll("form.cbf").forEach(function(f){f.addEventListener("submit",function(ev){ev.preventDefault();var m=f.querySelector(".cbm"),b=f.querySelector("button");'
          'var d={case:f.case.value,tel:f.tel.value,when:f.when.value,hp:f.hp.value,page:location.pathname};b.disabled=true;m.textContent="送出中…";'
          'fetch(f.dataset.u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){'
@@ -247,7 +248,8 @@ def sub_box():
 def home_v3(items_n, land_n, share_n, sold_n):
     """首頁接客版預覽（/v3，noindex）：①代標首屏 ②五個入口 ③誰幫你・收費・案例 ④精選 3 件 ⑤訂閱 ⑥開始諮詢（回電表單）；開標資料收進各自頁面"""
     try:
-        pool = [x for x in ITEMS if ("待標" in x.get("狀態", "") or is_ying(x)) and live_photos(photos(x))]
+        pool = [x for x in deal_items() if live_photos(photos(x))]   # 12/23：deal_items 已排除開標前 2 天內（有效廣告期）、離島、差不到 50 萬的
+        pool += [x for x in ITEMS if x not in pool and is_ying(x) and live_photos(photos(x))]
         pool.sort(key=lambda x: -(deal_of(x) or 0)); feat, seen_c = [], set()
         for x in pool:
             c = area_of(x)[:3]
@@ -255,8 +257,8 @@ def home_v3(items_n, land_n, share_n, sold_n):
             feat.append(x); seen_c.add(c)
             if len(feat) == 3: break
     except Exception: feat = []
-    fc = "".join(f'<div class="fcw">{card(x)}' + line_btn(hook_of(x), _short_name(x) + chr(10) + hook_of(x) + chr(10) + SITE + "/h/" + x["編號"], "v3feat", cls="btn line fcb", hint=" ") + "</div>" for x in feat)
-    ask_msg = "我想請你們評估這間法拍屋：" + chr(10) + "（貼上案名、地址或網址）"
+    fc = "".join(f'<div class="fcw">{card(x)}' + line_btn(hook_of(x), "我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"], "v3feat", cls="btn line fcb", hint=" ") + "</div>" for x in feat)
+    ask_msg = "我想了解法拍屋代標，請幫我看這間的公告和點交條件：" + chr(10) + "（貼上案名、地址或網址）"
     need = [("我有案子，想問代標", "已經看中一間，直接請我們看公告與風險", "#ask", "n1"), ("找自住法拍屋", "先選地區，只看點交的住家", "/list?j=點交", "n2"),
             ("找投資物件", "看底價比實價登錄便宜的物件", "/list?k=1", "n3"), ("查土地或持分", f"法拍土地 {land_n:,} 筆、持分 {share_n:,} 筆", "/land", "n4"), ("先學法拍", "點交、保證金、流程一次看懂", "/learn", "n5")]
     css = ("<style>.v3h{background:#16303f;color:#fff;border-radius:18px;padding:22px 18px;margin:6px 0 16px}.v3h h1{font-size:clamp(1.45rem,5.4vw,2.2rem);line-height:1.3;margin:0 0 10px;color:#fff}"
