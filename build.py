@@ -899,7 +899,7 @@ CLICK_JS = CLICK_JS + UX_JS + GEO_JS
 
 # 12/23 GPT 85 分清單第 1 項：不放通用 LINE@ 按鈕，全部帶案名＋問題、直接開 LINE 對話預填
 HLQ_JS = r'''<script>document.addEventListener("DOMContentLoaded",function(){var O="https://line.me/R/oaMessage/%40635nftwk/?";var h=document.querySelector("main h1"),d=/^\/h\//.test(location.pathname),n=h?h.textContent.replace(/｜\d+\/\d+(開標|應買截止)$/,"").trim():"";var m=d&&n?"我想了解【"+n+"】，請幫我看公告和點交條件。\n"+location.href.split("?")[0]:"我想了解法拍屋代標，請幫我看公告和點交條件。";document.querySelectorAll("a[href*=\"lin.ee/Y2bGSIB\"]:not(.lb)").forEach(function(a){a.href=O+encodeURIComponent(m);if(a.id=="hlq"&&d)a.textContent="問這案"})})</script>'''
-FAB = ('<div class="cta"><a class="l" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a class="t" href="tel:0918313888">打電話</a></div>')   # 2026-12-04 Anna：統一底部按鈕，不再用會蓋內文的浮動按鈕
+FAB = ('<div class="cta"><a class="l" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">傳案名問我們</a><a class="t" href="tel:0986678928">打給 Anna</a></div>')   # 12/23 GPT 第三輪：不放通用「LINE@ 問物件」   # 2026-12-04 Anna：統一底部按鈕，不再用會蓋內文的浮動按鈕
 
 def contact_box():
     btn = "".join(f'<a class="btn{" line" if k=="LINE" else ""}" href="{e(v)}" target="_blank" rel="noopener">{e(k)}</a>' for k, v in LINKS.items())
