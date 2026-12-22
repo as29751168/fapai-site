@@ -182,3 +182,22 @@ def home_b():
     h = h.replace('<div class="grid" id="g">', '<div class="hbmap"><iframe src="/map" title="法拍地圖" loading="lazy"></iframe></div><div class="grid" id="g">', 1)
     h = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex,follow">', h, count=1)
     return h.replace("</body>", HB_JS + "</body>", 1)
+
+# 12/23 營運總管：/b 整頁 1.7MB 太大 → 第一屏只放 30 件，其餘放 /b-rest.html，頁面載入後再抓，抓完才啟動篩選（篩選、記憶位置照常）
+B_LAZY_JS = ("\n};(function(){function go(){try{window.L2GO()}catch(e){}}fetch('/b-rest').then(function(r){return r.text()}).then(function(t){var g=document.getElementById('g'),n0=g.children.length;g.insertAdjacentHTML('beforeend',t);"
+             "var K='fav104',fav=[];try{fav=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}[].slice.call(g.children,n0).forEach(function(c){c.classList.add('in');var cv=c.querySelector('.cv');if(!cv)return;var id=c.getAttribute('href').split('/').pop().replace('.html','');"
+             "var b=document.createElement('button');b.type='button';b.className='fv';b.setAttribute('aria-label','收藏');var on=fav.indexOf(id)>-1;c.classList.toggle('isfav',on);b.textContent=on?'♥':'♡';if(on)b.classList.add('on');"
+             "b.onclick=function(e){e.preventDefault();e.stopPropagation();var a=[];try{a=JSON.parse(localStorage.getItem(K)||'[]')}catch(x){}var i=a.indexOf(id);if(i>-1)a.splice(i,1);else a.push(id);try{localStorage.setItem(K,JSON.stringify(a))}catch(x){}var o=i<0;c.classList.toggle('isfav',o);b.textContent=o?'♥':'♡';b.classList.toggle('on',o)};cv.appendChild(b)})})"
+             ".catch(function(){}).then(go)})();</script>")
+def b_split(h):
+    """回傳 (/b 頁, /b-rest.html 內容)"""
+    J = "".join(card(x, big=True) for x in sorted(ITEMS, key=lambda x: not has_cover(x)))
+    first = "".join(card(x, big=True) for x in sorted(ITEMS, key=lambda x: not has_cover(x))[:30])
+    if J not in h: return h, ""
+    rest = J[len(first):]
+    h = h.replace(J, first, 1)
+    a = "<script>(function(){var d=document,$=function(i){return d.getElementById(i)},g=$('g');if(!g)return;"
+    if a not in h: return h, ""
+    i = h.index(a); j = h.index("\n})();</script>", i)
+    h = h[:i] + "<script>window.L2GO=function(){var d=document,$=function(i){return d.getElementById(i)},g=$('g');if(!g)return;" + h[i + len(a):j] + B_LAZY_JS + h[j + len("\n})();</script>"):]
+    return h, rest
