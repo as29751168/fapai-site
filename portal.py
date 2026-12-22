@@ -289,6 +289,6 @@ def home_v3(items_n, land_n, share_n, sold_n):
             + '<section class="box" id="ask"><h2>開始諮詢：三步</h2><ol class="st3"><li>傳案名或地址給我們</li><li>我們先看法院公告，把要查的風險說清楚</li><li>想委託，再談查證範圍與費用</li></ol><div class="bt" style="display:flex;flex-wrap:wrap;gap:10px">'
             + line_btn("用 LINE 傳案名", ask_msg, "v3ask", cls="btn line", hint="加好友後貼上送出") + '<a class="btn" href="tel:0986678928">打給 Anna</a></div>' + callback_form() + '</section>'
             + f'<section class="box"><h2>開標資料</h2><div class="dl"><a href="/schedule">投標總表</a><a href="/sold">開標結果・近期拍定</a><a href="/stopped">提前停拍</a><a href="/daily">每日新增</a><a href="/search">綜合查詢</a><a href="/map">地圖找法拍屋</a><a href="/results">附近得標價</a></div></section>'
-            + CB_JS)
+            + CB_JS + AB_JS)
     h = page(f"法拍屋代標｜Pitt & Anna 幫你查風險、算總成本｜{NAME}", f"法拍屋代標找 Pitt & Anna：傳案名先幫你看法院公告、點交與總成本，代標服務費 2% 起、實際依案件報價。{COMPANY}。", "/v3", body, [ORG])
     return h.replace('content="index,follow,max-image-preview:large,max-snippet:-1"', 'content="noindex,follow"')

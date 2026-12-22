@@ -1593,9 +1593,9 @@ COPY_HINT = "按下會複製案名，加好友後貼上送出"
 AB_CSS = ("<style>.lbh{display:block;font-size:12.5px;color:#5b6875;margin:6px 0 0}.ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#f1faf4;border:1px solid #cfe9d8;border-radius:12px;padding:12px 14px;margin:12px 0}"
           ".ask .t{flex:1 1 180px;font-weight:700;color:#1d3b53;font-size:15px;line-height:1.5}.ask .btn{margin:0;padding:8px 16px;border-radius:999px;font-weight:700}.ask .lbh{flex:1 0 100%;margin:0}"
           ".rpb .big{font-size:20px;font-weight:800;color:#b3261e;margin:2px 0 6px}.subp{margin:4px 0 14px}.subp .btn{border-radius:999px;font-weight:700}</style>")
-AB_JS = ('<script>(function(){var B=!/[?&]v=a/.test(location.search);try{if(B)sessionStorage.setItem("abv","b");else if(sessionStorage.getItem("abv")=="b")B=true}catch(e){}'
+AB_JS = ('<script>document.addEventListener("DOMContentLoaded",function(){var B=!/[?&]v=a/.test(location.search);try{if(B)sessionStorage.setItem("abv","b");else if(sessionStorage.getItem("abv")=="b")B=true}catch(e){}'
          'document.querySelectorAll("a.lb").forEach(function(a){if(B){a.href=a.dataset.b;var n=a.nextElementSibling;if(n&&n.classList.contains("lbh"))n.remove()}'
-         'else a.addEventListener("click",function(){try{navigator.clipboard.writeText(a.dataset.msg)}catch(e){}})})})()</script>')
+         'else a.addEventListener("click",function(){try{navigator.clipboard.writeText(a.dataset.msg)}catch(e){}})})})</script>')
 def _short_name(x):
     addr = (x.get("資訊") or {}).get("完整地址") or x["地址"]
     sa = re.sub(r"^..[縣市](?=..?[市區鄉鎮])", "", addr); comm = community_of(x)
