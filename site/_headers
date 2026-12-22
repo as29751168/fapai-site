@@ -2,3 +2,7 @@
   X-Robots-Tag: noindex
 /i/*
   X-Robots-Tag: noindex
+/b-rest.html
+  X-Robots-Tag: noindex
+/b-rest
+  X-Robots-Tag: noindex

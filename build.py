@@ -284,6 +284,11 @@ def is_ying(x):
 def ying_end(x): return f'應買截止 {x["資訊"]["應買截止"]}'
 OPEN_ST = ("待標", "公告應買")
 YING = "公告應買｜先買先贏"
+# 2026-12-23 Anna「是否被應買走你也要寫程式追蹤，像巧克力已經被買走」：ying_track.py 每天比對司法院／金服應買公告，公告已下架的標出來（結果以法院公告為準）
+try: YT = json.load(open("data/ying_track.json", encoding="utf-8"))
+except Exception: YT = {}
+def ying_gone(x): return YT.get(x.get("編號"), {}).get("狀態") in ("應買公告已下架", "應買已結束（金服）")
+def ying_tag(x): return "應買公告已下架" if ying_gone(x) else YING
 # 照片載入失敗時自動換下一張，全部失敗就換成「照片請洽業務」（2026-11-18 Anna：卡片不可出現問號破圖）
 IMG_FB = ("var a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join('|')}"
           "else{this.onerror=null;var d=document.createElement('div');d.className='noimg';d.textContent='實拍照整理中';this.replaceWith(d)}")
@@ -979,7 +984,7 @@ def card(x, big=False):
     inf = x.get("資訊", {})
     r = round_of(x)
     dv = deliver_of(x)
-    badge = f'<span class="rd2">{e("｜".join(filter(None, [YING if is_ying(x) else ("第%d拍" % r) if r else "拍次洽詢", dv])))}</span>'
+    badge = f'<span class="rd2">{e("｜".join(filter(None, [ying_tag(x) if is_ying(x) else ("第%d拍" % r) if r else "拍次洽詢", dv])))}</span>'
     ph = [u for u in live_photos(ph) if u not in NOT_REAL]   # 2026-11-28 Anna 截圖：透明房訊刪圖的案不要出現灰框「照片請洽業務」
     img = f'<img loading="lazy" decoding="async" src="{e(cover_src(ph[0]))}" alt="{e(x["地址"])} 法拍屋照片"{img_fb(ph[:1] + ph)}>' if ph else NOIMG_CARD
     # 2026-12-02 Anna「照片畫面要放大、要有動態瀏覽」：全部物件頁的卡片照片可左右滑、會自動換下一張（最多 6 張，只用透明房訊照片）
@@ -1057,6 +1062,8 @@ def map_query(x):
     return m.group(1) if m else q
 
 def countdown(x):
+    if is_ying(x) and ying_gone(x):
+        return '<p class="cd"><b>法院應買公告已下架</b>　可能已有人應買或撤回，實際結果以法院公告為準；想知道最新狀況請傳 LINE@ 問我們。</p>'
     if is_ying(x):
         return '<p class="cd"><b>公告應買・先買先贏</b>　' + e(ying_end(x)) + '（期限與條件依法院公告）</p>'
     od = _open_date(x)
@@ -2014,7 +2021,7 @@ def carousel(title, xs, href, cap=12, auto=False):
     for x in xs[:cap]:
         ph = photos(x); inf = x.get("資訊", {}); r = round_of(x); dv = deliver_of(x)
         img = f'<img loading="lazy" src="{e(ph[0])}" alt="{e(x["地址"])} 法拍屋照片"{img_fb(ph)}>' if ph else '<div class="noimg">實拍照整理中，歡迎 LINE@ 詢問</div>'
-        tag = "｜".join(filter(None, [YING if is_ying(x) else ("%d拍" % r) if r else "", dv]))
+        tag = "｜".join(filter(None, [ying_tag(x) if is_ying(x) else ("%d拍" % r) if r else "", dv]))
         top = "｜".join(filter(None, [ying_end(x) if is_ying(x) else inf.get("開標日期", ""), x.get("狀態", "")]))
         sub = "｜".join(filter(None, [x.get("類型", ""), inf.get("總登記坪數", "") or x.get("格局坪數", "")]))
         slides += (f'<a class="crs" href="/h/{e(x["編號"])}"><div class="crh">{e(top)}</div><div class="cri">{img}<span class="crtg">{e(tag)}</span></div>'
@@ -3266,7 +3273,9 @@ if __name__ == "__main__":
         if _n >= 3: urls.append((f"/budget/{_b}", 0.8))
     urls += landshare_pages()
     _sp, _sn, _sw = sold_page(); write("site/sold.html", _sp); urls.append(("/sold", 0.8)); print("近期拍定頁", _sn, "件，有得標價", _sw)
-    write("site/b.html", home_b())   # 首頁 B 版預覽（不收錄）
+    write("site/subscribe.html", subscribe_page()); urls.append(("/subscribe", 0.5)); write("site/terms.html", terms_page()); urls.append(("/terms", 0.3))
+    _bh, _br = b_split(home_b()); write("site/b.html", _bh)   # 首頁 B 版預覽（不收錄）
+    if _br: write("site/b-rest.html", _br)
     write("site/new.html", week_new_page()); urls.append(("/new", 0.8))
     write("site/round3.html", round3_page()); urls.append(("/round3", 0.8))
     urls += RES.pages(globals())
@@ -3289,7 +3298,7 @@ if __name__ == "__main__":
     write("site/learn/title-check.html", title_check_page()); urls.append(("/learn/title-check", 0.7))   # 2026-12-03 產權健檢指南
     shutil.rmtree("site/check", ignore_errors=True); os.makedirs("site/check", exist_ok=True)
     for _hw, _c in CHECK.items(): json.dump(check_api(_hw, _c), open(f"site/check/{_hw}.json", "w", encoding="utf-8"), ensure_ascii=False)   # 2026-12-03 Anna：只送必要欄位（阿發讀）
-    open("site/_headers", "w", encoding="utf-8").write("/check/*\n  X-Robots-Tag: noindex\n/i/*\n  X-Robots-Tag: noindex\n")   # 2026-12-03 健檢 JSON 與內部頁不收錄
+    open("site/_headers", "w", encoding="utf-8").write("/check/*\n  X-Robots-Tag: noindex\n/i/*\n  X-Robots-Tag: noindex\n/b-rest.html\n  X-Robots-Tag: noindex\n/b-rest\n  X-Robots-Tag: noindex\n")   # 2026-12-03 健檢 JSON 與內部頁不收錄
     urls += [("/team/pitt", 0.6), ("/team/anna", 0.6)]   # 2026-11-27 Pitt、Anna 本人頁
     day = UPDATED[:10]
     # 2026-12-22 收錄策略：sitemap 分檔（物件／地區／預算／土地持分／其他），sitemap.xml 改成索引；lastmod 只寫真的有變動日的
@@ -3314,7 +3323,7 @@ if __name__ == "__main__":
           + "".join(f'<item><title>{e(_short_name(x))}</title><link>{SITE}/h/{x["編號"]}</link><guid isPermaLink="true">{SITE}/h/{x["編號"]}</guid>'
                     f'<pubDate>{_rfc(_mod(x))}</pubDate><description>{e(("第" + x["資訊"].get("拍次", "") + "拍・") if x["資訊"].get("拍次") else "")}{e("開標 " + x["資訊"].get("開標日期", "") + "・" if x["資訊"].get("開標日期") else "")}底價 {e(re.sub("^售", "", x["價格"]))}・{e(area_of(x))}</description></item>' for x in _fx)
           + "</channel></rss>\n")   # 2026-12-04 Anna：客人在看哪些案子（內部、不收錄）
-    write("site/robots.txt", "".join(f"User-agent: {b}\nAllow: /\nDisallow: /tag/\nDisallow: /*?\nDisallow: /i/\n\n" for b in ["*", "Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended"]) + f"Sitemap: {SITE}/sitemap.xml\n")
+    write("site/robots.txt", "User-agent: CCBot\nDisallow: /\n\nUser-agent: Bytespider\nDisallow: /\n\n" + "".join(f"User-agent: {b}\nAllow: /\nDisallow: /tag/\nDisallow: /*?\nDisallow: /i/\nDisallow: /pro\nDisallow: /api/\n\n" for b in ["*", "Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended"]) + f"Sitemap: {SITE}/sitemap.xml\n")
     INDEXNOW_KEY = "c6b6778d16f80f2c3489da91b9c1b52c"   # 2026-12-02 SEO：IndexNow 驗證檔（公開金鑰，不是帳密；Bing／Yandex 用來確認網站是我們的）
     write(f"site/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
     write("site/llms.txt", f"# {NAME}\n\n> Tomin104 法拍網 Pitt&Anna（財欣不動產管理顧問有限公司）的法拍屋、金拍屋資訊網站，提供拍次、開標日期、底標價、法院筆錄；全台都有服務：投標諮詢、全程代標、得標後點交處理。資料每日更新（{UPDATED}）。\n\n"

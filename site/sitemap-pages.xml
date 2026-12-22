@@ -48,6 +48,8 @@
 <url><loc>https://tomin104.com/taitung-townhouse</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/deals</loc><priority>0.9</priority></url>
 <url><loc>https://tomin104.com/sold</loc><priority>0.8</priority></url>
+<url><loc>https://tomin104.com/subscribe</loc><priority>0.5</priority></url>
+<url><loc>https://tomin104.com/terms</loc><priority>0.3</priority></url>
 <url><loc>https://tomin104.com/new</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/round3</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/results</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>

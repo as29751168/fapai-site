@@ -57,6 +57,14 @@ def _ls_sold_box(k, place, rows, n=15):
             f'<div class="tw"><table class="sold"><tr><th>拍定日</th><th>位置</th><th>拍次</th><th>持分</th><th>底價</th><th>得標價</th><th>為底價</th><th>法院公告</th></tr>{tr}</table></div>'
             '<p class="note">資料來源：司法院法拍屋公告查詢「拍定結果」。得標價不代表市場行情，也不是出價建議；以法院公告正本為準。</p></section>')
 
+def _ls_lock(k, h1, xs, sold):
+    """2026-12-23 Anna：土地、持分專業版（B 案一年 5,990／月 599，14 天試用）；免費只看件數和摘要，完整清單、同段拍定行情、使用分區、健檢、每週新案報告不放進公開 HTML"""
+    soon = sum(1 for x in xs if not x["ying"] and x["dk"] and x["dk"] <= int(f"{_today().year - 1911}{_today():%m%d}") + 7)
+    return (f'<section class="box lock"><h2>{e(h1)}完整清單（專業版）</h2><p>目前 <b>{len(xs)}</b> 件，其中 7 天內開標約 <b>{soon}</b> 件；近期法院拍定 <b>{len(sold)}</b> 件。</p>'
+            '<ul><li>每件地段地號、面積、持分、底價、每坪底價、點交公告原文與公告正本</li><li>同段近一年拍定行情</li><li>使用分區與健檢燈號</li><li>每週新案報告</li></ul>'
+            '<p><a class="btn" href="/subscribe">看專業版說明（即將開放）</a> <a class="btn line" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">先傳案號到 LINE@ 問</a></p>'
+            '<p class="note">法拍屋查詢全部免費；專業版只針對土地與持分的完整資料。</p></section>'
+            '<style>.lock{border:2px dashed #b8893b;background:#fffaf0}.lock ul{margin:6px 0 10px 18px}</style>')
 def _ls_sold_rows(k):
     if k == "land": return [dict(t, city=t["city"], dist=t["dist"]) for t in _LS.get("land_sold", [])]
     return _ls_share_sold()
@@ -75,7 +83,7 @@ def _ls_page(k, place, xs, sold, sub=None, crumbs=()):
         rows += [("點交（公告原文）", f"點交 {st['dv']} 件、不點交 {st['nd']} 件、其他或見備註 {st['n'] - st['dv'] - st['nd']} 件")]
         if k == "land": rows.append(("持分標的", f"{st['sh']} 件（{round(st['sh'] * 100 / st['n'])}%）"))
     tbl = "".join(f"<tr><td>{e(a)}</td><td>{e(b)}</td></tr>" for a, b in rows)
-    faq = [(f"{h1}去哪裡查？", f"本頁整理{place if place != '全台' else '全台'}法院與台灣金融資產服務公司拍賣的{nm}，每件都有開標日、拍次、面積、持分、底價與公告正本連結，資料每日更新（{UPDATED[:10]}）。"),
+    faq = [(f"{h1}去哪裡查？", f"本頁依法院與台灣金融資產服務公司拍賣公告，整理{place}{nm}的件數、底價與點交統計，每日更新（{UPDATED[:10]}）；每件的完整資料放在專業版。"),
            (f"{nm}要注意什麼？", K["note"])]
     if st: faq.insert(1, (f"{h1}底價大約多少？", f"目前 {st['n']} 件，底價 {_w2(st['lo'])}～{wan(st['hi'])}，中位數約 {wan(st['med'])}" + (f"，每{K['unit']}底價中位數約 {st['pp']:g} 萬" if st["pp"] else "") + "。底價會隨拍次遞減，實際以公告正本為準。"))
     if sold:
@@ -87,8 +95,7 @@ def _ls_page(k, place, xs, sold, sub=None, crumbs=()):
     body = (LS_CSS + bc + f'<h1>{e(h1)}｜{st["n"] if st else 0}件・底價・持分・公告正本</h1><p class="lead"><strong>{e(lead)}</strong></p><p>{e(K["lead"])}</p>'
             + f'<p class="warn">{e(K["note"])}</p>'
             + (f'<section class="box"><h2>{e(h1)}統計</h2><table>{tbl}</table><p class="note">由 {e(NAME)}依司法院與金服拍賣公告整理；金額、拍次、點交以法院公告正本為準。</p></section>' if tbl else "")
-            + subl + (f'<h2>{e(h1)}列表（依開標日）</h2>' + _ls_table(k, xs) if xs else "")
-            + _ls_sold_box(k, place if place != "全台" else "全台", sold)
+            + subl + _ls_lock(k, h1, xs, sold)
             + f'<section class="box areas"><h2>其他專區</h2><a href="{other["base"]}">全台{other["name"]}</a><a href="/list">一般法拍屋（整間拍賣）</a><a href="/budget/500">500萬以下法拍屋</a></section>'
             + faq_html(faq) + f'<p class="note">整理：黃先生 Pitt、林小姐 Anna（{e(NAME)}）｜今日更新 {e(UPDATED[:10])}｜資料來源：司法院法拍屋公告查詢、台灣金融資產服務公司拍賣公告</p>' + contact_box())
     ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": SITE + path, "description": lead[:150], "inLanguage": "zh-TW", "dateModified": UPDATED[:10]},
@@ -201,3 +208,28 @@ def b_split(h):
     i = h.index(a); j = h.index("\n})();</script>", i)
     h = h[:i] + "<script>window.L2GO=function(){var d=document,$=function(i){return d.getElementById(i)},g=$('g');if(!g)return;" + h[i + len(a):j] + B_LAZY_JS + h[j + len("\n})();</script>"):]
     return h, rest
+
+# ---------- 2026-12-23 Anna 定價 B 案：專業版說明頁（金流未申請，付款鈕顯示「即將開放」）＋使用條款（禁止抓取）----------
+def subscribe_page():
+    faq = [("專業版多少錢？", "一年 NT$5,990，或月繳 NT$599；新訂閱前 14 天免費試用。法拍屋查詢維持全部免費。"),
+           ("會自動續訂嗎？", "會。年繳每年、月繳每月在到期日自動續訂並扣款；到期前可隨時取消，取消後用到該期結束，不再扣款。"),
+           ("怎麼取消？", "登入後在「我的帳號」按取消訂閱即可，或傳訊息到 LINE@ @tomin104 由我們協助取消。"),
+           ("可以退費嗎？", "14 天試用期內取消不收費。正式扣款後的退費方式，於付款功能開放時公告在本頁（草稿，待確認）。"),
+           ("專業版包含什麼？", "法拍土地與持分物件的完整清單（地段地號、面積、持分、底價、每坪底價、點交公告原文、公告正本）、同段近一年拍定行情、使用分區、健檢燈號、每週新案報告。")]
+    body = ('<nav class="bc"><a href="/">首頁</a> › 專業版說明</nav><h1>土地・持分專業版</h1>'
+            '<p class="lead"><strong>法拍屋查詢全部免費。專業版給要看法拍土地與持分完整資料的人。</strong></p>'
+            '<section class="box"><h2>價格</h2><table><tr><td>年繳</td><td><b>NT$5,990／年</b></td></tr><tr><td>月繳</td><td><b>NT$599／月</b></td></tr><tr><td>試用</td><td>新訂閱前 14 天免費</td></tr></table>'
+            '<p><button class="btn" type="button" disabled style="opacity:.6;cursor:not-allowed">即將開放</button> <a class="btn line" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">開放時通知我（LINE@）</a></p></section>'
+            '<section class="box"><h2>包含內容</h2><ul><li>法拍土地、持分物件完整清單，每件附法院公告正本</li><li>同段近一年法院拍定行情</li><li>使用分區、健檢燈號</li><li>每週新案報告</li></ul></section>'
+            '<section class="box"><h2>使用規則</h2><p>專業版資料僅供訂閱者本人查閱，一個帳號最多 2 台裝置同時登入，不提供匯出與整批下載。禁止以程式抓取、轉載或商業再利用，詳見 <a href="/terms">使用條款</a>。</p></section>'
+            + faq_html(faq) + contact_box())
+    return page(f"土地・持分專業版｜一年 5,990 元・14 天免費試用｜{NAME}", "法拍土地與持分完整清單、同段拍定行情、使用分區與健檢燈號。一年 NT$5,990 或月繳 NT$599，前 14 天免費試用；法拍屋查詢全部免費。", "/subscribe", body, [ORG, faq_ld(faq)])
+
+def terms_page():
+    body = ('<nav class="bc"><a href="/">首頁</a> › 使用條款</nav><h1>使用條款</h1><p class="note">草稿，待 Anna 確認後生效。</p>'
+            '<section class="box"><h2>一、資料來源與正確性</h2><p>本站物件資料整理自司法院法拍公告、台灣金融資產服務公司拍賣公告與內政部實價登錄；金額、拍次、點交以法院公告正本為準。本站內容不構成出價建議。</p></section>'
+            '<section class="box"><h2>二、禁止抓取與轉載</h2><p>本站內容（含整理後的清單、統計、行情與專業版資料）受著作權法保護。未經 ' + e(COMPANY) + ' 書面同意，禁止以程式、爬蟲或其他自動化方式大量擷取，禁止轉載、重製、散布或作商業再利用。</p></section>'
+            '<section class="box"><h2>三、專業版帳號</h2><p>專業版帳號僅限訂閱者本人使用，同時最多 2 台裝置登入，不得出借、分享或轉售。資料可能含帳號識別資訊，用於追查外流。</p></section>'
+            '<section class="box"><h2>四、違規處理</h2><p>違反本條款者，本公司得立即停權、不予退費，並依法追究民事與刑事責任。</p></section>'
+            '<section class="box"><h2>五、隱私</h2><p>個人資料處理方式見 <a href="/privacy">隱私權政策</a>。</p></section>' + contact_box())
+    return page(f"使用條款｜{NAME}", "Tomin104 法拍網使用條款：資料來源、禁止抓取與轉載、專業版帳號規則與違規處理。", "/terms", body, [ORG])
