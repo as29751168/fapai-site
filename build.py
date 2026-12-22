@@ -1282,6 +1282,7 @@ def haunt_status(x):
         cls = [c for c in re.split(r"[，；]", sent) if _HAUNT_W.search(c)]
         if any(_HAUNT_POS.search(c) and not _HQ_NEG.search(c) for c in cls):
             if _HQ_STD.search(sent): continue          # 制式否定句
+            if len(set(re.findall(r"輻射|海砂|地震|火災|漏水", sent))) >= 2: amb.append(sent); continue   # 12/23 車路頭街：列舉句缺字（「初步調查年輻射屋、地震受創…及發生非自然死亡等情形」）看不準，不寫
             if _HQ_NEG.search(sent): amb.append(sent)  # 同一句有肯定小句又有否定字：看不準，不寫
             else: pos.append(sent)
         elif not _HQ_NEG.search(sent): amb.append(sent)
@@ -1835,7 +1836,8 @@ def detail_page(x):
     _qs = ([("點交", _q1, "#key" if "點交" in plain_box(x) else "#notes")] if _q1 else []) + [("資金", "要準備多少自備款？", "#tools")] + ([("出價", f"底價 {_p0}，附近最近標多少？", "/results" + (f"?c={urllib.parse.quote(area_of(x)[:2])}" if area_of(x)[:2] in ("台北", "新北", "桃園", "台中") else ""))] if area_of(x)[:2] in ("台北", "新北", "桃園", "台中") else [])
     _cdq = ("<style>.aq{border:1px solid #cfe9d8;background:#f1faf4;border-radius:12px;padding:14px;margin:14px 0}.aq h2{font-size:18px!important;margin:0 0 6px!important;padding:0!important;border:0!important}.aq h2:before{display:none}.aq .aqi{background:none!important;display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #d7eadd;color:#18354b;text-decoration:none;font-weight:700;font-size:16px;line-height:1.5}.aq .aqi span{flex:0 0 auto;background:#18354b;color:#fff;border-radius:6px;padding:1px 8px;font-size:14px}.aq .aqi:after{content:'›';margin-left:auto;font-size:22px}.aq .st{margin:10px 0;font-size:15px;line-height:1.7;color:#3a4c58}.aq .btn{margin:0;width:100%;text-align:center;border-radius:999px;font-weight:700}</style>"
             '<div class="aq"><h2>這間，你可能想先問</h2>' + "".join(f'<a class="aqi" href="{u}"><span>{t}</span>{e(h)}</a>' for t, h, u in _qs) + f'<p class="st">傳案名 → 我們回你風險重點 → 你再決定要不要{"承買" if is_ying(x) else "標"}</p>'
-            + line_btn("傳案名問這間", _short_name(x) + chr(10) + SITE + "/h/" + x["編號"], "countdown", hint=COPY_HINT) + "</div>") if live(x) else ""
+            + line_btn(hook_of(x), _short_name(x) + chr(10) + hook_of(x) + chr(10) + SITE + "/h/" + x["編號"], "countdown", hint=COPY_HINT) + "</div>"
+            + "<style>" + CB_CSS + "</style>" + callback_form(_short_name(x)) + CB_JS) if live(x) else ""   # 12/23 GPT 第 1、2 項：每案自己的問法＋回電表單
     if _cd and inf.get("開標日期"): tags = tags.replace(f'<span class="tag">開標 {e(inf["開標日期"])}</span>', "")
     _hs = haunt_status(x)[0]
     _key = plain_box(x) + rp_html(x)
@@ -1934,7 +1936,7 @@ def detail_page(x):
     share_name = f"{comm}法拍屋｜{_sa}" if comm else f"{_sa}法拍屋"
     ask = f'我想問這間：{share_name}' + chr(10) + f'{SITE}/h/{x["編號"]}'
     oa = "https://line.me/R/oaMessage/%40635nftwk/?" + urllib.parse.quote(ask)
-    cta = (f'<div class="cta dcta"><span class="who"><img src="/home/assets/pitt_anna.webp" alt="" width="36" height="36"><span><b>Pitt &amp; Anna</b><small>財欣不動產</small></span></span><a class="l" id="ask" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">LINE@ 問</a><a class="t" href="tel:0918313888">打電話</a></div>'
+    cta = (f'<div class="cta dcta"><span class="who"><img src="/home/assets/pitt_anna.webp" alt="" width="36" height="36"><span><b>Pitt &amp; Anna</b><small>財欣不動產</small></span></span><a class="l lb" id="ask" href="{e(LINKS["LINE"])}" data-b="{e(OA_URL + urllib.parse.quote(_short_name(x) + chr(10) + hook_of(x) + chr(10) + SITE + "/h/" + x["編號"]))}" data-msg="{e(_short_name(x) + chr(10) + hook_of(x) + chr(10) + SITE + "/h/" + x["編號"])}" target="_blank" rel="noopener">請幫我看這案</a><a class="t" href="tel:0986678928">打給 Anna</a></div>'
            f'<script>document.getElementById("ask").onclick=function(){{var t={jd(ask)},s="";try{{s=sessionStorage.getItem("tm_src")||""}}catch(e){{}};if(s)t+=" （來源:"+s+"）";try{{navigator.clipboard.writeText(t)}}catch(e){{}}var m=document.createElement("div");m.className="toast";m.textContent="已複製這間的資料，加好友後貼上送出就好";document.body.appendChild(m);setTimeout(function(){{m.remove()}},4000)}};'
            # 2026-11-27 Anna「這個怎麼不能分享」：手機叫出系統分享（LINE、FB、Messenger…），電腦就複製；內容照 Anna 給的格式＝第一行案名、第二行網址
            f'var ST={jd("我發現這個物件，想跟你分享" + chr(10) + share_name + chr(10) + SITE + "/h/" + x["編號"])},SU={jd(SITE + "/h/" + x["編號"])};'
