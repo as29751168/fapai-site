@@ -1,0 +1,183 @@
+# 2026-12-22 Anna「要做土地頁，持分也另外放」（營運總管轉達）：/land 法拍土地、/share 持分物件，和一般物件分開。
+# 由 build.py exec 載入。資料：data/land_share.json（fapai-site-build-tools/land_share_make.py 由司法院＋金服公告產生）、data/court_sold_all.json（拍定結果）
+# 規則：金額、拍次、點交以法院公告正本為準（每列附公告連結）；沒有照片就不放照片；不寫出價建議、保證字眼；距離車程不寫。
+# 這兩區不進首頁和一般區頁的物件列表，只在區頁／縣市頁放入口連結。
+try: _LS = json.load(open("data/land_share.json", encoding="utf-8"))
+except Exception: _LS = {"land": [], "share": [], "land_sold": []}
+try: _SOLDALL = json.load(open("data/court_sold_all.json", encoding="utf-8"))["items"]
+except Exception: _SOLDALL = []
+
+def _ls_share_sold():
+    """拍定結果裡的房屋持分（不是全部拍賣的）"""
+    b = {}
+    for r in _SOLDALL: b.setdefault((r["crtid"], r["crm"], r["saledate"], r.get("batchno") or "", r.get("summinprc"), r.get("sumprice")), []).append(r)
+    out = []
+    for rs in b.values():
+        bld = [r for r in rs if r.get("budadd")]
+        if not bld or all(r.get("rrange") == "全部" for r in bld) or not rs[0].get("sumprice"): continue
+        r0 = bld[0]; sd = r0["saledate"]
+        out.append({"city": (r0.get("hsimun") or "").replace("臺", "台")[:2], "dist": (r0.get("ctmd") or "").strip(), "date": f"{int(sd[:3])}/{int(sd[3:5])}/{int(sd[5:])}", "dk": int(sd),
+                    "addr": (r0.get("budadd") or "").replace("臺", "台"), "crm": r0["crm"], "round": r0.get("saleno") or "", "rr": r0.get("rrange") or "",
+                    "base": rs[0]["summinprc"], "win": rs[0]["sumprice"], "pdf": "https://aomp109.judicial.gov.tw/judbp/wkw/WHD1A02/DO_VIEWPDF.htm?filenm=" + urllib.parse.quote(r0.get("filenm") or "") if r0.get("filenm") else ""})
+    return sorted(out, key=lambda t: -t["dk"])
+
+LS_KIND = {
+    "land": {"base": "/land", "name": "法拍土地", "unit": "地坪",
+             "lead": "法院與金服拍賣的土地標的（不含房屋），整理地段地號、面積、持分、底價與每坪底價。",
+             "note": "土地要先查使用分區、能不能建築、有沒有道路出入；農地、林地有承受人資格限制。拍賣範圍若是持分，只買到應有部分，要和其他共有人協議或訴請分割才能單獨使用。"},
+    "share": {"base": "/share", "name": "持分物件", "unit": "持有坪",
+              "lead": "法院與金服拍賣的房屋「持分」（只賣一部分，例如 2 分之 1），和一般整間拍賣分開列出。",
+              "note": "持分拍賣只賣應有部分，不是整間：拍定後仍和其他共有人共同持有，要協議或訴請分割才能單獨使用，其他共有人依法有優先承買權。點交情形每列照公告原文寫，多數持分案公告為不點交，投標前要看公告正本。"},
+}
+
+def _ls_place(k, x): return x["city"] + x["dist"]
+def _ls_stats(xs):
+    if not xs: return None
+    ps = sorted(x["base"] for x in xs); pp = sorted(x["base"] / 10000 / x["ping"] for x in xs if x["ping"] >= 1)
+    dv = sum(1 for x in xs if x["deliver"].strip() == "點交"); nd = sum(1 for x in xs if "不點交" in x["deliver"])
+    sh = sum(1 for x in xs if x["rr"]); yi = sum(1 for x in xs if x["ying"])
+    return {"n": len(xs), "med": ps[len(ps) // 2], "lo": ps[0], "hi": ps[-1], "pp": round(pp[len(pp) // 2], 1) if pp else 0, "dv": dv, "nd": nd, "sh": sh, "yi": yi}
+def _ls_table(k, xs, cap=300):
+    U = LS_KIND[k]["unit"]
+    def row(x):
+        src = f'<a href="{e(x["pdf"])}" rel="nofollow noopener" target="_blank">{e(x["crm"])}</a>' if x["pdf"] else e(x["crm"])
+        pp = f'{x["base"] / 10000 / x["ping"]:.1f} 萬' if x["ping"] >= 1 else "—"
+        rd = "公告應買" if x["ying"] else (f'第{x["round"]}拍' if x["round"] else "")
+        return (f'<tr><td>{e("應買中" if x["ying"] else x["date"])}</td><td>{e(rd)}</td><td>{e(x["addr"])}</td><td>{x["ping"]:g} 坪</td><td>{e(x["rr"] or "全部")}</td>'
+                f'<td><b>{wan(x["base"])}</b></td><td>{pp}</td><td>{e(x["deliver"] or "見公告")}</td><td class="src">{src}<br><span class="small">{e(x["src"])}</span></td></tr>')
+    more = f'<p class="note">只列前 {cap} 件（依開標日），其餘請看各鄉鎮區頁。</p>' if len(xs) > cap else ""
+    return ('<div class="tw"><table class="sold"><tr><th>開標日</th><th>拍次</th><th>' + ("地段地號／位置" if k == "land" else "地址") + f'</th><th>{U}</th><th>持分</th><th>底價</th><th>每坪底價</th><th>點交（公告原文）</th><th>公告正本</th></tr>'
+            + "".join(row(x) for x in xs[:cap]) + "</table></div>" + more)
+def _ls_sold_box(k, place, rows, n=15):
+    if not rows: return ""
+    w = sorted(t["win"] for t in rows); rt = sorted(t["win"] / t["base"] for t in rows if t["base"])
+    tr = "".join(f'<tr><td>{e(t["date"])}</td><td>{e(t["addr"])}</td><td>第{e(str(t["round"]))}拍</td><td>{e(t.get("rr") or "全部")}</td><td>{wan(t["base"])}</td><td><b>{wan(t["win"])}</b></td><td>{round(t["win"] * 100 / t["base"]) if t["base"] else "—"}%</td><td class="src">' + (f'<a href="{e(t["pdf"])}" rel="nofollow noopener" target="_blank">{e(t["crm"])}</a>' if t["pdf"] else e(t["crm"])) + '</td></tr>' for t in rows[:n])
+    return (f'<section class="box" id="sold"><h2>{e(place)}{LS_KIND[k]["name"]}近期得標價（法院拍定結果）</h2><p>法院拍定 <b>{len(rows)}</b> 件，得標價中位數 <b>{wan(w[len(w) // 2])}</b>' + (f'，約為底價的 <b>{round(rt[len(rt) // 2] * 100)}%</b>（中位數）' if rt else "") + '。</p>'
+            f'<div class="tw"><table class="sold"><tr><th>拍定日</th><th>位置</th><th>拍次</th><th>持分</th><th>底價</th><th>得標價</th><th>為底價</th><th>法院公告</th></tr>{tr}</table></div>'
+            '<p class="note">資料來源：司法院法拍屋公告查詢「拍定結果」。得標價不代表市場行情，也不是出價建議；以法院公告正本為準。</p></section>')
+
+def _ls_sold_rows(k):
+    if k == "land": return [dict(t, city=t["city"], dist=t["dist"]) for t in _LS.get("land_sold", [])]
+    return _ls_share_sold()
+
+LS_CSS = '<style>.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.sold{width:100%;border-collapse:collapse;font-size:14px}.sold th,.sold td{padding:6px 8px;border-bottom:1px solid #e5e5e5;white-space:nowrap;text-align:left;vertical-align:top}.sold td:nth-child(3){white-space:normal;min-width:200px}.small{font-size:12px;color:#777}.warn{background:#fff6e5;border:1px solid #f0c36d;border-radius:8px;padding:10px 12px}</style>'
+
+def _ls_page(k, place, xs, sold, sub=None, crumbs=()):
+    K = LS_KIND[k]; st = _ls_stats(xs); nm = K["name"]
+    path = K["base"] + ("/" + slug(place) if place != "全台" else "")
+    h1 = f"{place}{nm}" if place != "全台" else f"全台{nm}"
+    lead = (f"{h1}目前 {st['n']} 件，底價中位數約 {wan(st['med'])}" + (f"、每{K['unit']}底價中位數約 {st['pp']:g} 萬" if st["pp"] else "") + f"，資料每日更新（今日更新 {UPDATED[:10]}）。") if st else f"{h1}目前沒有待拍件。"
+    rows = []
+    if st:
+        rows = [("件數", f"{st['n']} 件（公告應買 {st['yi']} 件）"), ("底價", f"{wan(st['lo'])}～{wan(st['hi'])}，中位數 {wan(st['med'])}")]
+        if st["pp"]: rows.append((f"每{K['unit']}底價", f"中位數約 {st['pp']:g} 萬"))
+        rows += [("點交（公告原文）", f"點交 {st['dv']} 件、不點交 {st['nd']} 件、其他或見備註 {st['n'] - st['dv'] - st['nd']} 件")]
+        if k == "land": rows.append(("持分標的", f"{st['sh']} 件（{round(st['sh'] * 100 / st['n'])}%）"))
+    tbl = "".join(f"<tr><td>{e(a)}</td><td>{e(b)}</td></tr>" for a, b in rows)
+    faq = [(f"{h1}去哪裡查？", f"本頁整理{place if place != '全台' else '全台'}法院與台灣金融資產服務公司拍賣的{nm}，每件都有開標日、拍次、面積、持分、底價與公告正本連結，資料每日更新（{UPDATED[:10]}）。"),
+           (f"{nm}要注意什麼？", K["note"])]
+    if st: faq.insert(1, (f"{h1}底價大約多少？", f"目前 {st['n']} 件，底價 {wan(st['lo'])}～{wan(st['hi'])}，中位數約 {wan(st['med'])}" + (f"，每{K['unit']}底價中位數約 {st['pp']:g} 萬" if st["pp"] else "") + "。底價會隨拍次遞減，實際以公告正本為準。"))
+    if sold:
+        w = sorted(t["win"] for t in sold); faq.append((f"{h1}最近得標價多少？", f"依司法院拍定結果，{place}{nm}近期拍定 {len(sold)} 件，得標價中位數約 {wan(w[len(w) // 2])}。各件列在本頁「近期得標價」。"))
+    faq.append(("可以委託代標或先做產權調查嗎？", f"可以。{NAME}（黃先生 Pitt、林小姐 Anna）提供投標諮詢、產權調查與代標，代標服務費 2% 起，實際依案件報價。"))
+    other = LS_KIND["share" if k == "land" else "land"]
+    subl = (f'<section class="box areas"><h2>{e(place)}各區{nm}</h2>' + "".join(f'<a href="{K["base"]}/{slug(a)}">{e(a)}{nm}（{n}）</a>' for a, n in sub) + "</section>") if sub else ""
+    bc = '<nav class="bc"><a href="/">首頁</a> › ' + "".join(f'<a href="{u}">{e(t)}</a> › ' for t, u in crumbs) + f'{e(h1)}</nav>'
+    body = (LS_CSS + bc + f'<h1>{e(h1)}｜{st["n"] if st else 0}件・底價・持分・公告正本</h1><p class="lead"><strong>{e(lead)}</strong></p><p>{e(K["lead"])}</p>'
+            + f'<p class="warn">{e(K["note"])}</p>'
+            + (f'<section class="box"><h2>{e(h1)}統計</h2><table>{tbl}</table><p class="note">由 {e(NAME)}依司法院與金服拍賣公告整理；金額、拍次、點交以法院公告正本為準。</p></section>' if tbl else "")
+            + subl + (f'<h2>{e(h1)}列表（依開標日）</h2>' + _ls_table(k, xs) if xs else "")
+            + _ls_sold_box(k, place if place != "全台" else "全台", sold)
+            + f'<section class="box areas"><h2>其他專區</h2><a href="{other["base"]}">全台{other["name"]}</a><a href="/list">一般法拍屋（整間拍賣）</a><a href="/budget/500">500萬以下法拍屋</a></section>'
+            + faq_html(faq) + f'<p class="note">整理：黃先生 Pitt、林小姐 Anna（{e(NAME)}）｜今日更新 {e(UPDATED[:10])}｜資料來源：司法院法拍屋公告查詢、台灣金融資產服務公司拍賣公告</p>' + contact_box())
+    ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": SITE + path, "description": lead[:150], "inLanguage": "zh-TW", "dateModified": UPDATED[:10]},
+          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"}] + [{"@type": "ListItem", "position": i + 2, "name": t, "item": SITE + u} for i, (t, u) in enumerate(crumbs)] + [{"@type": "ListItem", "position": len(crumbs) + 2, "name": h1, "item": SITE + path}]},
+          faq_ld(faq)]
+    h = page(f"{h1}｜{st['n'] if st else 0}件・底價持分・每日更新｜{NAME}", lead[:150], path, body, ld, SITE + "/og-tomin104.jpg")
+    if not st or st["n"] < 3: h = h.replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow")
+    return path, (st["n"] if st else 0), h
+
+def landshare_pages():
+    """產生 /land、/share 三層頁，回傳 sitemap 網址（3 件以上）"""
+    urls = []
+    for k in ("land", "share"):
+        base = LS_KIND[k]["base"]; shutil.rmtree("site" + base, ignore_errors=True)
+        xs = _LS.get(k, []); sold = _ls_sold_rows(k)
+        cities = {}; areas = {}
+        for x in xs: cities.setdefault(x["city"], []).append(x); areas.setdefault(_ls_place(k, x), []).append(x)
+        order = [c[1] for c in CITIES if len(c[2]) == 1]
+        cs = sorted(cities, key=lambda c: (order.index(c) if c in order else 99, c))
+        p, n, h = _ls_page(k, "全台", xs, sold, sub=[(c, len(cities[c])) for c in cs]); write(f"site{base}.html", h)
+        if n >= 3: urls.append((base, 0.8))
+        for c in cs:
+            sub = sorted(((a, len(v)) for a, v in areas.items() if a[:2] == c and a != c), key=lambda t: -t[1])
+            p, n, h = _ls_page(k, c, cities[c], [t for t in sold if t["city"] == c], sub=sub, crumbs=[(f"全台{LS_KIND[k]['name']}", base)]); write(f"site{base}/{c}.html", h)
+            if n >= 3: urls.append((p, 0.7))
+        for a, v in areas.items():
+            if a[:2] == a or not a[2:]: continue
+            p, n, h = _ls_page(k, a, v, [t for t in sold if t["city"] + t["dist"] == a], crumbs=[(f"全台{LS_KIND[k]['name']}", base), (a[:2] + LS_KIND[k]["name"], f"{base}/{slug(a[:2])}")]); write(f"site{base}/{a}.html", h)
+            if n >= 3: urls.append((p, 0.6))
+    return urls
+
+def landshare_links(place):
+    """一般區頁／縣市頁的入口（不把土地、持分混進物件列表）"""
+    out = []
+    for k in ("land", "share"):
+        n = sum(1 for x in _LS.get(k, []) if (x["city"] + x["dist"] == place or (len(place) == 2 and x["city"] == place)))
+        if n: out.append(f'<a href="{LS_KIND[k]["base"]}/{slug(place)}">{e(place)}{LS_KIND[k]["name"]}（{n}）</a>')
+    return ('<section class="box areas"><h2>土地與持分（另外整理，不在上面的列表）</h2>' + "".join(out) + "</section>") if out else ""
+
+# ---------- 2026-12-22 Anna「已經拍定的不要下架，仍然寫拍定的價格，保留近 3 個月」：/sold 近期拍定（90 天）----------
+def sold_recent(days=90):
+    out = []
+    try: seen = json.load(open("data/seen.json", encoding="utf-8"))
+    except Exception: seen = {}
+    for k, sd in SOLD.items():
+        if sd.get("status") != "拍定" or not k.startswith("HW"): continue
+        v = seen.get(k) or {}; ds = sd.get("date") or v.get("date") or ""
+        try:
+            y, m, d = [int(t) for t in ds.split("/")]; dt = datetime.date(y + 1911, m, d)
+        except Exception: continue
+        if (_today() - dt).days > days: continue
+        cw = court_win_for(v.get("full") or v.get("addr", ""), ds)
+        win = sd.get("win") or (wan(cw["win"]) if cw else "")
+        base = cw["base"] if cw else (v.get("price") or 0)
+        out.append({"id": k, "dt": dt, "date": ds, "addr": re.sub(r"[【\[(（]?[凶兇]宅[】\])）]?", "", v.get("full") or v.get("addr", "")).split("｜")[0], "area": (v.get("area") or "").split("-")[0], "type": v.get("type", ""),
+                    "round": (cw["round"] if cw else v.get("rd", "")), "base": base, "win": win, "wn": cw["win"] if cw else 0, "prev": v.get("old") or 0, "pct": round(cw["win"] * 100 / cw["base"]) if cw and cw["base"] else 0,
+                    "pdf": "https://aomp109.judicial.gov.tw/judbp/wkw/WHD1A02/DO_VIEWPDF.htm?filenm=" + urllib.parse.quote(cw["pdf"]) if cw and cw["pdf"] else ""})
+    return sorted(out, key=lambda t: t["dt"], reverse=True)
+
+def sold_page():
+    xs = sold_recent(); hw = [t for t in xs if t["win"]]
+    pc = sorted(t["pct"] for t in xs if t["pct"])
+    lead = f"近 3 個月法院拍定的法拍屋 {len(xs)} 件，其中 {len(hw)} 件已查到得標價" + (f"，得標價約為底價的 {pc[len(pc) // 2]}%（中位數）" if pc else "") + f"。每日更新（{UPDATED[:10]}）。"
+    cities = sorted({t["area"][:2] for t in xs if t["area"]})
+    tr = "".join(f'<tr data-c="{e(t["area"][:2])}"><td>{e(t["date"])}</td><td><a href="/h/{t["id"]}">{e(t["addr"])}</a><div class="small">{e(t["area"])} {e(t["type"])}</div></td><td>{e("第" + str(t["round"]) + "拍" if t["round"] else "")}</td>'
+                 f'<td>{wan(t["base"]) if t["base"] else "—"}</td><td><b>{e(t["win"] or "待法院公告")}</b></td><td>{(("+" if t["wn"] >= t["base"] else "−") + wan(abs(t["wn"] - t["base"])) + f'（{t["pct"] - 100:+d}%）') if t["wn"] and t["base"] else "—"}</td><td>{(("+" if t["wn"] >= t["prev"] else "−") + wan(abs(t["wn"] - t["prev"])) + f'（{round((t["wn"] - t["prev"]) * 100 / t["prev"]):+d}%）') if t["wn"] and t["prev"] else "—"}</td><td class="src">' + (f'<a href="{e(t["pdf"])}" rel="nofollow noopener" target="_blank">公告正本</a>' if t["pdf"] else "") + "</td></tr>" for t in xs)
+    sel = '<p><label>縣市 <select id="sc" onchange="var v=this.value;document.querySelectorAll(\'#stb tr[data-c]\').forEach(function(r){r.style.display=!v||r.dataset.c===v?\'\':\'none\'})"><option value="">全部</option>' + "".join(f"<option>{e(c)}</option>" for c in cities) + "</select></label></p>"
+    faq = [("法拍屋拍定後得標價去哪裡查？", f"本頁列出近 3 個月法院拍定的法拍屋，得標價來自司法院法拍屋公告查詢「拍定結果」，每件附公告正本連結；還沒公告的寫「待法院公告」，公告出來當天更新。"),
+           ("得標價比底價高很多正常嗎？", "熱門地段常有多人投標，得標價高於底價很常見；本頁「為底價」欄是得標價除以該拍底價。得標價不代表市場行情，也不是出價建議。"),
+           ("我想參考同社區得標價再投標，可以幫忙嗎？", f"可以。{NAME}（黃先生 Pitt、林小姐 Anna）提供投標諮詢與代標，代標服務費 2% 起，實際依案件報價。")]
+    body = (LS_CSS + '<nav class="bc"><a href="/">首頁</a> › 近期拍定</nav>' + f'<h1>近期拍定法拍屋得標價｜近 3 個月 {len(xs)} 件</h1><p class="lead"><strong>{e(lead)}</strong></p>'
+            + sel + '<div class="tw"><table class="sold" id="stb"><tr><th>拍定日</th><th>地址</th><th>拍次</th><th>底價</th><th>得標價</th><th>比底價加價</th><th>比上一拍底價</th><th>法院公告</th></tr>' + tr + "</table></div>"
+            + '<p class="note">資料來源：司法院法拍屋公告查詢「拍定結果」與本站開標紀錄；金額、拍次、點交以法院公告正本為準。拍定後若撤銷或另有裁定，以法院公告為準。</p>'
+            + faq_html(faq) + contact_box())
+    ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": "近期拍定法拍屋得標價", "url": SITE + "/sold", "dateModified": UPDATED[:10], "inLanguage": "zh-TW"}, faq_ld(faq)]
+    return page(f"近期拍定法拍屋得標價｜近 3 個月 {len(xs)} 件・每日更新｜{NAME}", lead[:150], "/sold", body, ld, SITE + "/og-tomin104.jpg"), len(xs), len(hw)
+
+# ---------- 2026-12-22 營運總管轉 Anna「學樹懶首頁一進來就是查詢」：首頁 B 版（/b，預覽給 Anna 比，不收錄）----------
+HB_TABS = ('<nav class="hbt"><a class="on" href="/b">法拍屋</a><a href="/land">法拍土地</a><a href="/share">持分物件</a><a href="/sold">近期拍定</a><a href="#fav" id="hbfav">♥ 我的收藏</a></nav>'
+           '<style>.hbt{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;scrollbar-width:none}.hbt a{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:2px solid #fff;color:#fff;font-weight:700;text-decoration:none;font-size:15px}.hbt a.on{background:#ffd84d;border-color:#ffd84d;color:#12324f}'
+           '.hbmap{margin:0 0 16px;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(18,50,79,.12)}.hbmap iframe{display:block;width:100%;height:420px;border:0}@media(max-width:640px){.hbmap iframe{height:340px}}'
+           '#hbn{position:fixed;left:8px;right:8px;bottom:64px;z-index:60;background:#12324f;color:#fff;border-radius:14px;padding:12px 40px 12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px;line-height:1.5}#hbn a{color:#ffd84d;font-weight:700}#hbn button{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;background:transparent;color:#fff;font-size:20px;cursor:pointer}'
+           '@media(min-width:700px){#hbn{left:auto;right:20px;width:380px;bottom:24px}}</style>')
+HB_JS = ('<script>(function(){var f=document.getElementById("hbfav");if(f)f.onclick=function(e){e.preventDefault();document.body.classList.toggle("onlyfav");f.classList.toggle("on")};'
+         'var t=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);try{if(localStorage.getItem("hbn")===t)return}catch(e){}'
+         'setTimeout(function(){var b=document.createElement("div");b.id="hbn";b.innerHTML=\'看中哪一件？傳「案名」到 LINE@ <b>@tomin104</b>，我們免費幫你看。<br><a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">加 LINE@ 問物件 →</a><button type="button" aria-label="關閉">×</button>\';'
+         'b.querySelector("button").onclick=function(){b.remove()};document.body.appendChild(b);try{localStorage.setItem("hbn",t)}catch(e){}},4000)})()</script>')
+def home_b():
+    h = index_page(True)
+    h = h.replace('<section class="lv-hero">', '<section class="lv-hero">' + HB_TABS, 1)
+    h = h.replace('<div class="grid" id="g">', '<div class="hbmap"><iframe src="/map" title="法拍地圖" loading="lazy"></iframe></div><div class="grid" id="g">', 1)
+    h = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex,follow">', h, count=1)
+    return h.replace("</body>", HB_JS + "</body>", 1)

@@ -1,45 +1,67 @@
 User-agent: *
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
 
 User-agent: Googlebot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
 
 Sitemap: https://tomin104.com/sitemap.xml
