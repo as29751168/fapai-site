@@ -9,9 +9,9 @@ a{color:#1d3b53}.note{font-size:13px;color:#666;margin:10px 0}#login{background:
 <div id="login"><p>請輸入管理密碼（Cloudflare 設定的 ADMIN_KEY）。只存在這台裝置，不會傳到其他地方。</p><input id="k" type="password" autocomplete="current-password"><button id="go">查看</button><p id="err" class="note"></p></div>
 <div id="app" hidden>
 <div class="bar"><button data-d="1">今天</button><button data-d="7" class="on">近 7 天</button><button data-d="30">近 30 天</button><button data-d="0">全部</button><span class="small" id="upd"></span></div>
-<div class="cards"><div><b id="cv">0</b><span>物件頁瀏覽</span></div><div><b id="cl">0</b><span>按 LINE@</span></div><div><b id="cc">0</b><span>要健檢</span></div><div><b id="cn">0</b><span>被看過的案子</span></div></div>
-<table id="t"><thead><tr><th data-s="name">案子</th><th data-s="view">瀏覽</th><th data-s="line">LINE@</th><th data-s="check">健檢</th><th data-s="last">最後一次</th></tr></thead><tbody></tbody></table>
-<h2>LINE@ 按鈕從哪類頁面按的</h2><table id="src"><tbody></tbody></table>
+<div class="cards"><div><b id="cv">0</b><span>物件頁瀏覽</span></div><div><b id="cl">0</b><span>按 LINE@</span></div><div><b id="cc">0</b><span>要健檢</span></div><div><b id="cn">0</b><span>被看過的案子</span></div><div><b id="cs">0</b><span>從 Google 等搜尋來</span></div><div><b id="cnv">0</b><span>新訪客／回訪</span></div></div>
+<table id="t"><thead><tr><th data-s="name">案子</th><th data-s="view">瀏覽</th><th data-s="srch">搜尋來</th><th data-s="line">LINE@</th><th data-s="check">健檢</th><th data-s="last">最後一次</th></tr></thead><tbody></tbody></table>
+<h2>物件頁瀏覽從哪裡來</h2><table id="vsrc"><tbody></tbody></table><h2>待拍案子還沒被搜尋到的（期間內 0 次搜尋來）</h2><p class="small">這些案子要繼續做標題、內文與內部連結優化。</p><table id="nos"><tbody></tbody></table><h2>LINE@ 按鈕從哪類頁面按的</h2><table id="src"><tbody></tbody></table>
 <h2>從哪裡來（網址帶 utm 的造訪）</h2><table id="utm"><tbody></tbody></table>
 <p class="note">瀏覽數從 12/04 改版上線後開始記（同一個分頁同一頁只算一次；網址帶 ?test 的內部測試裝置不算）。LINE@ 點擊從 11/25 開始記。數字每次打開這頁都是最新的。</p>
 <p class="small"><a href="#" id="out">登出這台裝置</a></p></div>
@@ -23,16 +23,20 @@ function load(k){fetch("/api/click",{headers:{Authorization:"Bearer "+k}}).then(
 fetch("/map.json").then(function(r){return r.json()}).then(function(j){(j.items||[]).forEach(function(x){names[x.i]=(x.m?x.m+"｜":"")+x.a+"｜第"+x.r+"拍 "+x.o})}).catch(function(){}).then(draw);
 function since(){if(!days)return "0000";var d=new Date(Date.now()+8*3600e3-(days-1)*864e5);return d.toISOString().slice(0,10)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function draw(){if(!rows.length&&$("app").hidden)return;var s0=since(),m={},src={},utm={},tv=0,tl=0,tc=0;
+function draw(){if(!rows.length&&$("app").hidden)return;var s0=since(),m={},src={},utm={},vs={},tv=0,tl=0,tc=0,ts=0,nv=[0,0];
 rows.forEach(function(r){var d=r[0],b=r[1],p=r[2],n=+r[3]||0;if(d<s0)return;
 if(b.indexOf("utm:")==0){var k=b.slice(4)+"｜"+p;utm[k]=(utm[k]||0)+n;return}
 if(b=="line@來源"){src[p]=(src[p]||0)+n;return}
+if(b=="訪客"){nv[p=="新"?0:1]+=n;return}
+if(b.indexOf("view@")==0){var vr=b.slice(5);vs[vr]=(vs[vr]||0)+n;var hs=(p.match(/^\/h\/(H[WH]\d+)/)||[])[1];if(hs&&/^(google|bing|yahoo)$/.test(vr)){ts+=n;var os=m[hs]=m[hs]||{id:hs,view:0,srch:0,line:0,check:0,last:""};os.srch+=n}return}
 var h=(p.match(/^\/h\/(H[WH]\d+)/)||[])[1];if(b=="line@")tl+=n;if(b=="check")tc+=n;if(b=="view")tv+=n;if(!h)return;
-var o=m[h]=m[h]||{id:h,view:0,line:0,check:0,last:""};if(b=="view")o.view+=n;if(b=="line@")o.line+=n;if(b=="check")o.check+=n;if(d>o.last)o.last=d});
+var o=m[h]=m[h]||{id:h,view:0,srch:0,line:0,check:0,last:""};if(b=="view")o.view+=n;if(b=="line@")o.line+=n;if(b=="check")o.check+=n;if(d>o.last)o.last=d});
 var list=Object.values(m);list.forEach(function(o){o.name=names[o.id]||o.id});
 list.sort(function(a,b){return sortK=="name"?a.name.localeCompare(b.name):(b[sortK]>a[sortK]?1:b[sortK]<a[sortK]?-1:b.view-a.view)});
-$("cv").textContent=tv;$("cl").textContent=tl;$("cc").textContent=tc;$("cn").textContent=list.length;
-$("t").tBodies[0].innerHTML=list.map(function(o){return "<tr><td><a href='/h/"+o.id+"' target='_blank'>"+esc(o.name)+"</a><div class='small'>"+o.id+"</div></td><td class='n'>"+o.view+"</td><td class='n'>"+o.line+"</td><td class='n'>"+o.check+"</td><td>"+o.last+"</td></tr>"}).join("")||"<tr><td colspan=5>這段期間還沒有資料</td></tr>";
+$("cv").textContent=tv;$("cl").textContent=tl;$("cc").textContent=tc;$("cn").textContent=list.length;$("cs").textContent=ts;$("cnv").textContent=nv[0]+"／"+nv[1];
+$("vsrc").tBodies[0].innerHTML=Object.entries(vs).sort(function(a,b){return b[1]-a[1]}).map(function(e){return "<tr><td>"+esc(e[0])+"</td><td class='n'>"+e[1]+"</td></tr>"}).join("")||"<tr><td>12/22 改版上線後開始記</td></tr>";
+$("nos").tBodies[0].innerHTML=Object.keys(names).filter(function(i){return !(m[i]&&m[i].srch)}).slice(0,200).map(function(i){return "<tr><td><a href='/h/"+i+"' target='_blank'>"+esc(names[i])+"</a></td></tr>"}).join("");
+$("t").tBodies[0].innerHTML=list.map(function(o){return "<tr><td><a href='/h/"+o.id+"' target='_blank'>"+esc(o.name)+"</a><div class='small'>"+o.id+"</div></td><td class='n'>"+o.view+"</td><td class='n'>"+o.srch+"</td><td class='n'>"+o.line+"</td><td class='n'>"+o.check+"</td><td>"+o.last+"</td></tr>"}).join("")||"<tr><td colspan=6>這段期間還沒有資料</td></tr>";
 var S={"h":"物件頁","首頁":"首頁","area":"區頁"};$("src").tBodies[0].innerHTML=Object.keys(src).map(function(k){return "<tr><td>"+esc(S[k]||k)+"</td><td class='n'>"+src[k]+"</td></tr>"}).join("")||"<tr><td>還沒有資料</td></tr>";
 $("utm").tBodies[0].innerHTML=Object.entries(utm).sort(function(a,b){return b[1]-a[1]}).slice(0,30).map(function(e){return "<tr><td>"+esc(e[0])+"</td><td class='n'>"+e[1]+"</td></tr>"}).join("")||"<tr><td>還沒有資料</td></tr>"}
 document.querySelectorAll(".bar button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".bar button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");days=+b.dataset.d;draw()}});

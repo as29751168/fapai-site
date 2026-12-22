@@ -24,6 +24,14 @@ export async function onRequestPost({ request, env }) {
     const k = `c:${day}:${t}:${p}`;
     const n = parseInt((await env.LEADS.get(k)) || "0", 10) || 0;
     await env.LEADS.put(k, String(n + 1), { expirationTtl: 400 * 86400 });
+    // 2026-12-22 Anna：物件頁瀏覽記來源（google／line／fb／直接…）→ c:<日期>:view@<來源>:<頁面>；新舊訪客 → c:<日期>:訪客:新｜回訪
+    if (t === "view") {
+      const r = typeof b.r === "string" && /^(直接|站內|google|bing|yahoo|line|fb|ig|threads|youtube|ai|其他|utm:[\w-]{1,24})$/.test(b.r) ? b.r : "其他";
+      for (const k3 of [`c:${day}:view@${r}:${p}`, `c:${day}:訪客:${b.nv ? "新" : "回訪"}`]) {
+        const n3 = parseInt((await env.LEADS.get(k3)) || "0", 10) || 0;
+        await env.LEADS.put(k3, String(n3 + 1), { expirationTtl: 400 * 86400 });
+      }
+    }
     // 2026-12-04 來源標記：按鈕帶 data-src（h／首頁／area）時，另記 c:<日期>:line@來源:<來源>，CSV 按鈕欄＝line@來源
     const src = t === "line@" && ["h", "首頁", "area", "sub", "sub-area", "sub-comm", "gate", "detail", "countdown"].includes(b.s) ? b.s : "";   // 12/04 加訂閱、提醒小卡、詳細算法、開標前
     if (src) {
