@@ -132,4 +132,7 @@ function close(){dr.hidden=true;d.body.style.overflow=''}$('l2x').onclick=close;
 d.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!dr.hidden)close()});
 $('l2rs').onclick=function(){[].forEach.call(dr.querySelectorAll('input'),function(i){i.checked=i.type==='radio'&&i.value===''});$('l2s').value='';T=readT();areasUI();upd()};
 $('l2ap').onclick=function(){S=readT();shown=PER;close();render()};
-render(1)})();</script>"""
+render(1);
+// 12/22 Anna「記憶功能仍然停在第一頁」：返回時列表畫好當下就捲回點過的那一件（原本等頁尾程式約 5 秒才捲）
+try{var nt0=(performance.getEntriesByType('navigation')[0]||{}).type,ac0=JSON.parse(sessionStorage.getItem('ac:'+location.pathname+location.search)||'null');if((nt0==='back_forward'||nt0==='reload')&&ac0){var el0=g.querySelector('a[href="'+ac0.p+'"],a[href="'+ac0.p+'.html"]');if(el0&&el0.style.display!=='none'){[].forEach.call(g.children,function(c){c.classList.add('in')});scrollTo(0,el0.getBoundingClientRect().top+scrollY-ac0.t)}}}catch(e){}
+})();</script>"""

@@ -30,6 +30,7 @@ LS_KIND = {
               "note": "持分拍賣只賣應有部分，不是整間：拍定後仍和其他共有人共同持有，要協議或訴請分割才能單獨使用，其他共有人依法有優先承買權。點交情形每列照公告原文寫，多數持分案公告為不點交，投標前要看公告正本。"},
 }
 
+def _w2(n): return f"{int(n):,}元" if n < 10000 else wan(n)
 def _ls_place(k, x): return x["city"] + x["dist"]
 def _ls_stats(xs):
     if not xs: return None
@@ -44,7 +45,7 @@ def _ls_table(k, xs, cap=300):
         pp = f'{x["base"] / 10000 / x["ping"]:.1f} 萬' if x["ping"] >= 1 else "—"
         rd = "公告應買" if x["ying"] else (f'第{x["round"]}拍' if x["round"] else "")
         return (f'<tr><td>{e("應買中" if x["ying"] else x["date"])}</td><td>{e(rd)}</td><td>{e(x["addr"])}</td><td>{x["ping"]:g} 坪</td><td>{e(x["rr"] or "全部")}</td>'
-                f'<td><b>{wan(x["base"])}</b></td><td>{pp}</td><td>{e(x["deliver"] or "見公告")}</td><td class="src">{src}<br><span class="small">{e(x["src"])}</span></td></tr>')
+                f'<td><b>{_w2(x["base"])}</b></td><td>{pp}</td><td>{e(x["deliver"] or "見公告")}</td><td class="src">{src}<br><span class="small">{e(x["src"])}</span></td></tr>')
     more = f'<p class="note">只列前 {cap} 件（依開標日），其餘請看各鄉鎮區頁。</p>' if len(xs) > cap else ""
     return ('<div class="tw"><table class="sold"><tr><th>開標日</th><th>拍次</th><th>' + ("地段地號／位置" if k == "land" else "地址") + f'</th><th>{U}</th><th>持分</th><th>底價</th><th>每坪底價</th><th>點交（公告原文）</th><th>公告正本</th></tr>'
             + "".join(row(x) for x in xs[:cap]) + "</table></div>" + more)
@@ -69,14 +70,14 @@ def _ls_page(k, place, xs, sold, sub=None, crumbs=()):
     lead = (f"{h1}目前 {st['n']} 件，底價中位數約 {wan(st['med'])}" + (f"、每{K['unit']}底價中位數約 {st['pp']:g} 萬" if st["pp"] else "") + f"，資料每日更新（今日更新 {UPDATED[:10]}）。") if st else f"{h1}目前沒有待拍件。"
     rows = []
     if st:
-        rows = [("件數", f"{st['n']} 件（公告應買 {st['yi']} 件）"), ("底價", f"{wan(st['lo'])}～{wan(st['hi'])}，中位數 {wan(st['med'])}")]
+        rows = [("件數", f"{st['n']} 件（公告應買 {st['yi']} 件）"), ("底價", f"{_w2(st['lo'])}～{wan(st['hi'])}，中位數 {wan(st['med'])}")]
         if st["pp"]: rows.append((f"每{K['unit']}底價", f"中位數約 {st['pp']:g} 萬"))
         rows += [("點交（公告原文）", f"點交 {st['dv']} 件、不點交 {st['nd']} 件、其他或見備註 {st['n'] - st['dv'] - st['nd']} 件")]
         if k == "land": rows.append(("持分標的", f"{st['sh']} 件（{round(st['sh'] * 100 / st['n'])}%）"))
     tbl = "".join(f"<tr><td>{e(a)}</td><td>{e(b)}</td></tr>" for a, b in rows)
     faq = [(f"{h1}去哪裡查？", f"本頁整理{place if place != '全台' else '全台'}法院與台灣金融資產服務公司拍賣的{nm}，每件都有開標日、拍次、面積、持分、底價與公告正本連結，資料每日更新（{UPDATED[:10]}）。"),
            (f"{nm}要注意什麼？", K["note"])]
-    if st: faq.insert(1, (f"{h1}底價大約多少？", f"目前 {st['n']} 件，底價 {wan(st['lo'])}～{wan(st['hi'])}，中位數約 {wan(st['med'])}" + (f"，每{K['unit']}底價中位數約 {st['pp']:g} 萬" if st["pp"] else "") + "。底價會隨拍次遞減，實際以公告正本為準。"))
+    if st: faq.insert(1, (f"{h1}底價大約多少？", f"目前 {st['n']} 件，底價 {_w2(st['lo'])}～{wan(st['hi'])}，中位數約 {wan(st['med'])}" + (f"，每{K['unit']}底價中位數約 {st['pp']:g} 萬" if st["pp"] else "") + "。底價會隨拍次遞減，實際以公告正本為準。"))
     if sold:
         w = sorted(t["win"] for t in sold); faq.append((f"{h1}最近得標價多少？", f"依司法院拍定結果，{place}{nm}近期拍定 {len(sold)} 件，得標價中位數約 {wan(w[len(w) // 2])}。各件列在本頁「近期得標價」。"))
     faq.append(("可以委託代標或先做產權調查嗎？", f"可以。{NAME}（黃先生 Pitt、林小姐 Anna）提供投標諮詢、產權調查與代標，代標服務費 2% 起，實際依案件報價。"))
