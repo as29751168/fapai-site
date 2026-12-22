@@ -728,7 +728,7 @@ def topic_index():
 # 寫法照 Anna 11/12 確認：寫「樹林一間」「得標 590 萬」，不寫社區名、案號、得標人；818 萬是成交價，不是淨賺；不暗示保證獲利。
 CASES = [
     {"title": "樹林一間：金服第三拍得標 590 萬", "area": "新北市樹林區", "rows": [
-        ("拍賣方式", "金融資產服務公司拍賣（金服案），第三拍"), ("投標人數", "6 人"), ("得標價", "590.1 萬元"),
+        ("拍賣方式", "金融資產服務公司拍賣（金服案），第三拍"), ("得標價", "590.1 萬元"),
         ("總坪數", "15.33 坪（約每坪 38.5 萬元）"), ("點交情形", "查封筆錄記載拍賣後不點交"),
         ("之後的實價登錄", "818 萬元（成交價，不是獲利）")],
      "note": "每件法拍屋條件不同，過去成交不代表未來結果；投標前要先查清產權、占用與點交情形。"},
@@ -905,7 +905,7 @@ def contact_box():
     btn = "".join(f'<a class="btn{" line" if k=="LINE" else ""}" href="{e(v)}" target="_blank" rel="noopener">{e(k)}</a>' for k, v in LINKS.items())
     return f'''<section class="box" id="contact"><h2>聯絡我們</h2>
 <p><b>黃先生 Pitt</b>　<a href="tel:0918313888">{PHONE_P}</a><br><b>林小姐 Anna</b>　<a href="tel:0986678928">{PHONE_A}</a></p>
-<p><a class="btn line" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">一鍵加入 LINE@ 詢問</a>　加好友後傳「案名」或地址就能問</p>
+<p><a class="btn line" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">傳案名問我們</a>　開啟 LINE 後，確認訊息並送出</p>
 <p><b>{e(TEAM)}</b>｜{e(SLOGAN)}<br>全台都有服務：投標諮詢、全程代標、得標後點交處理<br>{e(COMPANY)}</p><div>{btn}</div></section>'''
 
 # 2026-11-28 Anna「每一個面要要回上頁」：首頁以外每頁左上加「‹ 回上頁」；從站內來就回上一頁，直接進來就回麵包屑上一層
@@ -969,7 +969,7 @@ def member_page():
             '<label>姓名</label><input id="mn" required autocomplete="name"><label>聯絡電話</label><input id="mp" type="tel" required autocomplete="tel">'
             '<label>想了解的物件（案號／地址，可留空）</label><input id="mo"><label>需求</label><select id="mt"><option>委託代標</option><option>產權調查／不點交處理</option><option>貸款諮詢</option><option>其他</option></select>'
             '<label>預算區間／其他說明</label><textarea id="mm" rows="4"></textarea><p><button class="btn line" type="submit" style="border:0;cursor:pointer">送出並開啟 LINE</button></p></form></section>'
-            f'<script>document.getElementById("mf").onsubmit=function(ev){{ev.preventDefault();var g=function(i){{return document.getElementById(i).value}};var t="【委託留言】\\n姓名："+g("mn")+"\\n電話："+g("mp")+"\\n物件："+g("mo")+"\\n需求："+g("mt")+"\\n說明："+g("mm");try{{navigator.clipboard.writeText(t)}}catch(e){{}};alert("內容已複製，請在 LINE 貼上送出，我們會盡快回覆您。");window.open({jd(LINKS["LINE"])},"_blank")}}</script>')
+            f'<script>document.getElementById("mf").onsubmit=function(ev){{ev.preventDefault();var g=function(i){{return document.getElementById(i).value}};var t="【委託留言】\\n姓名："+g("mn")+"\\n電話："+g("mp")+"\\n物件："+g("mo")+"\\n需求："+g("mt")+"\\n說明："+g("mm");alert("開啟 LINE 後，確認訊息並送出，我們會盡快回覆您。");window.open({jd(OA_URL)}+encodeURIComponent(t),"_blank")}}</script>')
     return page("會員登入・委託代標留言｜" + NAME, "透明房訊會員專區與法拍屋委託代標留言，專人回覆。", "/member", body)
 
 def _ping(x):
@@ -1592,8 +1592,8 @@ OA_URL = "https://line.me/R/oaMessage/%40635nftwk/?"
 def line_btn(label, msg, src, cls="btn line", hint=None):
     """LINE@ 按鈕：A 版連 lin.ee 並把訊息複製起來＋顯示提示；B 版（?v=b）直接開 LINE 對話預填 msg"""
     return (f'<a data-src="{e(src)}" class="{cls} lb" href="{e(OA_URL + urllib.parse.quote(msg))}" data-b="{e(OA_URL + urllib.parse.quote(msg))}" data-msg="{e(msg)}" target="_blank" rel="noopener">{e(label)}</a>'
-            f'<small class="lbh">{e(hint or ("加好友後傳「" + msg.splitlines()[0] + "」"))}</small>')
-COPY_HINT = "按下會複製案名，加好友後貼上送出"
+            f'<small class="lbh">{e(hint or "開啟 LINE 後，確認訊息並送出")}</small>')
+COPY_HINT = "開啟 LINE 後，確認訊息並送出"
 AB_CSS = ("<style>.lbh{display:block;font-size:12.5px;color:#5b6875;margin:6px 0 0}.ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#f1faf4;border:1px solid #cfe9d8;border-radius:12px;padding:12px 14px;margin:12px 0}"
           ".ask .t{flex:1 1 180px;font-weight:700;color:#1d3b53;font-size:15px;line-height:1.5}.ask .btn{margin:0;padding:8px 16px;border-radius:999px;font-weight:700}.ask .lbh{flex:1 0 100%;margin:0}"
           ".rpb .big{font-size:20px;font-weight:800;color:#b3261e;margin:2px 0 6px}.subp{margin:4px 0 14px}.subp .btn{border-radius:999px;font-weight:700}</style>")
@@ -1623,8 +1623,7 @@ def rp_html(x):
     return ('<div class="rpb"><h3>比附近實登便宜多少</h3>'
             + f'<p class="big">比附近實登便宜約 {tot:,} 萬</p>'
             + f'<p class="note" style="text-align:left">依{e(d)}{e(_TIER[rp["tier"]].replace("、坪數相近", "") if land else _TIER[rp["tier"]])}的內政部實價登錄 {rp["n"]} 筆（資料期間 {ym(rp["from"])}～{ym(rp["to"])} 成交）{"土地" if land else ""}每坪中位數換算；法拍底價不是成交價，實際以法院公告正本為準。</p>'
-            + '<div class="ask"><span class="t">詳細算法與筆錄風險重點，傳案名給我們</span>'
-            + line_btn("傳案名", sn + chr(10) + SITE + "/h/" + x["編號"], "detail", hint=COPY_HINT) + '</div></div>')
+            + '</div>')   # 12/23 GPT 第四輪：物件頁只留一個主按鈕
 
 # 2026-12-08 Anna「不要保守版」：把「比附近實登便宜」拉到全站最前面。只用同社區、同路段（說服力最強）；差超過 45% 的多半有特殊原因，不進排行
 _DEAL = {}
@@ -1859,7 +1858,7 @@ def detail_page(x):
     sim = sim.replace('<div class="grid">', '<div class="grid hs">', 1)
     _dn = area_of(x)
     _sb = '<p class="subp">' + line_btn(f"訂閱{_dn}新案", f"訂閱 {_dn}", "sub") + "</p>"
-    sim = re.sub(r"<h2>附近與相似物件[^<]*</h2>", lambda m: m.group(0) + _sb, sim, count=1)
+    sim = re.sub(r"<h2>附近與相似物件[^<]*</h2>", lambda m: m.group(0), sim, count=1)   # 12/23 拿掉重複的訂閱鈕
     _gate = ('<div id="gate" hidden><button type="button" class="gx" aria-label="關閉">×</button><p><b>想看更多好案？</b>加 LINE@ 訂閱這區新案</p>'
              + line_btn(f"訂閱{_dn}新案", f"訂閱 {_dn}", "gate") + "</div>")
     sim = re.sub(r"<h2>附近與相似物件（[^<]*）</h2>", "<h2>附近與相似物件</h2>", sim)
@@ -1880,13 +1879,13 @@ def detail_page(x):
     _ovl = (f'<div class="ovl" data-id="{e(x["編號"])}"><a class="ob bk2" href="/" aria-label="返回">‹</a><span class="sp2"></span>'
             '<button type="button" class="ob pk" aria-label="加入比較">PK</button><button type="button" class="ob hv" aria-label="收藏"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>'
             '<button type="button" class="ob" data-share aria-label="分享"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button></div>')
-    _ntf = line_btn("降價／流標通知我", f"{_short_name(x)} 降價或流標時通知我" + chr(10) + SITE + "/h/" + x["編號"], "notify", cls="btn ntf", hint=None) if not is_ying(x) else ""
+    _ntf = line_btn("降價／流標通知我", f"{_short_name(x)} 降價或流標時通知我" + chr(10) + SITE + "/h/" + x["編號"], "notify", cls="btn ntf", hint=None) if False else ('<p class="yp" style="margin:6px 0 0;font-weight:700;color:#7a4b00">公告應買價，期限與條件依法院公告</p>' if is_ying(x) else "")
     # 12/05 Anna 傳 591：「大家都在問」一鍵問、「搶手物件」橫滑、「周邊配套」地圖＋導航
     _sn = _short_name(x)
     _asks = [("請問這件還能投標嗎？", f"請問 {_sn} 還能投標嗎？"), ("同社區實登價參考？", f"想看 {_sn} 同社區、附近實登價參考"),
              ("點交會順利嗎？", f"想問 {_sn} 點交會不會順利"), ("要準備多少錢？", f"想問 {_sn} 投標要準備多少錢（保證金、尾款、稅費）")]
     _ask = ('<section class="box" id="ask2"><h2>大家都在問</h2><div class="qch">' + "".join(line_btn(q, m + chr(10) + SITE + "/h/" + x["編號"], "faqask", cls="qc", hint=None) for q, m in _asks)
-            + '</div><p class="m" style="margin:6px 0 0">按下會複製問題，加 LINE@ 貼上送出，我們回覆。</p></section>')
+            + '</div><p class="m" style="margin:6px 0 0">開啟 LINE 後，確認訊息並送出，我們回覆。</p></section>')
     # 12/05 Anna「下面推薦不應該是其他縣市，要相關」：同縣市的精選優先，不夠再補同縣市第三拍以上／點交、開標日近的
     _cc = area_of(x)[:2]; _ok = lambda y: y is not x and live(y) and len(photos(y)) > 1 and area_of(y)[:2] == _cc and not is_ying(y)
     _hot = [y for y in featured_items() if _ok(y)]
@@ -1912,10 +1911,10 @@ def detail_page(x):
                + (f'<p class="hq" id="haunt"><b>法院公告有沒有記載非自然死亡？</b>{e(HAUNT_TXT[_hs])}</p>' if _hs else "")
                + (f'<details class="fold"><summary>展開法院筆錄全文</summary><div class="notes nrd">{notes_html(notes)}</div></details>' if notes else "")
                + f'<p><a class="btn line" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">傳 LINE@ 請我們看公告</a></p></section>' if (notes or _hs) else "")
-            + env_html(x).replace('<section class="box" id="loc"><h2>周邊環境</h2>', '<section class="box" id="loc"><h2>周邊配套</h2>' + _mapb, 1) + _ask + _hotb
+            + env_html(x).replace('<section class="box" id="loc"><h2>周邊環境</h2>', '<section class="box" id="loc"><h2>周邊配套</h2>' + _mapb, 1) + _hotb
             + (f'<section class="box" id="faq"><details class="fold"><summary>常見問題（{len(_faq)} 題）</summary>' + "".join(f"<details open><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in _faq) + "</details></section>" if _faq else "")
             + sim.replace('<section class="box"><h2>更多法拍物件', '<section class="box" id="more"><h2>更多法拍物件', 1) + (f'<section class="box intro"><h2>物件簡介</h2><p>{e(lead)}</p></section>' if lead else "") + _bc
-            + f'<p class="note foot">本頁由 {e(NAME)}整理，拍次、底價、開標日來源：司法院與金服法拍公告（{e(UPDATED)} 更新）；照片與坪數整理：透明房訊。金額、拍次、點交與實際狀況以法院公告正本為準；實價登錄數字依內政部實價登錄，出處與期間寫在該區。</p>' + _gate + AB_CSS + GATE_JS + AB_JS + SL_JS)
+            + f'<p class="note foot">本頁由 {e(NAME)}整理，拍次、底價、開標日來源：司法院與金服法拍公告（{e(UPDATED)} 更新）；照片與坪數整理：透明房訊。金額、拍次、點交與實際狀況以法院公告正本為準；實價登錄數字依內政部實價登錄，出處與期間寫在該區。</p>' + AB_CSS + GATE_JS + AB_JS + SL_JS)
     _fi = body.find('<p class="note foot">')
     _hd, _tl = body[:_fi], body[_fi:]
     _hd = re.sub(r'[，,]?\s*(?:實際(?:內容|結果)?|一切)?(?:以|依)法院(?:拍賣)?公告(?:正本)?為準[。]?', '。', _hd)
@@ -1946,7 +1945,7 @@ def detail_page(x):
     ask = f'我想問這間：{share_name}' + chr(10) + f'{SITE}/h/{x["編號"]}'
     oa = "https://line.me/R/oaMessage/%40635nftwk/?" + urllib.parse.quote(ask)
     cta = (f'<div class="cta dcta"><span class="who"><img src="/home/assets/pitt_anna.webp" alt="" width="36" height="36"><span><b>Pitt &amp; Anna</b><small>財欣不動產</small></span></span><a class="l lb" id="ask" href="{e(OA_URL + urllib.parse.quote("我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"]))}" data-b="{e(OA_URL + urllib.parse.quote("我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"]))}" data-msg="{e("我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"])}" target="_blank" rel="noopener">請幫我看這案</a><a class="t" href="tel:0986678928">打給 Anna</a></div>'
-           f'<script>document.getElementById("ask").onclick=function(){{var t={jd(ask)},s="";try{{s=sessionStorage.getItem("tm_src")||""}}catch(e){{}};if(s)t+=" （來源:"+s+"）";try{{navigator.clipboard.writeText(t)}}catch(e){{}}var m=document.createElement("div");m.className="toast";m.textContent="已複製這間的資料，加好友後貼上送出就好";document.body.appendChild(m);setTimeout(function(){{m.remove()}},4000)}};'
+           f'<script>document.getElementById("ask").onclick=function(){{var t={jd(ask)},s="";try{{s=sessionStorage.getItem("tm_src")||""}}catch(e){{}};if(s)t+=" （來源:"+s+"）";try{{navigator.clipboard.writeText(t)}}catch(e){{}}var m=document.createElement("div");m.className="toast";m.textContent="開啟 LINE 後，確認訊息並送出";document.body.appendChild(m);setTimeout(function(){{m.remove()}},4000)}};'
            # 2026-11-27 Anna「這個怎麼不能分享」：手機叫出系統分享（LINE、FB、Messenger…），電腦就複製；內容照 Anna 給的格式＝第一行案名、第二行網址
            f'var ST={jd("我發現這個物件，想跟你分享" + chr(10) + share_name + chr(10) + SITE + "/h/" + x["編號"])},SU={jd(SITE + "/h/" + x["編號"])};'
            # 12/05 Anna「分享按鍵一下子有、一下子沒有」：價格旁＋右下浮動按鈕永遠看得到；手機原生分享，不支援就跳 複製連結／LINE／FB

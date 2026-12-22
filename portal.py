@@ -260,7 +260,7 @@ def home_v3(items_n, land_n, share_n, sold_n):
             if len(feat) == 3: break
     except Exception: feat = []
     fc = "".join(f'<div class="fcw">{card(x)}' + line_btn(hook_of(x), "我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"], "v3feat", cls="btn line fcb", hint=" ") + "</div>" for x in feat)
-    ask_msg = "我想了解法拍屋代標，請幫我看這間的公告和點交條件：" + chr(10) + "（貼上案名、地址或網址）"
+    ask_msg = "我想了解法拍屋代標，請幫我看這間的公告和點交條件：" + chr(10) + "案名或地址："
     need = [("我有案子，想問代標", "已經看中一間，直接請我們看公告與風險", "#ask", "n1"), ("找自住法拍屋", "先選地區，只看點交的住家", "/list?j=點交", "n2"),
             ("找投資物件", "看底價比實價登錄便宜的物件", "/list?k=1", "n3"), ("查土地或持分", f"法拍土地 {land_n:,} 筆、持分 {share_n:,} 筆", "/land", "n4"), ("先學法拍", "點交、保證金、流程一次看懂", "/learn", "n5")]
     css = ("<style>.v3h{background:#16303f;color:#fff;border-radius:18px;padding:22px 18px;margin:6px 0 16px}.v3h h1{font-size:clamp(1.45rem,5.4vw,2.2rem);line-height:1.3;margin:0 0 10px;color:#fff}"
@@ -286,12 +286,12 @@ def home_v3(items_n, land_n, share_n, sold_n):
             '<div><span class="ph" aria-label="Pitt 照片（待補）">P</span><b>黃先生 Pitt</b><br>產權、現場與投標<br><a href="tel:0918313888">0918-313-888</a></div>'
             '<div><span class="ph" aria-label="Anna 照片（待補）">A</span><b>林小姐 Anna</b><br>委託說明、得標後點交協助<br><a href="tel:0986678928">0986-678-928</a></div>'
             f'<div><b>代標服務費</b><br>2% 起，實際依案件報價<br><a href="/fee">看代標收費與流程</a></div></div>'
-            '<h3 style="margin:16px 0 6px">真實案例：樹林一間</h3><p style="margin:0 0 6px;line-height:1.7">金融資產服務公司拍賣（金服案）第三拍，得標 590.1 萬元，15.33 坪（約每坪 38.5 萬元）；查封筆錄記載拍賣後不點交。之後同戶實價登錄 818 萬元（這是成交價，不是獲利）。</p>'
+            '<h3 style="margin:16px 0 6px">真實案例：樹林不點交案</h3><p style="margin:0 0 6px;line-height:1.7">金服案第三拍，查封筆錄記載拍賣後不點交。這類案子，委託後我們會先看公告與查封筆錄、確認不點交的原因與處理方式，再把底價、稅費、處理成本算成總成本，客人決定後才投標；得標後陪同處理後續。這一案得標 590.1 萬元，15.33 坪；之後同戶實價登錄 818 萬元（成交價，不是獲利）。</p>'
             '<p style="margin:0;font-size:13px;color:#5b6875">每件法拍屋條件不同，過去成交不代表未來結果。<a href="/cases">看我們怎麼處理這一案</a></p></section>'
             f'<section class="box"><h2>本週精選 3 件</h2><div class="fgrid">{fc}</div><p style="text-align:center;margin:12px 0 0"><a class="btn" href="/list">看全部 {items_n:,} 件法拍物件</a></p></section>'
             + sub_box()
             + '<section class="box" id="ask"><h2>開始諮詢：三步</h2><ol class="st3"><li>傳案名或地址給我們</li><li>我們先看法院公告，把要查的風險說清楚</li><li>想委託，再談查證範圍與費用</li></ol><div class="bt" style="display:flex;flex-wrap:wrap;gap:10px">'
-            + line_btn("用 LINE 傳案名", ask_msg, "v3ask", cls="btn line", hint="加好友後貼上送出") + '<a class="btn" href="tel:0986678928">打給 Anna</a></div>' + '<div id="cb"></div>' + callback_form() + '</section>'
+            + line_btn("用 LINE 傳案名", ask_msg, "v3ask", cls="btn line", hint="開啟 LINE 後，確認訊息並送出") + '<a class="btn" href="tel:0986678928">打給 Anna</a></div>' + '<div id="cb"></div>' + callback_form() + '</section>'
             + f'<section class="box"><h2>開標資料</h2><div class="dl"><a href="/schedule">投標總表</a><a href="/sold">開標結果・近期拍定</a><a href="/stopped">提前停拍</a><a href="/daily">每日新增</a><a href="/search">綜合查詢</a><a href="/map">地圖找法拍屋</a><a href="/results">附近得標價</a></div></section>'
             + CB_JS + AB_JS)
     h = page(f"法拍屋代標｜Pitt & Anna 幫你查風險、算總成本｜{NAME}", f"法拍屋代標找 Pitt & Anna：傳案名先幫你看法院公告、點交與總成本，代標服務費 2% 起、實際依案件報價。{COMPANY}。", "/v3", body, [ORG])
