@@ -141,7 +141,7 @@ def sold_recent(days=90):
     try: seen = json.load(open("data/seen.json", encoding="utf-8"))
     except Exception: seen = {}
     for k, sd in SOLD.items():
-        if sd.get("status") != "拍定" or not k.startswith("HW"): continue
+        if sd.get("status") not in ("拍定", "應買成交") or not k.startswith("HW"): continue
         v = seen.get(k) or {}; ds = sd.get("date") or v.get("date") or ""
         try:
             y, m, d = [int(t) for t in ds.split("/")]; dt = datetime.date(y + 1911, m, d)
@@ -210,26 +210,40 @@ def b_split(h):
     return h, rest
 
 # ---------- 2026-12-23 Anna 定價 B 案：專業版說明頁（金流未申請，付款鈕顯示「即將開放」）＋使用條款（禁止抓取）----------
+REFUND = [("免費試用", "新訂閱前 14 天免費試用，試用期內取消一律不收費。"),
+          ("開通後不適用 7 天解除權", "本服務為線上數位內容，付款後立即開通；依「通訊交易解除權合理例外情事適用準則」第 2 條第 5 款，開通後不適用 7 天解除權（付款時須另外勾選同意）。"),
+          ("扣款後不退已付期間", "正式扣款後，已付的期間費用不退。可隨時取消，取消後用到當期結束，下一期不再扣款。"),
+          ("全額退費的情形", "重複扣款、系統錯誤，或本公司無法提供服務時，全額退費。"),
+          ("App 內購買", "在 App 內購買者，退費依 Apple 或 Google 規定，向該平台申請。"),
+          ("聯絡方式", "退費與取消請傳 LINE@ @tomin104。")]
+PLANS = [("法拍屋 VIP", "3,990", "399", ["投標總表、開標結果、每日新案完整清單", "拍定得標價完整歷史（免費會員看近 1 年）", "比實登便宜的完整明細與出處", "新案通知不限條件數"]),
+         ("土地・持分專業版", "5,990", "599", ["法拍土地、持分物件完整清單，每件附法院公告正本", "同段近一年法院拍定行情", "使用分區、健檢燈號", "每週新案報告"]),
+         ("全方位", "7,990", "799", ["法拍屋 VIP 全部內容", "土地・持分專業版全部內容", "一個帳號兩邊都能看"])]
 def subscribe_page():
-    faq = [("專業版多少錢？", "一年 NT$5,990，或月繳 NT$599；新訂閱前 14 天免費試用。法拍屋查詢維持全部免費。"),
-           ("會自動續訂嗎？", "會。年繳每年、月繳每月在到期日自動續訂並扣款；到期前可隨時取消，取消後用到該期結束，不再扣款。"),
-           ("怎麼取消？", "登入後在「我的帳號」按取消訂閱即可，或傳訊息到 LINE@ @tomin104 由我們協助取消。"),
-           ("可以退費嗎？", "14 天試用期內取消不收費。正式扣款後的退費方式，於付款功能開放時公告在本頁（草稿，待確認）。"),
-           ("專業版包含什麼？", "法拍土地與持分物件的完整清單（地段地號、面積、持分、底價、每坪底價、點交公告原文、公告正本）、同段近一年拍定行情、使用分區、健檢燈號、每週新案報告。")]
-    body = ('<nav class="bc"><a href="/">首頁</a> › 專業版說明</nav><h1>土地・持分專業版</h1>'
-            '<p class="lead"><strong>法拍屋查詢全部免費。專業版給要看法拍土地與持分完整資料的人。</strong></p>'
-            '<section class="box"><h2>價格</h2><table><tr><td>年繳</td><td><b>NT$5,990／年</b></td></tr><tr><td>月繳</td><td><b>NT$599／月</b></td></tr><tr><td>試用</td><td>新訂閱前 14 天免費</td></tr></table>'
-            '<p><button class="btn" type="button" disabled style="opacity:.6;cursor:not-allowed">即將開放</button> <a class="btn line" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">開放時通知我（LINE@）</a></p></section>'
-            '<section class="box"><h2>包含內容</h2><ul><li>法拍土地、持分物件完整清單，每件附法院公告正本</li><li>同段近一年法院拍定行情</li><li>使用分區、健檢燈號</li><li>每週新案報告</li></ul></section>'
-            '<section class="box"><h2>使用規則</h2><p>專業版資料僅供訂閱者本人查閱，一個帳號最多 2 台裝置同時登入，不提供匯出與整批下載。禁止以程式抓取、轉載或商業再利用，詳見 <a href="/terms">使用條款</a>。</p></section>'
+    faq = [("付費方案有哪些？", "法拍屋 VIP 一年 NT$3,990 或月繳 NT$399；土地・持分專業版一年 NT$5,990 或月繳 NT$599；全方位一年 NT$7,990 或月繳 NT$799。新訂閱前 14 天免費試用。法拍屋列表、地圖、篩選與物件公開資料維持免費。"),
+           ("會自動續訂嗎？", "會。年繳每年、月繳每月在到期日自動續訂並扣款；可隨時取消，取消後用到當期結束，下一期不再扣款。"),
+           ("怎麼取消？", "登入後在「我的帳號」按取消訂閱，或傳訊息到 LINE@ @tomin104 由我們協助取消。"),
+           ("可以退費嗎？", "14 天試用期內取消一律不收費。正式扣款後已付的期間費用不退；重複扣款、系統錯誤或我們無法提供服務時全額退費。App 內購買依 Apple 或 Google 規定向平台申請。")]
+    cards = "".join(f'<div class="plan"><h3>{e(n)}</h3><p class="pr"><b>NT${y}</b>／年<br><span>或 NT${m}／月</span></p><ul>' + "".join(f"<li>{e(t)}</li>" for t in fs) + '</ul>'
+                    '<p class="agree"><label><input type="checkbox" disabled> 我了解本服務付款後立即開通，依通訊交易解除權合理例外情事適用準則第 2 條第 5 款，開通後不適用 7 天解除權。</label></p>'
+                    '<p class="small">正式扣款後已付期間費用不退；可隨時取消，用到當期結束後不再扣款。</p>'
+                    '<button class="btn" type="button" disabled style="opacity:.6;cursor:not-allowed;width:100%">即將開放</button></div>' for n, y, m, fs in PLANS)
+    body = ('<style>.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.plan{border:2px solid #e6dcc8;border-radius:14px;padding:16px;background:#fffdf7}.plan h3{margin:.2em 0}.pr b{font-size:1.6em}.pr span{color:#666}.plan ul{padding-left:1.2em}.agree{font-size:.92em;background:#fff6dd;padding:8px;border-radius:8px}.small{font-size:.9em;color:#555}</style>'
+            '<nav class="bc"><a href="/">首頁</a> › 付費方案</nav><h1>Tomin104 付費方案</h1>'
+            '<p class="lead"><strong>法拍屋列表、地圖、篩選與物件公開資料都免費。付費方案給要看完整清單與明細的人，新訂閱前 14 天免費試用。</strong></p>'
+            '<section class="box"><h2>三個方案</h2><div class="plans">' + cards + '</div>'
+            '<p><a class="btn line" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">開放時通知我（LINE@）</a></p></section>'
+            '<section class="box"><h2>取消與退費</h2><ol>' + "".join(f"<li><b>{e(a)}</b>：{e(b)}</li>" for a, b in REFUND) + '</ol></section>'
+            '<section class="box"><h2>使用規則</h2><p>付費資料僅供訂閱者本人查閱，一個帳號最多 2 台裝置同時登入，不提供匯出與整批下載。禁止以程式抓取、轉載或商業再利用，詳見 <a href="/terms">使用條款</a>。</p></section>'
             + faq_html(faq) + contact_box())
-    return page(f"土地・持分專業版｜一年 5,990 元・14 天免費試用｜{NAME}", "法拍土地與持分完整清單、同段拍定行情、使用分區與健檢燈號。一年 NT$5,990 或月繳 NT$599，前 14 天免費試用；法拍屋查詢全部免費。", "/subscribe", body, [ORG, faq_ld(faq)])
+    return page(f"付費方案｜法拍屋 VIP、土地持分專業版、全方位｜{NAME}", "法拍屋 VIP 一年 3,990 元、土地・持分專業版 5,990 元、全方位 7,990 元，皆可月繳，前 14 天免費試用；法拍屋公開資料全部免費。", "/subscribe", body, [ORG, faq_ld(faq)])
 
 def terms_page():
-    body = ('<nav class="bc"><a href="/">首頁</a> › 使用條款</nav><h1>使用條款</h1><p class="note">草稿，待 Anna 確認後生效。</p>'
+    body = ('<nav class="bc"><a href="/">首頁</a> › 使用條款</nav><h1>使用條款</h1>'
             '<section class="box"><h2>一、資料來源與正確性</h2><p>本站物件資料整理自司法院法拍公告、台灣金融資產服務公司拍賣公告與內政部實價登錄；金額、拍次、點交以法院公告正本為準。本站內容不構成出價建議。</p></section>'
             '<section class="box"><h2>二、禁止抓取與轉載</h2><p>本站內容（含整理後的清單、統計、行情與專業版資料）受著作權法保護。未經 ' + e(COMPANY) + ' 書面同意，禁止以程式、爬蟲或其他自動化方式大量擷取，禁止轉載、重製、散布或作商業再利用。</p></section>'
-            '<section class="box"><h2>三、專業版帳號</h2><p>專業版帳號僅限訂閱者本人使用，同時最多 2 台裝置登入，不得出借、分享或轉售。資料可能含帳號識別資訊，用於追查外流。</p></section>'
+            '<section class="box"><h2>三、付費帳號</h2><p>付費帳號僅限訂閱者本人使用，同時最多 2 台裝置登入，不得出借、分享或轉售。資料可能含帳號識別資訊，用於追查外流。</p></section>'
             '<section class="box"><h2>四、違規處理</h2><p>違反本條款者，本公司得立即停權、不予退費，並依法追究民事與刑事責任。</p></section>'
-            '<section class="box"><h2>五、隱私</h2><p>個人資料處理方式見 <a href="/privacy">隱私權政策</a>。</p></section>' + contact_box())
+            '<section class="box"><h2>五、付費、取消與退費</h2><ol>' + "".join(f"<li><b>{e(x)}</b>：{e(y)}</li>" for x, y in REFUND) + '</ol></section>'
+            '<section class="box"><h2>六、隱私</h2><p>個人資料處理方式見 <a href="/privacy">隱私權政策</a>。</p></section>' + contact_box())
     return page(f"使用條款｜{NAME}", "Tomin104 法拍網使用條款：資料來源、禁止抓取與轉載、專業版帳號規則與違規處理。", "/terms", body, [ORG])

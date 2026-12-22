@@ -287,8 +287,8 @@ YING = "公告應買｜先買先贏"
 # 2026-12-23 Anna「是否被應買走你也要寫程式追蹤，像巧克力已經被買走」：ying_track.py 每天比對司法院／金服應買公告，公告已下架的標出來（結果以法院公告為準）
 try: YT = json.load(open("data/ying_track.json", encoding="utf-8"))
 except Exception: YT = {}
-def ying_gone(x): return YT.get(x.get("編號"), {}).get("狀態") in ("應買公告已下架", "應買已結束（金服）")
-def ying_tag(x): return "應買公告已下架" if ying_gone(x) else YING
+def ying_gone(x): return YT.get(x.get("編號"), {}).get("狀態") == "應買期滿"
+def ying_tag(x): return "應買期滿・待法院公告" if ying_gone(x) else YING
 # 照片載入失敗時自動換下一張，全部失敗就換成「照片請洽業務」（2026-11-18 Anna：卡片不可出現問號破圖）
 IMG_FB = ("var a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join('|')}"
           "else{this.onerror=null;var d=document.createElement('div');d.className='noimg';d.textContent='實拍照整理中';this.replaceWith(d)}")
@@ -943,8 +943,8 @@ def page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre=""
 <link rel="canonical" href="{e(url)}"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(url)}"><meta property="og:locale" content="zh_TW">{og_img}
 <link rel="alternate" type="text/plain" href="{SITE}/llms.txt" title="llms.txt"><link rel="alternate" type="application/rss+xml" title="最新法拍物件｜Tomin104 法拍網 Pitt&amp;Anna" href="{SITE}/feed.xml">{extra_head}
-<style>{CSS}</style>{ld}</head><body>
-<header class="top"><div class="hd"><a class="logo2" aria-label="回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="40" height="40"><span><b>Tomin104 法拍網</b><small>Pitt&amp;Anna</small></span></a><nav class="nv" aria-label="主要選單"><a href="/list">找物件</a><a href="/map">地圖找法拍屋</a><a href="/#countdown">3～14 天內開標</a><a href="/learn">法拍小教室</a><a href="/topic">常見問題</a><a href="/fees">收費</a><a href="/about">認識我們</a></nav><a class="hl" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>
+<style>{CSS}{NAV_CSS}</style>{ld}</head><body>
+<header class="top"><div class="hd"><a class="logo2" aria-label="回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="40" height="40"><span><b>Tomin104 法拍網</b><small>Pitt&amp;Anna</small></span></a>{topnav(path)}<a class="hl" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>{subnav(path)}
 {pre}<main>{"" if path in ("/", "/list") else BACK}{body}</main>
 <footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>拍次、底價、開標日來源：司法院與金服法拍公告；照片與坪數整理：透明房訊。更新 {e(UPDATED)}，實際拍賣內容請以法院公告為準。<br><a href="/privacy" style="display:inline-block;padding:10px 2px;font-size:14px;color:#fff">隱私權說明</a></footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
 
@@ -994,7 +994,7 @@ def card(x, big=False):
     old = f'<s>{e(re.sub(r"^售", "", x["原價"]))}</s>' if x["原價"] else ""
     top = "｜".join(filter(None, [ying_end(x) if is_ying(x) else inf.get("開標日期", ""), "" if is_ying(x) else x["狀態"], "新上架" if _within(x.get("新增日", "")) else "", "降價" if _within(x.get("異動日", "")) and x.get("降價前", 0) else ""]))
     text = f'{inf.get("完整地址","")} {x["地址"]} {x["區域"]} {x["類型"]} {inf.get("案號","")}'
-    return (f'<a class="card" href="/h/{e(x["編號"])}" data-t="{e(text)}" data-c="{e(area_of(x)[:2])}" data-a="{e(area_of(x))}" data-y="{e(x["類型"])}" data-p="{price_num(x["價格"])}" data-r="{9 if is_ying(x) else r}" data-d="{date_key(x)}" data-z="{_ping(x)}" data-j="{e(dv)}" data-f="{first_price(x)}"{"" if has_cover(x) else " data-n"}>'
+    return (f'<a class="card" href="/h/{e(x["編號"])}" data-t="{e(text)}" data-c="{e(area_of(x)[:2])}" data-a="{e(area_of(x))}" data-y="{e(x["類型"])}" data-p="{price_num(x["價格"])}" data-r="{9 if is_ying(x) else r}" data-d="{date_key(x)}" data-z="{_ping(x)}" data-j="{e(dv)}" data-f="{first_price(x)}" data-k="{deal_of(x) or 0}"{"" if has_cover(x) else " data-n"}>'
             f'<div class="ch">{e(top)}</div><div class="cv"' + (f' data-ph="{e("|".join(more))}"' if more else '') + f'>{img}{badge}</div>'
             f'<div class="b"><div class="m">{e(x["類型"])}｜{e(x["格局坪數"])}</div><h3>{e(card_name(x))}</h3>'
             + ((f'<div class="pr"><span>可能公告應買</span><b>{e(x["_flow"])}</b></div><div class="m">第三拍流標・實際依法院公告為準</div></div></a>' if x.get("_ying3") else
@@ -1063,7 +1063,7 @@ def map_query(x):
 
 def countdown(x):
     if is_ying(x) and ying_gone(x):
-        return '<p class="cd"><b>法院應買公告已下架</b>　可能已有人應買或撤回，實際結果以法院公告為準；想知道最新狀況請傳 LINE@ 問我們。</p>'
+        return '<p class="cd"><b>應買期間已過・等法院下一步公告</b>　可能再排下一拍，實際結果以法院公告為準；想知道最新狀況請傳 LINE@ 問我們。</p>'
     if is_ying(x):
         return '<p class="cd"><b>公告應買・先買先贏</b>　' + e(ying_end(x)) + '（期限與條件依法院公告）</p>'
     od = _open_date(x)
@@ -2938,7 +2938,8 @@ def promo_banner():
 
 exec(compile(open("learn.py", encoding="utf-8").read(), "learn.py", "exec"))
 exec(compile(open("helper.py", encoding="utf-8").read(), "helper.py", "exec"))
-exec(compile(open("landshare.py", encoding="utf-8").read(), "landshare.py", "exec"))   # 2026-12-22 /land 法拍土地、/share 持分物件
+exec(compile(open("landshare.py", encoding="utf-8").read(), "landshare.py", "exec"))
+exec(compile(open("portal.py", encoding="utf-8").read(), "portal.py", "exec"))   # 2026-12-23 大類選單、開標資訊、綜合查詢   # 2026-12-22 /land 法拍土地、/share 持分物件
 
 MAP_IDS, MAP_AREAS = set(), set()   # 2026-11-25 有座標的物件與行政區（詳情頁、區域頁才放地圖）
 MAP_PASS_HASH = 2008841021   # 內部版密碼的 djb2 雜湊（密碼不寫在程式裡，請向 Anna 索取）
@@ -3272,6 +3273,10 @@ if __name__ == "__main__":
         _n, _h = budget_page(_b); write(f"site/budget/{_b}.html", _h)
         if _n >= 3: urls.append((f"/budget/{_b}", 0.8))
     urls += landshare_pages()
+    _own_init(ITEMS)
+    for _p, _f, _pr in (("schedule", schedule_page, 0.8), ("stopped", stopped_page, 0.7), ("daily", daily_page, 0.8), ("links", links_page, 0.4), ("search", search_page, 0.7)):
+        write(f"site/{_p}.html", _f()); urls.append((f"/{_p}", _pr))
+    write("site/v3.html", home_v3(len(ITEMS), len(_LS.get("land", [])), len(_LS.get("share", [])), 0))
     _sp, _sn, _sw = sold_page(); write("site/sold.html", _sp); urls.append(("/sold", 0.8)); print("近期拍定頁", _sn, "件，有得標價", _sw)
     write("site/subscribe.html", subscribe_page()); urls.append(("/subscribe", 0.5)); write("site/terms.html", terms_page()); urls.append(("/terms", 0.3))
     _bh, _br = b_split(home_b()); write("site/b.html", _bh)   # 首頁 B 版預覽（不收錄）
