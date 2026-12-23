@@ -3291,6 +3291,7 @@ if __name__ == "__main__":
         write(f"site/{_p}.html", _f()); urls.append((f"/{_p}", _pr))
     write("site/v3.html", home_v3(len(ITEMS), len(_LS.get("land", [])), len(_LS.get("share", [])), 0))
     _sp, _sn, _sw = sold_page(); write("site/sold.html", _sp); urls.append(("/sold", 0.8)); print("近期拍定頁", _sn, "件，有得標價", _sw)
+    write("site/app.html", app_page(len(_LS.get("land", [])), len(_LS.get("share", [])))); urls.append(("/app", 0.6))   # 2026-12-23 土地持分移到 App
     write("site/subscribe.html", subscribe_page()); urls.append(("/subscribe", 0.5)); write("site/terms.html", terms_page()); urls.append(("/terms", 0.3))
     _bh, _br = b_split(home_b()); write("site/b.html", _bh)   # 首頁 B 版預覽（不收錄）
     if _br: write("site/b-rest.html", _br)

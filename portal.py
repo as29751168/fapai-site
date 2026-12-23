@@ -6,7 +6,7 @@ _TB = os.path.join(os.path.dirname(os.path.abspath(".")), "fapai-site-build-tool
 
 NAVG = [("找法拍屋", "/list", [("全部物件", "/list"), ("綜合查詢", "/search"), ("地圖", "/map"), ("比實登便宜", "/deals"), ("第三拍", "/round3"), ("點交物件", "/delivery"), ("降價更新", "/changes")]),
         ("開標資訊", "/schedule", [("投標總表", "/schedule"), ("開標結果", "/results"), ("近期拍定", "/sold"), ("提前停拍", "/stopped"), ("每日新增", "/daily")]),
-        ("土地・持分", "/land", [("法拍土地", "/land"), ("法拍持分", "/share")]),
+        ("App", "/app", [("土地・持分（App）", "/app"), ("註冊 App", "/app#reg")]),
         ("法拍知識庫", "/learn", [("法拍小教室", "/learn"), ("知識問答", "/topic"), ("成交案例", "/cases"), ("代標流程", "/process"), ("機關連結", "/links")]),
         ("付費方案", "/subscribe", [("方案與價格", "/subscribe"), ("會員專區", "/member"), ("使用條款", "/terms")]),
         ("關於我們", "/about", [("認識我們", "/about"), ("服務與收費", "/fees")])]
@@ -187,7 +187,7 @@ def search_form(action="/list"):
             '<fieldset><legend>其他條件</legend><label><input type="checkbox" name="k" value="1">比附近實登便宜</label><label><input type="checkbox" name="ph" value="1">有實拍照</label></fieldset>'
             '<label>排序<select name="s"><option value="">開標日近到遠</option><option value="pa">底價低到高</option><option value="pd">底價高到低</option></select></label>'
             '<div style="grid-column:1/-1;text-align:center"><button class="sbtn" type="submit">開始查詢</button></div>'
-            '<p class="note" style="grid-column:1/-1">坪數是法院公告的建物坪數（未含公設）。土地、持分請到 <a href="/land">法拍土地</a>、<a href="/share">法拍持分</a>；拍定結果請看 <a href="/sold">近期拍定</a>。</p></form>'
+            '<p class="note" style="grid-column:1/-1">坪數是法院公告的建物坪數（未含公設）。土地、持分只在 <a href="/app">Tomin104 App</a>；拍定結果請看 <a href="/sold">近期拍定</a>。</p></form>'
             '<script>function sfGo(f){var q=new URLSearchParams();function v(n){var x=f.elements[n];return x?(x.type==="checkbox"?(x.checked?x.value:""):x.value.trim()):""}'
             '["q","c","y","r","j","s","k","ph"].forEach(function(n){var x=v(n);if(x)q.set(n,x)});'
             'function rg(a,b,k){var A=v(a),B=v(b);if(A||B)q.set(k,(A||"0")+"-"+(B||"99999"))}rg("p1","p2","p");rg("z1","z2","z");'
@@ -225,7 +225,7 @@ def home_v3(items_n, land_n, share_n, sold_n):
             '<form action="/list" method="get" style="display:flex;gap:8px;margin:10px 0"><input name="q" placeholder="打地址、路名、社區或案號" style="flex:1;font-size:18px;padding:14px;border:2px solid #2f5d50;border-radius:12px;min-width:0" enterkeyhint="search"><button class="sbtn" style="min-width:0" type="submit">查詢</button></form>'
             + tb + p1 + p2 + p3 + p4 + p5 + js
             + f'<section class="box"><h2>綜合查詢</h2>{search_form()}</section>'
-            + f'<section class="box"><h2>土地・持分</h2><p><a class="btn" href="/land">法拍土地 {land_n:,} 筆</a> <a class="btn" href="/share">法拍持分 {share_n:,} 筆</a></p></section>'
+            + f'<section class="box"><h2>土地・持分在 App</h2><p>法拍土地 {land_n:,} 筆、持分 {share_n:,} 筆，只放在 Tomin104 App。</p><p><a class="btn" href="/app">註冊 App</a></p></section>'
             + kb + contact_box())
     h = page(f"法拍屋查詢｜全台法拍地圖、得標價與實登比價｜{NAME}", "全台法拍屋查詢：投標總表、開標結果、提前停拍、每日新增，綜合查詢與實登比價。", "/v3", body, [ORG])
     return h.replace('content="index,follow,max-image-preview:large,max-snippet:-1"', 'content="noindex,follow"')
@@ -285,7 +285,7 @@ def home_v3(items_n, land_n, share_n, sold_n):
     fc = "".join(f'<div class="fcw">{card(x)}' + line_btn(hook_of(x), "我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"], "v3feat", cls="btn line fcb", hint=" ") + "</div>" for x in feat)
     ask_msg = "我想了解法拍屋代標，請幫我看這間的公告和點交條件：" + chr(10) + "案名或地址："
     need = [("我有案子，想問代標", "已經看中一間，直接請我們看公告與風險", "#ask", "n1"), ("找自住法拍屋", "先選地區，只看點交的住家", "/list?j=點交", "n2"),
-            ("找投資物件", "看底價比實價登錄便宜的物件", "/list?k=1", "n3"), ("查土地或持分", f"法拍土地 {land_n:,} 筆、持分 {share_n:,} 筆", "/land", "n4"), ("先學法拍", "點交、保證金、流程一次看懂", "/learn", "n5")]
+            ("找投資物件", "看底價比實價登錄便宜的物件", "/list?k=1", "n3"), ("土地・持分在 App", f"土地 {land_n:,} 筆、持分 {share_n:,} 筆，註冊 App 看", "/app", "n4"), ("先學法拍", "點交、保證金、流程一次看懂", "/learn", "n5")]
     css = ("<style>.v3h{background:#16303f;color:#fff;border-radius:18px;padding:22px 18px;margin:6px 0 16px}.v3h h1{font-size:clamp(1.45rem,5.4vw,2.2rem);line-height:1.3;margin:0 0 10px;color:#fff}"
            ".v3h p{margin:0 0 14px;line-height:1.7;color:#dbe7ee}.v3h .co{font-size:13px;color:#a9c0cc;margin:10px 0 0}.v3h .bt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}"
            ".v3h .btn{margin:0;font-size:17px;font-weight:800;padding:13px 16px;border-radius:12px;flex:1 1 140px;text-align:center}.v3h .lbh{display:none}.v3h .btn{white-space:nowrap}.v3h .sec{background:#e8742a;border:0;color:#fff}.v3h .co2{margin:10px 0 0}.v3h .co2 a{color:#fff;font-weight:700}"
@@ -356,3 +356,20 @@ def cases_page():
             '<p>只放我們真實代標成交的案子，每件寫拍賣紀錄和我們做了什麼；不寫社區名、得標人、投標人數，也不寫獲利。之後成交的會陸續整理上來。</p>'
             + CASE_CSS + '<section class="box"><div class="ocs" style="flex-wrap:wrap;overflow:visible">' + "".join(case_card(c) for c in cs) + '</div></section>' + contact_box())
     return page(f"代標成交案例｜{NAME}", f"{NAME}真實代標成交案例 {len(cs)} 件：拍賣紀錄、點交狀況與我們做了什麼。", "/cases", body, [ORG])
+
+
+# ---------- 2026-12-23 Anna「土地和持分不是放在我的網站」「你這邊還要引導註冊App」----------
+APP_MSG = "我要註冊 Tomin104 App（土地・持分），開放時請通知我。想看的縣市："
+def app_page(land_n, share_n):
+    href = OA_URL + urllib.parse.quote(APP_MSG)
+    faq = [("網站為什麼沒有土地和持分？", "法拍土地和持分物件只放在 Tomin104 App 的「土地・持分專業版」，網站只放一般法拍屋。"),
+           ("App 什麼時候可以下載？", "App 正在準備上架 App Store 與 Google Play。先在 LINE@ 登記，開放當天我們第一個通知你。"),
+           ("要收費嗎？", "法拍屋查詢免費；土地・持分專業版一年 NT$5,990 或月繳 NT$599，新訂閱前 14 天免費試用，詳見付費方案。"),
+           ("持分、土地有什麼要注意？", "持分買到的是共有的一部分，通常不點交，使用要和其他共有人協調；土地要看使用分區與地上物。條件以法院公告正本為準。")]
+    body = ('<nav class="bc"><a href="/">首頁</a> › Tomin104 App</nav><h1>法拍土地、持分在 Tomin104 App</h1>'
+            f'<p class="lead"><strong>網站只放一般法拍屋。法拍土地（目前 {land_n:,} 筆）和持分（目前 {share_n:,} 筆）放在 Tomin104 App 的「土地・持分專業版」。</strong></p>'
+            '<section class="box" id="reg"><h2>先註冊，開放第一個通知你</h2><ol><li>按下面按鈕開啟 LINE</li><li>確認訊息，補上你想看的縣市</li><li>送出就完成登記</li></ol>'
+            f'<p><a class="btn line" href="{href}" target="_blank" rel="noopener">開啟 LINE 註冊 App</a></p><p class="small">開啟 LINE 後，確認訊息並送出。App 開放當天會在 LINE@ @tomin104 通知你。</p></section>'
+            '<section class="box"><h2>App 會有什麼</h2><ul><li>法拍土地、持分：縣市／區分類、法院公告資料、近期得標價</li><li>收藏物件，降價、流標、新公告時通知你</li><li>一般法拍屋查詢一樣免費</li></ul><p><a href="/subscribe">看付費方案與退費規則</a></p></section>'
+            + faq_html(faq) + contact_box())
+    return page(f"Tomin104 App｜法拍土地、持分專業版｜{NAME}", f"法拍土地 {land_n:,} 筆、持分 {share_n:,} 筆只放在 Tomin104 App，先用 LINE 註冊，開放第一個通知你；法拍屋查詢免費。", "/app", body, [ORG, faq_ld(faq)])

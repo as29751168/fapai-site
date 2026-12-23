@@ -106,7 +106,14 @@ def _ls_page(k, place, xs, sold, sub=None, crumbs=()):
     return path, (st["n"] if st else 0), h
 
 def landshare_pages():
-    """產生 /land、/share 三層頁，回傳 sitemap 網址（3 件以上）"""
+    """2026-12-23 Anna「土地和持分不是放在我的網站」「還要引導註冊App」：不再產生 /land /share 頁，舊網址轉 /app"""
+    for _d in ("site/land", "site/share"): shutil.rmtree(_d, ignore_errors=True)
+    for _f in ("site/land.html", "site/share.html", "site/sitemap-landshare.xml"):
+        if os.path.exists(_f): os.remove(_f)
+    open("site/_redirects", "a", encoding="utf-8").write("/land /app 301\n/land/* /app 301\n/share /app 301\n/share/* /app 301\n")
+    return []
+
+def _landshare_pages_old():
     urls = []
     for k in ("land", "share"):
         base = LS_KIND[k]["base"]; shutil.rmtree("site" + base, ignore_errors=True)
@@ -132,8 +139,8 @@ def landshare_links(place):
     out = []
     for k in ("land", "share"):
         n = sum(1 for x in _LS.get(k, []) if (x["city"] + x["dist"] == place or (len(place) == 2 and x["city"] == place)))
-        if n: out.append(f'<a href="{LS_KIND[k]["base"]}/{slug(place)}">{e(place)}{LS_KIND[k]["name"]}（{n}）</a>')
-    return ('<section class="box areas"><h2>土地與持分（另外整理，不在上面的列表）</h2>' + "".join(out) + "</section>") if out else ""
+        if n: out.append(f'{LS_KIND[k]["name"]} {n} 筆')
+    return (f'<section class="box appbox"><h2>{e(place)}的法拍土地、持分在 Tomin104 App</h2><p>這區目前有' + "、".join(out) + '。土地與持分只放在 App 的「土地・持分專業版」，網站不放。</p><p><a class="btn" href="/app">註冊 App，開放時第一個通知你</a></p></section>') if out else ""
 
 # ---------- 2026-12-22 Anna「已經拍定的不要下架，仍然寫拍定的價格，保留近 3 個月」：/sold 近期拍定（90 天）----------
 def sold_recent(days=90):
@@ -174,7 +181,7 @@ def sold_page():
     return page(f"近期拍定法拍屋得標價｜近 3 個月 {len(xs)} 件・每日更新｜{NAME}", lead[:150], "/sold", body, ld, SITE + "/og-tomin104.jpg"), len(xs), len(hw)
 
 # ---------- 2026-12-22 營運總管轉 Anna「學樹懶首頁一進來就是查詢」：首頁 B 版（/b，預覽給 Anna 比，不收錄）----------
-HB_TABS = ('<nav class="hbt"><a class="on" href="/b">法拍屋</a><a href="/land">法拍土地</a><a href="/share">持分物件</a><a href="/sold">近期拍定</a><a href="#fav" id="hbfav">♥ 我的收藏</a></nav>'
+HB_TABS = ('<nav class="hbt"><a class="on" href="/b">法拍屋</a><a href="/app">土地・持分（App）</a><a href="/sold">近期拍定</a><a href="#fav" id="hbfav">♥ 我的收藏</a></nav>'
            '<style>.hbt{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;scrollbar-width:none}.hbt a{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:2px solid #fff;color:#fff;font-weight:700;text-decoration:none;font-size:15px}.hbt a.on{background:#ffd84d;border-color:#ffd84d;color:#12324f}'
            '.hbmap{margin:0 0 16px;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(18,50,79,.12)}.hbmap iframe{display:block;width:100%;height:420px;border:0}@media(max-width:640px){.hbmap iframe{height:340px}}'
            '#hbn{position:fixed;left:8px;right:8px;bottom:64px;z-index:60;background:#12324f;color:#fff;border-radius:14px;padding:12px 40px 12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px;line-height:1.5}#hbn a{color:#ffd84d;font-weight:700}#hbn button{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;background:transparent;color:#fff;font-size:20px;cursor:pointer}'
