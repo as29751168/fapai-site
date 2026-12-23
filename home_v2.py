@@ -42,6 +42,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     soon.sort(key=lambda t: (cover_bad(t[1]), t[0], TW.index(t[1]["區域"][:2])))   # 12/05 Anna：封面難看的卡片排到後面
     cnt = {c: sum(1 for _, x in soon if x["區域"][:2] == c) for c in TW}
 
+
     def card(d, x):
         inf = x.get("資訊") or {}
         n = (d - TODAY).days
@@ -239,6 +240,22 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
         f'<p class="dnote">用內政部同社區、同路段實登換算，底價不是成交價，以法院公告正本為準。</p><p class="more"><a id="dall" href="/deals">看全部 {len(DEALS)} 間便宜排行 →</a></p>') if len(good) >= 3 else ""
     nli = lambda xs: "".join(f'<li><a href="/h/{e(x["編號"])}"><span>{e(x["區域"][:2])}{e(CNAME(x))}</span><b>{e(price(x))}</b></a></li>' for x in xs)
     tw1 = lambda xs: sorted(xs, key=lambda x: TW.index(x["區域"][:2]) if x["區域"][:2] in TW else 3)[:8]
+    # 12/23 Anna「精選沒看到」：首頁放本週精選。分數讀選案評分唯一主程式 pick_score.py 的 評分_日期.json；只挑住宅、開標前 2 天內不放、要有實拍照
+    fsec = ""
+    try:
+        import glob as _gb
+        _sf = sorted(_gb.glob("../上架助手/data/拍況/評分_*.json"))[-1]
+        _byid = {x["編號"]: x for x in D["104"]}; _fe = []
+        for it in sorted(json.load(open(_sf, encoding="utf-8"))["items"], key=lambda r: -(r.get("分數") or 0)):
+            x = _byid.get(it.get("HW")); d = open_date(x) if x else None
+            if not x or it.get("排除") or (it.get("分數") or 0) < 6 or not d or (d - TODAY).days < 3 or not real_photo(x): continue
+            if x.get("類型") not in ("大樓", "公寓", "透天", "一樓") or x.get("來源") == "國產署": continue
+            _fe.append((d, x))
+            if len(_fe) == 6: break
+        if _fe:
+            fsec = ('<section class="sec"><div class="wrap"><h2 class="hand">本週精選</h2><p class="lead">照我們的選案評分挑出來的住宅：拍次、點交、屋齡、和實價登錄比較，分數高的先放（開標前 2 天內不列）。</p>'
+                    '<div class="board all">' + "".join(card(d, x) for d, x in _fe) + '</div></div></section>')
+    except Exception as _ex: print("首頁精選略過：", _ex)
     nsec = ('<section class="sec" style="background:#f2f6fa"><div class="wrap nl">' + (f'<div><h2 class="hand">本週新上架法拍屋</h2><ul>{nli(tw1(NEW))}</ul><p class="ga"><a class="g2" href="/new">看全部新上架</a></p></div>' if NEW else "")
             + (f'<div><h2 class="hand">剛降價的法拍屋</h2><ul>{nli(tw1(CUT))}</ul><p class="ga"><a class="g2" href="/changes">看全部降價</a></p></div>' if CUT else "") + '</div></section>') if NEW or CUT else ""
     asec = ('<section class="sec"><div class="wrap"><h2 class="hand">雙北、桃園各區法拍屋</h2><div class="ar">' + "".join(f'<a href="{e(u)}">{e(a)}法拍屋（{n}）</a>' for a, u, n in AREAS) + '</div></div></section>') if AREAS else ""
@@ -259,7 +276,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
       f'<p class="more"><a id="soonall" data-n="{len(soon)}" href="/list?c={",".join(TW)}&d=3-14&ph=1">看全部雙北桃園 3～14 天內開標 →</a></p><p class="more"><a href="/results">法拍得標價查詢：最近標多少錢 →</a></p>'
       + '<div style="text-align:center">' + SHP.replace("%T%", f"台北、新北、桃園 3～14 天內開標法拍 {len(soon)} 件｜Tomin104 法拍網 Pitt&amp;Anna").replace("%U%", "/list?c=" + ",".join(TW) + f"&amp;d=3-14&amp;ph=1&amp;n={len(soon)}" + (f"&amp;f={soon[0][1]['編號']}" if soon else "")) + '</div>'
       '</div></section>'
-      + nsec + guide + vsec +
+      + fsec + nsec + guide + vsec +
       f'<section class="sec"><div class="wrap"><h2 class="hand">各縣市找物件</h2><p class="lead">全台 {total} 件，依司法院與金服法拍公告更新。</p><div class="cities">'
       + "".join(f'<a class="{"hot" if c in TW else ""}" href="{CITY_URL.get(c) or "/list?c=" + e(c)}">{e(c)}法拍屋<b>{n}</b></a>' for c, n in cities) + '</div></div></section>' + asec +
       f'<section class="sec ask"><div class="wrap ask-in"><h2 class="hand">看到喜歡的？傳案名給我們</h2><a class="btn-line" href="{LINE}" target="_blank" rel="noopener">加入 LINE@ 問物件</a>'
