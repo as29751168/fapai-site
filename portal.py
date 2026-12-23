@@ -100,22 +100,45 @@ def _crt(r): return re.sub(r"臺灣|地方法院", "", r.get("crtnm") or "")
 def _price(r):
     try: return wan(int(r.get("summinprc") or r.get("minprice") or 0))
     except Exception: return ""
-def _ctable(rows, cols, limit=300):
+def _cd_of(r):
+    """地址 → (縣市, 鄉鎮市區)；給投標總表選區域用"""
+    a = (r.get("budadd") or "").replace("臺", "台")
+    m = re.match(r"(..[縣市])(.{1,3}?[區鄉鎮市])", a)
+    return (m.group(1), m.group(2)) if m else ((a[:3], "") if a[2:3] in ("縣", "市") else ("", ""))
+def _ctable(rows, cols, limit=300, rattr=None):
     h = "".join(f"<th>{e(c)}</th>" for c, _ in cols)
-    b = "".join("<tr>" + "".join(f"<td>{f(r)}</td>" for _, f in cols) + "</tr>" for r in rows[:limit])
+    b = "".join("<tr" + (rattr(r) if rattr else "") + ">" + "".join(f"<td>{f(r)}</td>" for _, f in cols) + "</tr>" for r in rows[:limit])
     return f'<div style="overflow-x:auto"><table class="ctab"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>' + (f'<p class="note">只列前 {limit} 筆，共 {len(rows)} 筆。</p>' if len(rows) > limit else "")
 _SRC = '<p class="note">資料來源：司法院法拍公告（每日存檔整理）。拍賣日期、底價、拍次以法院公告正本為準；門牌對到本站物件的可點進看詳細，其餘請看法院公告。</p>'
 
+def _sched_filter(xs):
+    """12/23 Anna「今日投標要能選區域」：縣市＋鄉鎮市區兩層選單，只在瀏覽器篩，不換頁"""
+    cs = {}
+    for _, r in xs:
+        c, d = _cd_of(r)
+        if c: cs.setdefault(c, set()).add(d)
+    order = ["台北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", "苗栗縣", "台中市", "彰化縣", "南投縣", "雲林縣", "嘉義市", "嘉義縣", "台南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "台東縣"]
+    ks = sorted(cs, key=lambda c: (order.index(c) if c in order else 99, c))
+    js = json.dumps({c: sorted(x for x in cs[c] if x) for c in ks}, ensure_ascii=False)
+    return ('<div class="sflt" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px;background:#f4f7f9;border-radius:10px">'
+            '<b>選區域</b><select id="sfc" aria-label="縣市" style="font-size:16px;padding:6px"><option value="">全部縣市</option>'
+            + "".join(f'<option>{e(c)}</option>' for c in ks) + '</select><select id="sfd" aria-label="鄉鎮市區" style="font-size:16px;padding:6px" disabled><option value="">全部鄉鎮市區</option></select>'
+            f'<span id="sfn" style="color:#5b6875"></span></div><script>var SFD={js};</script>')
+SCHED_JS = r"""<script>(function(){var c=document.getElementById("sfc"),d=document.getElementById("sfd"),n=document.getElementById("sfn");
+function run(){var cv=c.value,dv=d.value,tot=0;document.querySelectorAll(".sday").forEach(function(s){var k=0;s.querySelectorAll("tbody tr").forEach(function(r){var ok=(!cv||r.dataset.c===cv)&&(!dv||r.dataset.d===dv);r.style.display=ok?"":"none";if(ok)k++});s.querySelector(".sn").textContent=k;s.style.display=k?"":"none";tot+=k;var a=document.querySelector('.ptab a[href="#d'+s.dataset.day+'"]');if(a){a.querySelector("b").textContent=k;a.style.display=k?"":"none"}});n.textContent=cv?("共 "+tot+" 筆"):"";try{sessionStorage.setItem("sf",cv+"|"+dv)}catch(e){}}
+c.onchange=function(){d.innerHTML='<option value="">全部鄉鎮市區</option>'+(SFD[c.value]||[]).map(function(x){return"<option>"+x+"</option>"}).join("");d.disabled=!c.value;run()};d.onchange=run;
+try{var v=(sessionStorage.getItem("sf")||"").split("|");if(v[0]&&SFD[v[0]]){c.value=v[0];c.onchange();if(v[1]){d.value=v[1];run()}}}catch(e){}})()</script>"""
 def schedule_page():
     day, xs = schedule_data()
     by = {}
     for d, r in xs: by.setdefault(d, []).append(r)
     cnt = "".join(f'<a href="#d{d:%m%d}"><b>{len(v)}</b><small>{d.month}/{d.day}（{"一二三四五六日"[d.weekday()]}）</small></a>' for d, v in sorted(by.items()))
-    sec = "".join(f'<h2 class="sec" id="d{d:%m%d}">{d.month}/{d.day}（{"一二三四五六日"[d.weekday()]}）開標 {len(v)} 筆</h2>'
-                  + _ctable(v, [("法院", _crt), ("地址", _addr_cell), ("拍次", _round), ("底價", _price), ("點交", lambda r: e(r.get("checkynstr") or "")), ("公告", lambda r: f'<a href="{_pdf(r.get("filenm"))}" target="_blank" rel="noopener">正本</a>' if r.get("filenm") else "")]) for d, v in sorted(by.items()))
+    _ra = lambda r: (lambda c: f' data-c="{e(c[0])}" data-d="{e(c[1])}"')(_cd_of(r))
+    sec = "".join(f'<div class="sday" data-day="{d:%m%d}"><h2 class="sec" id="d{d:%m%d}">{d.month}/{d.day}（{"一二三四五六日"[d.weekday()]}）開標 <span class="sn">{len(v)}</span> 筆</h2>'
+                  + _ctable(v, rattr=_ra, limit=2000, cols=[("法院", _crt), ("地址", _addr_cell), ("拍次", _round), ("底價", _price), ("點交", lambda r: e(r.get("checkynstr") or "")), ("公告", lambda r: f'<a href="{_pdf(r.get("filenm"))}" target="_blank" rel="noopener">正本</a>' if r.get("filenm") else "")]) + '</div>' for d, v in sorted(by.items()))
     t = f"法拍投標總表｜未來 10 天開標 {len(xs)} 筆"
     body = (f'<nav class="bc"><a href="/">首頁</a> › 投標總表</nav><h1>法拍投標總表：未來 10 天 {len(xs)} 筆</h1>'
-            f'<p>全台法院一般拍賣，依開標日排好。司法院 {_ymd(day)} 公告存檔。</p><div class="ptab">{cnt}</div>' + sec + _SRC + contact_box())
+            f'<p>全台法院一般拍賣，依開標日排好。司法院 {_ymd(day)} 公告存檔。</p>' + _sched_filter(xs) + f'<div class="ptab">{cnt}</div>' + sec + SCHED_JS + _SRC + contact_box())
     return page(f"{t}｜{NAME}", f"全台法院未來 10 天開標的法拍屋 {len(xs)} 筆，依開標日、法院排好，附法院公告正本。", "/schedule", body, [ORG])
 def stopped_page():
     day, xs = stopped_data()
@@ -269,7 +292,7 @@ def home_v3(items_n, land_n, share_n, sold_n):
            "@media(max-width:480px){.v3h{padding:16px 14px;margin-top:0}.v3h h1{font-size:1.35rem}.v3h p{margin:0 0 10px}}"
            ".need{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 18px}.need a{display:block;border:1px solid #d9e6df;border-radius:14px;padding:14px;background:#fff;text-decoration:none;color:#1d3b53}"
            ".need a b{display:block;font-size:17px;margin:0 0 4px}.need a span{font-size:13.5px;color:#5b6875}.need a.n1{background:#fff4ea;border-color:#e8742a}.need a.n1 b{color:#c4561a}"
-           ".team .ph{float:left;width:56px;height:56px;border-radius:50%;background:#dfe8e3;color:#2f5d50;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 10px 0 0}"
+           ".team .ph{float:left;width:56px;height:56px;border-radius:50%;background:#dfe8e3 url(/home/assets/pitt_anna.webp) no-repeat;background-size:210% auto;margin:0 10px 0 0}"
            ".team{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.team div{background:#f7f9f8;border-radius:12px;padding:12px}.team b{font-size:16px}"
            ".fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.fcw .fcb{display:block;text-align:center;margin:8px 0 0;font-weight:800}.fcw .lbh{display:none}"
            ".sbf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.sbf select{font-size:16px;padding:11px;border:1px solid #b9c9c0;border-radius:10px}.sbf .btn{margin:0;text-align:center;font-weight:800}"
@@ -283,11 +306,10 @@ def home_v3(items_n, land_n, share_n, sold_n):
             '<h2 id="need" style="font-size:1.2rem;margin:0 0 10px">你現在是哪一種？</h2><div class="need">'
             + "".join(f'<a class="{c}" href="{u}"><b>{e(t)}</b><span>{e(s)}</span></a>' for t, s, u, c in need) + '</div>'
             '<section class="box"><h2>誰幫你看、怎麼收費</h2><div class="team">'
-            '<div><span class="ph" aria-label="Pitt 照片（待補）">P</span><b>黃先生 Pitt</b><br>產權、現場與投標<br><a href="tel:0918313888">0918-313-888</a></div>'
-            '<div><span class="ph" aria-label="Anna 照片（待補）">A</span><b>林小姐 Anna</b><br>委託說明、得標後點交協助<br><a href="tel:0986678928">0986-678-928</a></div>'
+            '<div><span class="ph" role="img" aria-label="黃先生 Pitt" style="background-position:88% 18%"></span><b>黃先生 Pitt</b><br>產權、現場與投標<br><a href="tel:0918313888">0918-313-888</a></div>'
+            '<div><span class="ph" role="img" aria-label="林小姐 Anna" style="background-position:16% 30%"></span><b>林小姐 Anna</b><br>委託說明、得標後點交協助<br><a href="tel:0986678928">0986-678-928</a></div>'
             f'<div><b>代標服務費</b><br>2% 起，實際依案件報價<br><a href="/fee">看代標收費與流程</a></div></div>'
-            '<h3 style="margin:16px 0 6px">真實案例：樹林不點交案</h3><p style="margin:0 0 6px;line-height:1.7">金服案第三拍，查封筆錄記載拍賣後不點交。這類案子，委託後我們會先看公告與查封筆錄、確認不點交的原因與處理方式，再把底價、稅費、處理成本算成總成本，客人決定後才投標；得標後陪同處理後續。這一案得標 590.1 萬元，15.33 坪；之後同戶實價登錄 818 萬元（成交價，不是獲利）。</p>'
-            '<p style="margin:0;font-size:13px;color:#5b6875">每件法拍屋條件不同，過去成交不代表未來結果。<a href="/cases">看我們怎麼處理這一案</a></p></section>'
+            + cases_box() + '</section>'
             f'<section class="box"><h2>本週精選 3 件</h2><div class="fgrid">{fc}</div><p style="text-align:center;margin:12px 0 0"><a class="btn" href="/list">看全部 {items_n:,} 件法拍物件</a></p></section>'
             + sub_box()
             + '<section class="box" id="ask"><h2>開始諮詢：三步</h2><ol class="st3"><li>傳案名或地址給我們</li><li>我們先看法院公告，把要查的風險說清楚</li><li>想委託，再談查證範圍與費用</li></ol><div class="bt" style="display:flex;flex-wrap:wrap;gap:10px">'
@@ -296,3 +318,41 @@ def home_v3(items_n, land_n, share_n, sold_n):
             + CB_JS + AB_JS)
     h = page(f"法拍屋代標｜Pitt & Anna 幫你查風險、算總成本｜{NAME}", f"法拍屋代標找 Pitt & Anna：傳案名先幫你看法院公告、點交與總成本，代標服務費 2% 起、實際依案件報價。{COMPANY}。", "/v3", body, [ORG])
     return h.replace('content="index,follow,max-image-preview:large,max-snippet:-1"', 'content="noindex,follow"')
+
+# ───── 12/23 營運總管轉 Anna：成交案例改成可以放很多件（每件一頁 /cases/編號、首頁信任區輪播最新 3 件）─────
+def our_cases():
+    try: return json.load(open("data/our_cases.json", encoding="utf-8"))["cases"]
+    except Exception: return []
+_CF = [("區域", "區域"), ("類型", "類型"), ("拍賣方式", "拍賣"), ("拍次", "拍次"), ("開標日", "開標日"), ("底價", "底價"), ("得標價", "得標價"), ("得標價出處", "得標價出處"),
+       ("坪數", "坪數"), ("實價登錄（內政部）", "實登"), ("實登資料期間", "實登期間"), ("點交狀況", "點交")]
+def _case_title(c): return f'{c["區域"][3:] or c["區域"]}{("・" + c["拍次"]) if c.get("拍次") else ""}{("得標 " + c["得標價"].replace(" 元", "")) if c.get("得標價") else ""}'
+def case_card(c):
+    return (f'<a class="ocase" href="/cases/{e(c["id"])}"><b>{e(_case_title(c))}</b><span>{e(c.get("點交", ""))}</span>'
+            f'<small>{e(c.get("我們做了什麼", "")[:46])}…</small></a>')
+CASE_CSS = ("<style>.ocs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.ocase{flex:0 0 min(300px,86%);scroll-snap-align:start;display:block;border:1px solid #e3e8ec;border-radius:12px;padding:12px;background:#fff;color:#1d3b53;text-decoration:none}"
+            ".ocase b{display:block;font-size:16px;margin-bottom:4px}.ocase span{display:block;color:#7a4b00;font-size:14px;margin-bottom:4px}.ocase small{color:#5b6875;line-height:1.6}</style>")
+def cases_box(n=3):
+    cs = our_cases()[::-1][:n]
+    if not cs: return ""
+    return (CASE_CSS + f'<h3 style="margin:16px 0 6px">真實代標案例（{len(our_cases())} 件）</h3><div class="ocs">' + "".join(case_card(c) for c in cs) + '</div>'
+            '<p style="margin:6px 0 0;font-size:13px;color:#5b6875">每件法拍屋條件不同，過去成交不代表未來結果。<a href="/cases">看全部成交案例</a></p>')
+def case_page(c):
+    rows = [(k, c.get(f, "")) for k, f in _CF if c.get(f)]
+    t = f'代標成交案例：{_case_title(c)}'
+    body = (f'<nav class="bc"><a href="/">首頁</a> › <a href="/cases">成交案例</a> › {e(_case_title(c))}</nav><h1>{e(t)}</h1>'
+            f'<section class="box"><h2>我們做了什麼</h2><p style="line-height:1.8">{e(c.get("我們做了什麼", ""))}</p></section>'
+            '<section class="box"><h2>拍賣紀錄</h2>' + kv(rows) + '<p class="note">金額、拍次、點交以法院或金服公告正本為準；實價登錄來源為內政部不動產交易實價查詢服務網。不寫社區名、得標人與投標人數。每件法拍屋條件不同，過去成交不代表未來結果。</p></section>'
+            + contact_box())
+    return page(f"{t}｜{NAME}", f"{NAME}真實代標成交案例：{_case_title(c)}，{c.get('點交', '')}。看我們當時查了什麼、怎麼處理。", f"/cases/{c['id']}", body,
+                [ORG, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "成交案例", "item": SITE + "/cases"}, {"@type": "ListItem", "position": 3, "name": _case_title(c)}]}])
+def cases_page():
+    cs = our_cases()[::-1]
+    os.makedirs("site/cases", exist_ok=True)
+    for c in cs:
+        write(f"site/cases/{c['id']}.html", case_page(c))
+        try: globals()["urls"].append((f"/cases/{c['id']}", 0.5))
+        except Exception: pass
+    body = (f'<nav class="bc"><a href="/">首頁</a> › 成交案例</nav><h1>代標成交案例（{len(cs)} 件）</h1>'
+            '<p>只放我們真實代標成交的案子，每件寫拍賣紀錄和我們做了什麼；不寫社區名、得標人、投標人數，也不寫獲利。之後成交的會陸續整理上來。</p>'
+            + CASE_CSS + '<section class="box"><div class="ocs" style="flex-wrap:wrap;overflow:visible">' + "".join(case_card(c) for c in cs) + '</div></section>' + contact_box())
+    return page(f"代標成交案例｜{NAME}", f"{NAME}真實代標成交案例 {len(cs)} 件：拍賣紀錄、點交狀況與我們做了什麼。", "/cases", body, [ORG])

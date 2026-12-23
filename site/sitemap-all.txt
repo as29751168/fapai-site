@@ -1854,7 +1854,9 @@ https://tomin104.com/changes
 https://tomin104.com/new-house	
 https://tomin104.com/fees	
 https://tomin104.com/about	
+https://tomin104.com/cases/1	
 https://tomin104.com/cases	
+https://tomin104.com/cases/1	
 https://tomin104.com/learn	
 https://tomin104.com/learn/what-is-foreclosure-auction	
 https://tomin104.com/learn/delivery-or-not	
