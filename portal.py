@@ -274,7 +274,7 @@ def home_v3(items_n, land_n, share_n, sold_n):
         try: _use = json.load(open("../fapai-site-build-tools/court_data/use_check.json", encoding="utf-8"))
         except Exception: _use = {}
         # 12/23：deal_items 已排除開標前 2 天內（有效廣告期）、離島、差不到 50 萬的；首頁精選只挑公告正本查得到「住宅／住家」用途的（遠雄國都是一般事務所）
-        pool = [x for x in deal_items() if live_photos(photos(x)) and (_use.get(x["編號"]) or {}).get("res")]
+        pool = [x for x in deal_items() if live_photos(photos(x)) and photos(x)[0] in OG_DIMS and (_use.get(x["編號"]) or {}).get("res")]   # 12/23：首圖要確定讀得到（永和那張顯示「實拍照整理中」）
         pool.sort(key=lambda x: -(deal_of(x) or 0)); feat, seen_c = [], set()
         for x in pool:
             c = area_of(x)[:3]
@@ -288,7 +288,7 @@ def home_v3(items_n, land_n, share_n, sold_n):
             ("找投資物件", "看底價比實價登錄便宜的物件", "/list?k=1", "n3"), ("查土地或持分", f"法拍土地 {land_n:,} 筆、持分 {share_n:,} 筆", "/land", "n4"), ("先學法拍", "點交、保證金、流程一次看懂", "/learn", "n5")]
     css = ("<style>.v3h{background:#16303f;color:#fff;border-radius:18px;padding:22px 18px;margin:6px 0 16px}.v3h h1{font-size:clamp(1.45rem,5.4vw,2.2rem);line-height:1.3;margin:0 0 10px;color:#fff}"
            ".v3h p{margin:0 0 14px;line-height:1.7;color:#dbe7ee}.v3h .co{font-size:13px;color:#a9c0cc;margin:10px 0 0}.v3h .bt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}"
-           ".v3h .btn{margin:0;font-size:17px;font-weight:800;padding:13px 16px;border-radius:12px;flex:1 1 140px;text-align:center}.v3h .lbh{display:none}.v3h .sec{background:#e8742a;border:0;color:#fff}.v3h .co2{margin:10px 0 0}.v3h .co2 a{color:#fff;font-weight:700}"
+           ".v3h .btn{margin:0;font-size:17px;font-weight:800;padding:13px 16px;border-radius:12px;flex:1 1 140px;text-align:center}.v3h .lbh{display:none}.v3h .btn{white-space:nowrap}.v3h .sec{background:#e8742a;border:0;color:#fff}.v3h .co2{margin:10px 0 0}.v3h .co2 a{color:#fff;font-weight:700}"
            "@media(max-width:480px){.v3h{padding:16px 14px;margin-top:0}.v3h h1{font-size:1.35rem}.v3h p{margin:0 0 10px}}"
            ".need{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 18px}.need a{display:block;border:1px solid #d9e6df;border-radius:14px;padding:14px;background:#fff;text-decoration:none;color:#1d3b53}"
            ".need a b{display:block;font-size:17px;margin:0 0 4px}.need a span{font-size:13.5px;color:#5b6875}.need a.n1{background:#fff4ea;border-color:#e8742a}.need a.n1 b{color:#c4561a}"
@@ -301,8 +301,8 @@ def home_v3(items_n, land_n, share_n, sold_n):
            + CB_CSS + "</style>")
     body = (css + '<section class="v3h"><h1>法拍屋代標｜Pitt &amp; Anna 幫你查風險、算總成本</h1>'
             '<p>看公告、查點交、算總成本、投標到交屋過戶，一路陪你。</p><div class="bt">'
-            + line_btn("傳案名，請幫我看", ask_msg, "v3hero", cls="btn line", hint=" ")
-            + f'<a class="btn sec" href="#cb">請 Anna 回電</a></div><p class="co2"><a href="#need">我還沒找到物件 →</a></p><p class="co">{e(COMPANY)}｜統一編號 22857204｜不動產經紀業</p></section>'
+            + line_btn("LINE 傳案名", ask_msg, "v3hero", cls="btn line", hint=" ")
+            + f'<a class="btn sec" href="#cb">請 Anna 回電</a></div><p class="bnd" style="margin:10px 0 0;color:#dbe6ec;font-size:14px;line-height:1.6">先傳案名，我們先看法院公告，告訴你有哪些風險要查；想委託再談查證範圍與費用。</p><p class="co2"><a href="#need">我還沒找到物件 →</a></p><p class="co">{e(COMPANY)}｜統一編號 22857204｜不動產經紀業</p></section>'
             '<h2 id="need" style="font-size:1.2rem;margin:0 0 10px">你現在是哪一種？</h2><div class="need">'
             + "".join(f'<a class="{c}" href="{u}"><b>{e(t)}</b><span>{e(s)}</span></a>' for t, s, u, c in need) + '</div>'
             '<section class="box"><h2>誰幫你看、怎麼收費</h2><div class="team">'

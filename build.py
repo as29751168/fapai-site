@@ -1784,7 +1784,7 @@ def detail_page(x):
             + (f"公告應買，{ying_end(x)}。" if is_ying(x) else "") + (f'開標日期{inf["開標日期"]}。' if inf.get("開標日期") else "") + vline + HAUNT_TXT.get(haunt_status(x)[0], "") + "提供代標、產權調查、貸款諮詢。")
     gal = ('<div class="gal sl"><div class="slt">' + "".join(f'<img {"fetchpriority=high " if i==0 else "loading=lazy "}src="{e(cover_src(u) if i==0 else u)}"{(" data-full=" + chr(34) + e(u) + chr(34)) if i==0 and cover_src(u)!=u else ""} alt="{e((comm + " ") if comm else "")}{e(addr)} 法拍屋照片{i+1}" onerror="{e(GAL_FB)}">' for i, u in enumerate(ph)) + '</div>' + ('<button type="button" class="sp" aria-label="上一張">‹</button><button type="button" class="sn" aria-label="下一張">›</button><span class="sc">1 / %d</span>' % len(ph) if len(ph) > 1 else "") + "</div>") if ph else '<div class="gal"><div class="noimg" style="height:210px;width:100%;border-radius:0;padding-top:40px;box-sizing:border-box">實拍照整理中，歡迎 LINE@ 詢問</div></div>'   # 12/08 沒照片的物件也要有返回、收藏、底部聯絡列
     if ph and _is_street(ph[0]): gal += '<p class="note" style="text-align:left">目前只有附近街景照片，非本戶實拍，僅供參考。</p>'   # 2026-12-05
-    pr = (f'<s>{e(x["原價"])}</s>' if x["原價"] else "") + e(x["價格"])
+    pr = (f'<s>{e(x["原價"])}</s>' if x["原價"] else "") + e(re.sub("^售", "公告應買價 " if is_ying(x) else "底價 ", x["價格"]))   # 12/23 GPT：不寫籠統的「售」
     if is_flow(x) and x.get("_ying3"):
         pr = (f'第三拍流標，可能進入公告應買 {e(x["_flow"])}<small style="display:block;font-size:14px;font-weight:400;line-height:1.6">（第三拍流標後通常先公告應買，以第三拍底價承買；應買期間與條件尚未公告，實際依法院公告為準）</small>')
     elif is_flow(x):
@@ -1843,10 +1843,10 @@ def detail_page(x):
     _qs = ([("點交", _q1, "#key" if "點交" in plain_box(x) else "#notes")] if _q1 else []) + [("資金", "要準備多少自備款？", "#tools")] + ([("出價", f"底價 {_p0}，附近最近標多少？", "/results" + (f"?c={urllib.parse.quote(area_of(x)[:2])}" if area_of(x)[:2] in ("台北", "新北", "桃園", "台中") else ""))] if area_of(x)[:2] in ("台北", "新北", "桃園", "台中") else [])
     _cdq = ("<style>.aq{border:1px solid #cfe9d8;background:#f1faf4;border-radius:12px;padding:14px;margin:14px 0}.aq h2{font-size:18px!important;margin:0 0 6px!important;padding:0!important;border:0!important}.aq h2:before{display:none}.aq .aqi{background:none!important;display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #d7eadd;color:#18354b;text-decoration:none;font-weight:700;font-size:16px;line-height:1.5}.aq .aqi span{flex:0 0 auto;background:#18354b;color:#fff;border-radius:6px;padding:1px 8px;font-size:14px}.aq .aqi:after{content:'›';margin-left:auto;font-size:22px}.aq .st{margin:10px 0;font-size:15px;line-height:1.7;color:#3a4c58}.aq .btn{margin:0;width:100%;text-align:center;border-radius:999px;font-weight:700}</style>"
             '<div class="aq"><h2>這間，你可能想先問</h2>' + "".join(f'<a class="aqi" href="{u}"><span>{t}</span>{e(h)}</a>' for t, h, u in _qs) + f'<p class="st">傳案名 → 我們回你風險重點 → 你再決定要不要{"承買" if is_ying(x) else "標"}</p>'
-            + line_btn(hook_of(x), "我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"], "countdown", hint=COPY_HINT) + "</div>"
+            + "</div>"
             + "<style>" + CB_CSS + "</style>" + callback_form(_short_name(x)) + CB_JS) if live(x) else (   # 12/23 GPT 第 1、2 項：每案自己的問法＋回電表單
             '<div class="aq"><h2>這間，你可能想先問</h2><p class="st">等法院下一次公告前，可以先請我們看這案的公告與點交條件</p>'
-            + line_btn(hook_of(x), "我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"], "countdown", hint=COPY_HINT) + "</div>"
+            + "</div>"
             + "<style>" + CB_CSS + "</style>" + callback_form(_short_name(x)) + CB_JS)   # 12/23 營運總管：大學劍橋這類等下次公告的也要有
     if _cd and inf.get("開標日期"): tags = tags.replace(f'<span class="tag">開標 {e(inf["開標日期"])}</span>', "")
     _hs = haunt_status(x)[0]
@@ -1881,7 +1881,7 @@ def detail_page(x):
     _ovl = (f'<div class="ovl" data-id="{e(x["編號"])}"><a class="ob bk2" href="/" aria-label="返回">‹</a><span class="sp2"></span>'
             '<button type="button" class="ob pk" aria-label="加入比較">PK</button><button type="button" class="ob hv" aria-label="收藏"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>'
             '<button type="button" class="ob" data-share aria-label="分享"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button></div>')
-    _ntf = line_btn("降價／流標通知我", f"{_short_name(x)} 降價或流標時通知我" + chr(10) + SITE + "/h/" + x["編號"], "notify", cls="btn ntf", hint=None) if False else ('<p class="yp" style="margin:6px 0 0;font-weight:700;color:#7a4b00">公告應買價，期限與條件依法院公告</p>' if is_ying(x) else "")
+    _ntf = (('<p class="yp" style="margin:6px 0 0;font-weight:700;color:#7a4b00">公告應買價，期限與條件依法院公告</p>') if is_ying(x) else "") + '<div class="pq" style="margin:10px 0 0">' + line_btn(hook_of(x), "我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"], "price", cls="btn line", hint="先傳案名，我們先看法院公告，告訴你有哪些風險要查；想委託再談查證範圍與費用。") + '</div>'   # 12/23 GPT：問這案放價格旁
     # 12/05 Anna 傳 591：「大家都在問」一鍵問、「搶手物件」橫滑、「周邊配套」地圖＋導航
     _sn = _short_name(x)
     _asks = [("請問這件還能投標嗎？", f"請問 {_sn} 還能投標嗎？"), ("同社區實登價參考？", f"想看 {_sn} 同社區、附近實登價參考"),
