@@ -901,12 +901,12 @@ GEO_JS = ('<script>(function(){var d=document,P=location.pathname;if(!/^\\/(inde
   'if(!steps.length)return;var w=d.createElement("div");w.className="gtour";w.innerHTML="<div class=\\"hl\\"></div><div class=\\"tbx\\"><div class=\\"tp\\"></div><button type=\\"button\\" class=\\"ok\\">下一步</button></div>";d.body.appendChild(w);var i=0;'
   'function show(){var e=steps[i][0];e.scrollIntoView({block:"center"});setTimeout(function(){var r=e.getBoundingClientRect(),h=Math.min(r.height,innerHeight*0.45),hl=w.querySelector(".hl");hl.style.left=(r.left-6)+"px";hl.style.top=(r.top-6)+"px";hl.style.width=(r.width+12)+"px";hl.style.height=(h+12)+"px";'
   'var bx=w.querySelector(".tbx"),below=(r.top+h/2)<innerHeight/2;bx.style.top=below?"auto":"24px";bx.style.bottom=below?"32px":"auto";w.querySelector(".tp").innerHTML=steps[i][1]+"<small>"+steps[i][2]+"</small>";w.querySelector(".ok").textContent=i<steps.length-1?"下一步":"知道了"},250)}'
-  'w.querySelector(".ok").onclick=function(){i++;if(i>=steps.length){w.remove();scrollTo(0,0)}else show()};show()}'
+  'var y0=scrollY;w.querySelector(".ok").onclick=function(){i++;if(i>=steps.length){w.remove();scrollTo(0,y0)}else show()};show()}'
   'function tourLater(){setTimeout(tour,700)}'
   # 學 591 研究：先用自己的說明框問，按「好」才跳手機的定位權限；拒絕或失敗就照常顯示全部（座標只在手機上算，不送出）
   'function ask(){var w=d.createElement("div");w.className="gdlg";w.innerHTML="<div class=\\"bx\\"><p><b>找你附近的法拍屋？</b>用手機定位找出你所在的縣市，位置只在你的手機上計算，不會傳出去。</p><div class=\\"bt\\"><button type=\\"button\\">先不要</button><button type=\\"button\\">好</button></div></div>";d.body.appendChild(w);'
   'var bs=w.querySelectorAll(".bt button");bs[0].onclick=function(){w.remove();tourLater()};bs[1].onclick=function(){w.remove();near(function(c){if(c&&c!==cur())dlg(c);else tourLater()},tourLater)}}'
-  'var PV=+(L("pv104")||0)+1;L("pv104",String(PV));if(PV<3)return;if(!L("geoAsk104")&&!SH0&&!cur()){L("geoAsk104","1");setTimeout(ask,1500)}else if(!L("tour104"))setTimeout(tour,1500)'
+  'var PV=+(L("pv104")||0)+1;L("pv104",String(PV));if(PV<3||(performance.getEntriesByType("navigation")[0]||{}).type==="back_forward")return;if(!L("geoAsk104")&&!SH0&&!cur()){L("geoAsk104","1");setTimeout(ask,1500)}else if(!L("tour104"))setTimeout(tour,1500)'
   '})()</script>')
 CLICK_JS = CLICK_JS + UX_JS + GEO_JS
 
