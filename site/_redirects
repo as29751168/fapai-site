@@ -178,6 +178,10 @@
 /h/HW201527 / 301
 /h/HW201559 / 301
 /h/HW201558 / 301
+/land /app 301
+/land/* /app 301
+/share /app 301
+/share/* /app 301
 /urban/%E4%B8%89%E6%B0%91 /urban 301
 /urban/%E4%B8%89%E9%87%8D /urban 301
 /urban/%E4%BD%B3%E9%87%8C /urban 301

@@ -1,45 +1,95 @@
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
 User-agent: *
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
+Disallow: /pro
+Disallow: /api/
 
 User-agent: Googlebot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
+Disallow: /pro
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
+Disallow: /pro
+Disallow: /api/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
+Disallow: /pro
+Disallow: /api/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
+Disallow: /pro
+Disallow: /api/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
+Disallow: /pro
+Disallow: /api/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
+Disallow: /pro
+Disallow: /api/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
+Disallow: /pro
+Disallow: /api/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
+Disallow: /pro
+Disallow: /api/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
+Disallow: /pro
+Disallow: /api/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /tag/
+Disallow: /*?
+Disallow: /i/
+Disallow: /pro
+Disallow: /api/
 
 Sitemap: https://tomin104.com/sitemap.xml

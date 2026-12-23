@@ -76,7 +76,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     CSS = """
     *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#18222d;background:#fff;line-height:1.6}
     a{color:inherit}.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-    .hand{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif}
+    .hand{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700;font-synthesis:none;-webkit-font-smoothing:antialiased;transform:none;letter-spacing:0}   /* 12/22 Anna：手機 Safari 標題字形扭曲 → 關掉瀏覽器自己合成粗體 */
     .hd{position:sticky;top:0;z-index:9;background:#fff;border-bottom:3px solid #12324f}
     .hd-in{display:flex;align-items:center;gap:18px;min-height:64px}.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
     .logo img{border-radius:50%;object-fit:cover;object-position:50% 20%;background:#dbe9f7}.logo b{display:block;font-size:19px;color:#12324f;line-height:1.1}.logo small{color:#5b6875;font-size:12px}

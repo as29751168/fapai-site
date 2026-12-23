@@ -35,7 +35,7 @@
 - [南投草屯鎮法拍屋](https://tomin104.com/area/%E5%8D%97%E6%8A%95%E8%8D%89%E5%B1%AF%E9%8E%AE): 4筆
 - [南投集集鎮法拍屋](https://tomin104.com/area/%E5%8D%97%E6%8A%95%E9%9B%86%E9%9B%86%E9%8E%AE): 1筆
 - [台中北區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%8C%97%E5%8D%80): 11筆
-- [台中北屯區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%8C%97%E5%B1%AF%E5%8D%80): 17筆
+- [台中北屯區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%8C%97%E5%B1%AF%E5%8D%80): 18筆
 - [台中南區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%8D%97%E5%8D%80): 11筆
 - [台中南屯區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%8D%97%E5%B1%AF%E5%8D%80): 9筆
 - [台中后里區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%90%8E%E9%87%8C%E5%8D%80): 2筆
@@ -43,7 +43,7 @@
 - [台中大肚區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%A4%A7%E8%82%9A%E5%8D%80): 1筆
 - [台中大里區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%A4%A7%E9%87%8C%E5%8D%80): 6筆
 - [台中大雅區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%A4%A7%E9%9B%85%E5%8D%80): 4筆
-- [台中太平區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%A4%AA%E5%B9%B3%E5%8D%80): 9筆
+- [台中太平區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E5%A4%AA%E5%B9%B3%E5%8D%80): 10筆
 - [台中東勢區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E6%9D%B1%E5%8B%A2%E5%8D%80): 2筆
 - [台中東區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E6%9D%B1%E5%8D%80): 4筆
 - [台中梧棲區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E6%A2%A7%E6%A3%B2%E5%8D%80): 2筆
@@ -56,13 +56,13 @@
 - [台中西區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E8%A5%BF%E5%8D%80): 15筆
 - [台中西屯區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E8%A5%BF%E5%B1%AF%E5%8D%80): 24筆
 - [台中豐原區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E8%B1%90%E5%8E%9F%E5%8D%80): 1筆
-- [台中龍井區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E9%BE%8D%E4%BA%95%E5%8D%80): 1筆
+- [台中龍井區法拍屋](https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E9%BE%8D%E4%BA%95%E5%8D%80): 2筆
 - [台北中山區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E4%B8%AD%E5%B1%B1%E5%8D%80): 17筆
-- [台北中正區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E4%B8%AD%E6%AD%A3%E5%8D%80): 4筆
-- [台北信義區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E4%BF%A1%E7%BE%A9%E5%8D%80): 8筆
+- [台北中正區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E4%B8%AD%E6%AD%A3%E5%8D%80): 5筆
+- [台北信義區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E4%BF%A1%E7%BE%A9%E5%8D%80): 9筆
 - [台北內湖區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E5%85%A7%E6%B9%96%E5%8D%80): 7筆
 - [台北北投區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E5%8C%97%E6%8A%95%E5%8D%80): 4筆
-- [台北南港區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E5%8D%97%E6%B8%AF%E5%8D%80): 4筆
+- [台北南港區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E5%8D%97%E6%B8%AF%E5%8D%80): 5筆
 - [台北士林區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E5%A3%AB%E6%9E%97%E5%8D%80): 11筆
 - [台北大同區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E5%A4%A7%E5%90%8C%E5%8D%80): 2筆
 - [台北大安區法拍屋](https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E5%A4%A7%E5%AE%89%E5%8D%80): 10筆
@@ -167,9 +167,9 @@
 - [彰化芬園鄉法拍屋](https://tomin104.com/area/%E5%BD%B0%E5%8C%96%E8%8A%AC%E5%9C%92%E9%84%89): 2筆
 - [彰化芳苑鄉法拍屋](https://tomin104.com/area/%E5%BD%B0%E5%8C%96%E8%8A%B3%E8%8B%91%E9%84%89): 2筆
 - [彰化鹿港鎮法拍屋](https://tomin104.com/area/%E5%BD%B0%E5%8C%96%E9%B9%BF%E6%B8%AF%E9%8E%AE): 2筆
-- [新北三峽區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E4%B8%89%E5%B3%BD%E5%8D%80): 5筆
+- [新北三峽區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E4%B8%89%E5%B3%BD%E5%8D%80): 6筆
 - [新北三芝區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E4%B8%89%E8%8A%9D%E5%8D%80): 6筆
-- [新北三重區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E4%B8%89%E9%87%8D%E5%8D%80): 11筆
+- [新北三重區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E4%B8%89%E9%87%8D%E5%8D%80): 12筆
 - [新北中和區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E4%B8%AD%E5%92%8C%E5%8D%80): 10筆
 - [新北五股區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E4%BA%94%E8%82%A1%E5%8D%80): 2筆
 - [新北八里區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E5%85%AB%E9%87%8C%E5%8D%80): 7筆
@@ -184,6 +184,7 @@
 - [新北泰山區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E6%B3%B0%E5%B1%B1%E5%8D%80): 3筆
 - [新北淡水區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E6%B7%A1%E6%B0%B4%E5%8D%80): 23筆
 - [新北深坑區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E6%B7%B1%E5%9D%91%E5%8D%80): 1筆
+- [新北烏來區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E7%83%8F%E4%BE%86%E5%8D%80): 1筆
 - [新北瑞芳區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E7%91%9E%E8%8A%B3%E5%8D%80): 4筆
 - [新北石門區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E7%9F%B3%E9%96%80%E5%8D%80): 1筆
 - [新北萬里區法拍屋](https://tomin104.com/area/%E6%96%B0%E5%8C%97%E8%90%AC%E9%87%8C%E5%8D%80): 7筆
@@ -402,7 +403,7 @@
 - [台東縣透天法拍屋](https://tomin104.com/tag/%E5%8F%B0%E6%9D%B1%E7%B8%A3/townhouse): 3件
 - [台東縣500萬以下法拍屋](https://tomin104.com/tag/%E5%8F%B0%E6%9D%B1%E7%B8%A3/u500): 3件
 - [基隆市1000～2000萬法拍屋](https://tomin104.com/tag/%E5%9F%BA%E9%9A%86%E5%B8%82/1000-2000): 7件
-- [基隆市500～1000萬法拍屋](https://tomin104.com/tag/%E5%9F%BA%E9%9A%86%E5%B8%82/500-1000): 8件
+- [基隆市500～1000萬法拍屋](https://tomin104.com/tag/%E5%9F%BA%E9%9A%86%E5%B8%82/500-1000): 7件
 - [基隆市屋齡15年內法拍屋](https://tomin104.com/tag/%E5%9F%BA%E9%9A%86%E5%B8%82/age15): 5件
 - [基隆市公寓法拍屋](https://tomin104.com/tag/%E5%9F%BA%E9%9A%86%E5%B8%82/apartment): 22件
 - [基隆市大樓法拍屋](https://tomin104.com/tag/%E5%9F%BA%E9%9A%86%E5%B8%82/building): 13件
