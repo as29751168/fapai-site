@@ -1748,14 +1748,66 @@ def hist_rows(x):
     h = COURT_H["items"].get(x["編號"]) or []
     if not h: return ""
     t = datetime.date.today(); rows = []
-    for n, d, p, r, _s in reversed(h):
+    def _dk(t):
+        try: y, m, dd = map(int, t[1].split('/')); return (y, m, dd)
+        except Exception: return (0, 0, 0)
+    def _rn(t):
+        m = re.search(r"\d+", t[0]); return int(m.group()) if m else (3.5 if t[0] == "公告應買" else 0)
+    h = sorted(h, key=lambda t: (_rn(t), _dk(t)), reverse=True)   # 12/23 依拍次排（新的在上）
+    for i, (n, d, p, r, _s) in enumerate(h):
+        _hi = [t for t in h[:i] if _rn(t) > _rn((n, d))]
+        if _hi:   # 12/23 漏洞：舊紀錄的日期比後面拍次還晚（珍珠觀邸第3拍 116/2/26 在第4拍 116/1/6 之後）→ 日期不顯示，結果寫進入下一拍
+            if _dk((n, d)) > min(_dk(t) for t in _hi): d = ""
+            if not r: r = "未拍定（進入下一拍）"
+        if not d:
+            rows.append(f"<tr><td>{e(n)}</td><td>—</td><td>{p:,g} 萬</td><td>{e(r)}</td></tr>"); continue
         y, m, dd = map(int, d.split("/")); past = datetime.date(y + 1911, m, dd) < t
+        if not past and r == "未拍定" and n != "公告應買": r = "即將開標"   # 12/23 漏洞：還沒開標卻寫未拍定
         r = r or ("應買中" if n == "公告應買" and past else "等結果" if past else "即將開標" if n != "公告應買" else "即將開始")
         if is_flow(x) and r == "等結果": r = "流標"
         rows.append(f"<tr><td>{e(n)}</td><td>{e(d)}{' 起' if n == '公告應買' else ''}</td><td>{p:,g} 萬</td><td>{e(r)}</td></tr>")
     s0 = COURT_H.get("since", ""); s0 = f"{int(s0[:4]) - 1911}/{int(s0[4:6])}/{int(s0[6:])}" if s0 else ""
     return ('<section class="box"><h2>歷次拍賣紀錄</h2><table class="hist"><tr><th>場次</th><th>日期</th><th>底價</th><th>結果</th></tr>' + "".join(rows)
             + f'</table><p class="note" style="text-align:left">{s0} 起每天存檔司法院與金服公告，更早的場次是本站原有紀錄，可能不完整。「未拍定」表示之後又排了下一場。實際以法院公告為準。</p></section>')
+
+# ---------- 2026-12-23 Anna 確認「大字方塊版」模板：三格重點表、拍賣進度、功能圖示、教學鍵、附註、上一案／下一案 ----------
+TPL_CSS = ('<style>.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #9fcf8c;margin:10px 0 0}.g3>div{border-right:1px solid #9fcf8c;text-align:center;display:flex;flex-direction:column}.g3>div:nth-child(3n){border-right:0}'
+           '.g3 .l{background:#dcf5d3;color:#123;font-size:17px;padding:6px 2px;border-bottom:1px solid #9fcf8c}.g3 .v{background:#f1f1ef;padding:8px 2px;font-size:21px;font-weight:700;line-height:1.35}.g3 .r{color:#d81b1b}.g3 .bl{color:#0b3fa8}.g3+.g3{border-top:0;margin-top:0}'
+           '.cdb{display:inline-block;background:#d81b1b;color:#fff!important;font-weight:900;font-size:18px;padding:2px 12px;border-radius:6px;margin:6px 0 0}.cdb:empty{display:none}'
+           '.stp{display:flex;margin:10px 0 0}.stp div{flex:1;text-align:center;font-size:16px;line-height:1.4;padding:6px 2px;background:#e3e3e0;color:#555;border-right:2px solid #fff}.stp div.dn{background:#c9c9c4;color:#333}.stp div.now{background:#d81b1b;color:#fff;font-weight:900}'
+           '.icg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 0}.icg a{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid #9fcf8c;border-radius:10px;padding:10px 2px;text-decoration:none;color:#123;font-size:17px;font-weight:700}.icg svg{width:34px;height:34px}'
+           '.tip{margin:12px 0 0;background:#fff6d8;border:2px solid #e0b100;padding:8px 12px;border-radius:8px}.tip b{font-size:19px}.tip ul{margin:2px 0 0;padding-left:1.2em}'
+           '.box.hero{display:block}.box.hero>*{max-width:100%}.tgd{margin:0 0 10px;background:#fffbe0;border:2px solid #e0b100;border-radius:10px;padding:8px 10px;font-size:18px}.tgd .tb{margin-top:6px;display:flex;gap:8px}.tgd button{font:inherit;font-size:17px;border-radius:8px;padding:6px 14px;border:1px solid #999;background:#fff;min-height:44px}.tgd button.go{background:#0f5a3a;color:#fff;border:0}.tgd ol{margin:8px 0 0;padding-left:1.3em}'
+           '.pn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px 0 0}.pn a,.pn button{text-align:center;background:#e9e9e6;border:1px solid #bbb;border-radius:8px;padding:10px 2px;font:inherit;font-size:17px;font-weight:700;color:#123;text-decoration:none;min-height:48px;cursor:pointer}.pn .hv.on{color:#e0245e}.pn span{visibility:hidden}</style>')
+TPL_JS = ('<script>(function(){var g=document.getElementById("tgd");if(!g)return;try{if(localStorage.getItem("tg_no")){g.remove();return}}catch(e){}'
+          'g.querySelector(".go").addEventListener("click",function(){g.querySelector("ol").hidden=false;this.remove()});'
+          'g.querySelector(".no").addEventListener("click",function(){g.remove();try{localStorage.setItem("tg_no","1")}catch(e){}})})();'
+          '(function(){var p=document.querySelector(".cdb[data-open]");if(!p)return;var n=Math.ceil((new Date(p.dataset.open+"T00:00:00+08:00")-Date.now())/864e5);'
+          'p.textContent=n>1?"剩 "+n+" 天開標":n===1?"明天開標":n===0?"今天開標":""})();</script>')
+TPL_ICON = {"rec": '<path d="M4 20h10M7 16l9-9M12 4l8 8"/>', "note": '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>', "rp": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+            "size": '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>', "map": '<path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', "calc": '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2"/>'}
+def tpl_icons(items):
+    return '<div class="icg">' + "".join(f'<a href="{u}"><svg viewBox="0 0 24 24" fill="none" stroke="#0f5a3a" stroke-width="2" aria-hidden="true">{TPL_ICON[k]}</svg><span>{t}</span></a>' for k, t, u in items) + "</div>"
+def tpl_round(x):
+    r = (x.get("資訊") or {}).get("拍次", "")
+    return int(r) if r.isdigit() else 4 if "最後" in r else 0
+def tpl_steps(x, price_txt):
+    r = tpl_round(x)
+    if not r and not is_ying(x): return ""
+    st = ["第一拍", "第二拍", "第三拍", "公告應買", "第四拍"] if is_ying(x) or r >= 4 else ["第一拍", "第二拍", "第三拍"]
+    cur = 3 if is_ying(x) else (4 if r >= 4 else r - 1)
+    return '<div class="stp">' + "".join(f'<div class="{"now" if i == cur else "dn" if i < cur else ""}">{t}' + (f'<br>{e(price_txt)}' if i == cur and price_txt else "") + "</div>" for i, t in enumerate(st)) + "</div>"
+_NBR = {}
+def tpl_nbr(x):
+    a = area_of(x)
+    if a not in _NBR: _NBR[a] = [y["編號"] for y in sorted([y for y in ITEMS if area_of(y) == a and live(y)], key=date_key)]
+    L = _NBR[a]
+    if x["編號"] not in L: return None, None
+    i = L.index(x["編號"])
+    return (L[i - 1] if i > 0 else None), (L[i + 1] if i + 1 < len(L) else None)
+TPL_TIP = '<div class="tip"><b>附註</b><ul><li>看中了，可以先問我們</li><li>拍次越後面，不一定越便宜，也可能先被別人標走</li><li>開標前先問清楚，才不會錯過好房</li></ul></div>'
+TPL_GUIDE = ('<div class="tgd" id="tgd"><b>第一次來？</b>30 秒看懂這頁<ol hidden><li>先看三格：開標日、拍次、屋齡</li><li>紅色是底價，下面是坪數和每坪多少</li><li>點圖示，直接跳到想看的資料</li><li>有興趣，按「LINE 傳案名」，我們先幫你看公告</li></ol>'
+             '<div class="tb"><button type="button" class="go">帶我看</button><button type="button" class="no">不需要</button></div></div>')
 
 def detail_page(x):
     inf = dict(x.get("資訊", {}))
@@ -1804,7 +1856,7 @@ def detail_page(x):
                 '<div class="agb"><a href="tel:0986678928">Anna 打電話</a><a href="tel:0918313888">Pitt 打電話</a></div></div>')
     tags = f'<span class="tag">{e(x["狀態"])}</span>' + (f'<span class="tag">第{e(inf["拍次"])}拍</span>' if inf.get("拍次") else "") + (f'<span class="tag">開標 {e(inf["開標日期"])}</span>' if inf.get("開標日期") else "")
     top = kv([("土地每坪單價", land_unit(x)), ("案名", x["地址"] if x["地址"] != addr else ""), ("地區", re.sub(r"-0房$", "", x["區域"])), ("物件編號", x["編號"])])
-    det = kv([(k, (floor_txt or inf.get(k)) if k == "所在樓層" else (f'第{inf.get(k)}拍' if k == "拍次" and inf.get(k, "").isdigit() else inf.get(k))) for k in DETAIL_KEYS if k != "是否凶宅"])
+    det = kv([(k, (floor_txt or inf.get(k)) if k == "所在樓層" else (f'第{inf.get(k)}拍' if k == "拍次" and inf.get(k, "").isdigit() else inf.get(k))) for k in DETAIL_KEYS if k not in ("是否凶宅", "拍次", "開標日期", "屋齡", "銷售狀態")])   # 12/23 這四項已在首屏三格表
     size = kv([(k, (inf.get(k) + "坪") if inf.get(k) and re.fullmatch(r"[\d.]+", inf.get(k)) else inf.get(k)) for k in SIZE_KEYS])
     # 2026-11-29：權狀（總登記）坪數和法院公告坪數不同時，寫清楚差在哪，不讓客人看到兩個數字對不起來
     try:
@@ -1901,9 +1953,23 @@ def detail_page(x):
     _mapb = (f'<div class="mapb"><iframe loading="lazy" title="{e(addr)} 位置" src="https://www.google.com/maps?q={_mq}&z=16&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>'
              f'<p class="mad"><span>{e(addr)}</span><a href="https://www.google.com/maps/dir/?api=1&destination={_mq}" target="_blank" rel="noopener">導航 ➤</a></p></div>')
     _jn = ('<nav class="jn" id="jn" aria-label="快速導覽"><a href="#key">重點</a><a href="#spec">資料</a><a href="#size">坪數</a><a href="#notes">筆錄</a><a href="#loc">周邊</a><a href="#tools">試算</a><a href="#more">相似</a></nav>')
-    body = (DCSS + D2CSS + _dbar + (f'<div class="gfull">{_ovl}{gal}{'<div class="gth" style="min-height:67px;box-sizing:border-box"></div>' if len(ph) > 1 else ""}</div>') +
-            f'<section class="box hero"><h1>{e(h1)}</h1>' + (f'<p class="sub">{e(_sub)}</p>' if _sub else "") + f'<div>{tags}</div>{_cd}<div class="prw"><div class="price">{pr}</div><button type="button" class="shb" data-share aria-label="分享這個物件">分享</button></div>{_kst}{_mo}{_upd}{pinfo}<div class="acts2">{_ntf}</div>{pcontact}' + _cdq
-            + '</section>' + _jn
+    _od = _open_date(x)
+    _cdb = (f'<p class="cdb" data-open="{_od}"></p>' if _od and not is_ying(x) else "")
+    if is_ying(x): _cdb = _cd.replace(e(ying_end(x)) + "（期限與條件依法院公告）", "（期限與條件依法院公告）") if not ying_gone(x) else _cd
+    _sub2 = "・".join(t for t in [x["類型"], floor_txt, ("案號 " + inf["案號"]) if inf.get("案號") else ""] if t)
+    _rt = "公告應買" if is_ying(x) else (f'第{inf["拍次"]}拍' if inf.get("拍次", "").isdigit() else (inf.get("拍次") or "-"))
+    _g1 = ('<div class="g3">' + f'<div><span class="l">{"應買截止" if is_ying(x) else "開標日"}</span><span class="v bl">{e(re.sub(r"^應買截止\s*", "", ying_end(x)) if is_ying(x) else (inf.get("開標日期") or "等公告"))}</span></div>'
+           + f'<div><span class="l">拍次</span><span class="v r">{e(_rt)}</span></div><div><span class="l">屋齡</span><span class="v">{e(inf.get("屋齡") or "-")}</span></div></div>')
+    _g2 = ('<div class="g3">' + f'<div><span class="l">權狀坪數</span><span class="v">{e(inf.get("總登記坪數") or x.get("格局坪數") or "-")}</span></div>'
+           + f'<div><span class="l">每坪底價</span><span class="v r">{e(_uv or "-")}</span></div><div><span class="l">點交</span><span class="v">{e(deliver_of(x) if deliver_of(x) in ("點交", "不點交", "部分點交") else "看筆錄")}</span></div></div>')
+    _stp = "" if is_flow(x) else tpl_steps(x, re.sub(r"^售", "", x["價格"]))
+    _ic = [("rec", "拍賣紀錄", "#spec")] + ([("note", "法院筆錄", "#notes")] if (notes or _hs) else []) + ([("rp", "實價登錄", "#key")] if _key else []) + ([("size", "坪數", "#size")] if size else []) + [("map", "周邊地圖", "#loc"), ("calc", "貸款試算", "#tools")]
+    _pv2, _nx2 = tpl_nbr(x)
+    _pnb = ('<div class="pn">' + (f'<a href="/h/{_pv2}">‹ 上一案</a>' if _pv2 else '<span></span>') + (f'<a href="/h/{_nx2}">下一案 ›</a>' if _nx2 else '<span></span>') + "</div>")
+    _ntf = _ntf.replace(' hint="先傳案名，我們先看法院公告，告訴你有哪些風險要查；想委託再談查證範圍與費用。"', "")
+    body = (DCSS + D2CSS + TPL_CSS + _dbar + (f'<div class="gfull">{_ovl}{gal}{'<div class="gth" style="min-height:67px;box-sizing:border-box"></div>' if len(ph) > 1 else ""}</div>') +
+            f'<section class="box hero">{TPL_GUIDE}<h1>{e(h1)}</h1>' + (f'<p class="sub">{e(_sub2)}</p>' if _sub2 else "") + f'{_cdb}<div class="prw"><div class="price">{pr}</div><button type="button" class="shb" data-share aria-label="分享這個物件">分享</button></div>{_g1}{_g2}{_stp}{_mo}<div class="acts2">{_ntf}</div>{TPL_TIP}{tpl_icons(_ic)}{_upd}' + _cdq.replace("先傳案名，我們先看公告、把待查的風險說清楚；想委託，再確認查證範圍與費用。", "")
+            + _pnb + '</section>'
             + (f'<section class="box" id="key"><h2>重點整理</h2>{_key}</section>' if _key else "") + video_box(x)
             + f'<section class="box" id="tools" data-price="{price_num(x["價格"])}" data-addr="{e(x["地址"])}" data-map="{e(map_query(x))}" data-id="{e(x["編號"])}"></section>'
             + f'<section class="box" id="spec"><h2>詳細資料</h2>{det}{top}' + (('<details class="fold"><summary>歷次拍賣紀錄（場次／日期／底價／結果）</summary>' + re.sub(r'<section class="box"><h2>.*?</h2>', "", srows).replace("</section>", "") + '</details>') if srows else "") + '</section>'
@@ -1912,11 +1978,11 @@ def detail_page(x):
             + ('<section class="box" id="notes"><h2>法院筆錄</h2>'
                + (f'<p class="hq" id="haunt"><b>法院公告有沒有記載非自然死亡？</b>{e(HAUNT_TXT[_hs])}</p>' if _hs else "")
                + (f'<details class="fold"><summary>展開法院筆錄全文</summary><div class="notes nrd">{notes_html(notes)}</div></details>' if notes else "")
-               + f'<p><a class="btn line" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">傳 LINE@ 請我們看公告</a></p></section>' if (notes or _hs) else "")
+               + '</section>' if (notes or _hs) else "")
             + env_html(x).replace('<section class="box" id="loc"><h2>周邊環境</h2>', '<section class="box" id="loc"><h2>周邊配套</h2>' + _mapb, 1) + _hotb
             + (f'<section class="box" id="faq"><details class="fold"><summary>常見問題（{len(_faq)} 題）</summary>' + "".join(f"<details open><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in _faq) + "</details></section>" if _faq else "")
             + sim.replace('<section class="box"><h2>更多法拍物件', '<section class="box" id="more"><h2>更多法拍物件', 1) + (f'<section class="box intro"><h2>物件簡介</h2><p>{e(lead)}</p></section>' if lead else "") + _bc
-            + f'<p class="note foot">本頁由 {e(NAME)}整理，拍次、底價、開標日來源：司法院與金服法拍公告（{e(UPDATED)} 更新）；照片與坪數整理：透明房訊。金額、拍次、點交與實際狀況以法院公告正本為準；實價登錄數字依內政部實價登錄，出處與期間寫在該區。</p>' + AB_CSS + GATE_JS + AB_JS + SL_JS)
+            + f'<p class="note foot">本頁由 {e(NAME)}整理，拍次、底價、開標日來源：司法院與金服法拍公告（{e(UPDATED)} 更新）；照片與坪數整理：透明房訊。金額、拍次、點交與實際狀況以法院公告正本為準；實價登錄數字依內政部實價登錄，出處與期間寫在該區。</p>' + AB_CSS + GATE_JS + AB_JS + SL_JS + TPL_JS)
     _fi = body.find('<p class="note foot">')
     _hd, _tl = body[:_fi], body[_fi:]
     _hd = re.sub(r'[，,]?\s*(?:實際(?:內容|結果)?|一切)?(?:以|依)法院(?:拍賣)?公告(?:正本)?為準[。]?', '。', _hd)
@@ -2787,7 +2853,18 @@ a.card,a.tk-img,a.r,a.crs,.hsr a,.cd a,.cv,.gal,.gth,.ph,.cri{-webkit-touch-call
 .gth{align-items:center}.gth img{flex:0 0 68px!important;width:68px!important;height:51px!important;min-height:51px;aspect-ratio:auto!important;object-fit:cover!important}@media(min-width:900px){.gal.sl .slt{max-height:560px}.gal.sl .slt img,.gal.sl .slt img:first-child{max-height:560px;object-fit:contain}}</style>
 <script>(function(){addEventListener("load",function(){setTimeout(function(){var i=document.querySelector(".slt img[data-full]");if(!i)return;var n=new Image();n.onload=function(){i.src=n.src};n.src=i.dataset.full},800)});[].forEach.call(document.querySelectorAll(".slt img"),function(i){function f(){var k=i.naturalWidth/i.naturalHeight;if(k&&(k<1.15||k>1.85))i.classList.add("odd")}i.complete?f():i.addEventListener("load",f)});var Q=".cv,.tk-img,.gal,.gth,.ph,.cri,.rs .p,.hsr a";function h(e){var t=e.target;if(t&&t.closest&&t.closest(Q))e.preventDefault()}document.addEventListener("contextmenu",h);
 document.addEventListener("dragstart",function(e){var t=e.target;if(t&&t.querySelector&&(t.tagName==="IMG"||t.querySelector("img")))e.preventDefault()})})()</script>""")
+# 2026-12-23 Anna「字體很 AI」「客戶多是中高齡，字要清楚、盡量大」：全站黑體、內文 18px、最小 16px（write 時統一套）
+BIGFONT_CSS = 'body{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC",sans-serif!important;font-size:18px!important;line-height:1.8!important;color:#1a1a1a!important;letter-spacing:.02em}h1,h2,h3,h4,h2.sec,.ch,.card .b h3,.card .pr b,.price,header.top a.logo,.logo b{font-family:inherit!important;letter-spacing:0!important;font-weight:700!important}h1{font-size:28px!important;line-height:1.4!important}h2{font-size:23px!important;line-height:1.4!important}h3{font-size:20px!important}p,li,td,th,dd,dt,label,summary,.lead,.kv,.card .b{font-size:18px!important}small,.small,.note,.bc,.hint,figcaption,.meta,.card .b .m{font-size:16px!important;color:#333!important}.btn,button,input,select,textarea{font-size:18px!important}.btn{padding:12px 20px!important;min-height:48px}nav a,.tn a,.sn a{font-size:16px!important}'
+# 12/23 Anna 給透明房訊 App 截圖「這樣的字體跟排版呢」：區塊標題綠色條、重點數字三格表、表格加框線、手機滿版
+BIGFONT_CSS += '.box>h2,section>h2{background:#e3f4da!important;border:1px solid #a8d394!important;border-left:1px solid #a8d394!important;border-radius:0!important;padding:10px 12px!important;color:#12301c!important;text-align:left!important;font-size:21px!important}.box>h2::before,.box>h2::after,section>h2::before{display:none!important}.kst{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:0!important;border:1px solid #a8d394!important;border-radius:0!important;padding:0!important;background:#fff!important}.kst>div{display:flex!important;flex-direction:column!important;border-right:1px solid #a8d394;padding:0!important;text-align:center;background:#fff!important;border-radius:0!important}.kst>div:last-child{border-right:0}.kst span{order:-1;background:#e3f4da;padding:6px 2px;font-size:17px!important;color:#12301c!important;border-bottom:1px solid #a8d394}.kst b{padding:10px 2px;font-size:22px!important}table{border-collapse:collapse!important;width:100%}table td,table th{border:1px solid #c5dcb8!important;padding:10px 10px!important;vertical-align:top}table td:first-child{background:#f2f9ee;color:#12301c;white-space:nowrap;width:30%}@media(max-width:768px){ .box{margin-left:0!important;margin-right:0!important;border-radius:0!important;padding:12px 10px!important;box-shadow:none!important} .box>h2,section>h2{margin:-12px -10px 12px!important} main,.wrap,.main,.container{padding-left:4px!important;padding-right:4px!important}}'
+AUTOSL_JS = '<script>(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;document.querySelectorAll(".gal.sl .slt").forEach(function(t){var n=t.children.length;if(n<2)return;var stop=false;["touchstart","pointerdown","wheel","keydown"].forEach(function(v){t.addEventListener(v,function(){stop=true},{passive:true})});[].forEach.call(t.parentNode.querySelectorAll("button"),function(b){b.addEventListener("click",function(){stop=true})});var g=t.parentNode.parentNode.querySelector(".gth");if(g)g.addEventListener("click",function(){stop=true});setInterval(function(){if(stop||document.hidden)return;var r=t.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;var i=(Math.round(t.scrollLeft/t.clientWidth)+1)%n;t.scrollTo({left:i*t.clientWidth,behavior:"smooth"})},3500)})})();</script>'
+def _bigfont(s):
+    s = re.sub(r"font-size:\s*(\d+(?:\.\d+)?)px", lambda m: "font-size:16px" if float(m.group(1)) < 16 else m.group(0), s)
+    s = re.sub(r"font-size:\s*(0?\.\d+)(em|rem)", lambda m: "font-size:.9" + m.group(2) if float(m.group(1)) < .9 else m.group(0), s)
+    return s.replace("</head>", "<style>" + BIGFONT_CSS + "</style></head>", 1)
 def write(path, s):
+    if isinstance(s, str) and path.endswith(".html") and "</head>" in s and "BIGFONT" not in path: s = _bigfont(s)
+    if isinstance(s, str) and path.endswith(".html") and 'class="slt"' in s: s = s.replace("</body>", AUTOSL_JS + "</body>", 1)   # 12/23 Anna「照片可以動畫瀏覽」：照片每 3.5 秒自動換下一張，客人一碰就停
     if isinstance(s, str) and path.startswith("site/h/") and 'class="gfull"' in s:   # 12/08：手機物件頁第一屏沒有頁首，一開始就決定，畫面不會跳一下；小圖列先留位置
         s = re.sub(r"(<body[^>]*>)", lambda m: m[1] + '<style>@media(max-width:768px){body.atop header.top{display:none}}</style><script>if(matchMedia("(max-width:768px)").matches&&!location.hash)document.body.classList.add("dpg","atop")</script>', s, count=1)
     if isinstance(s, str) and path.endswith(".html") and 'id="nocopy"' not in s and ("104woo.com" in s or "/rt/" in s or '"/t/' in s or 'class="card"' in s or 'class="gfull"' in s or path in ("site/map.html", "site/pk.html")): s = s.replace("</body>", NOCOPY + "</body>", 1)

@@ -8,7 +8,6 @@ NAVG = [("找法拍屋", "/list", [("全部物件", "/list"), ("綜合查詢", "
         ("開標資訊", "/schedule", [("投標總表", "/schedule"), ("開標結果", "/results"), ("近期拍定", "/sold"), ("提前停拍", "/stopped"), ("每日新增", "/daily")]),
         ("App", "/app", [("土地・持分（App）", "/app"), ("註冊 App", "/app#reg")]),
         ("法拍知識庫", "/learn", [("法拍小教室", "/learn"), ("知識問答", "/topic"), ("成交案例", "/cases"), ("代標流程", "/process"), ("機關連結", "/links")]),
-        ("付費方案", "/subscribe", [("方案與價格", "/subscribe"), ("會員專區", "/member"), ("使用條款", "/terms")]),
         ("關於我們", "/about", [("認識我們", "/about"), ("服務與收費", "/fees")])]
 def _navcat(path):
     p = (path or "/").split("?")[0]
@@ -370,6 +369,6 @@ def app_page(land_n, share_n):
             f'<p class="lead"><strong>網站只放一般法拍屋。法拍土地（目前 {land_n:,} 筆）和持分（目前 {share_n:,} 筆）放在 Tomin104 App 的「土地・持分專業版」。</strong></p>'
             '<section class="box" id="reg"><h2>先註冊，開放第一個通知你</h2><ol><li>按下面按鈕開啟 LINE</li><li>確認訊息，補上你想看的縣市</li><li>送出就完成登記</li></ol>'
             f'<p><a class="btn line" href="{href}" target="_blank" rel="noopener">開啟 LINE 註冊 App</a></p><p class="small">開啟 LINE 後，確認訊息並送出。App 開放當天會在 LINE@ @tomin104 通知你。</p></section>'
-            '<section class="box"><h2>App 會有什麼</h2><ul><li>法拍土地、持分：縣市／區分類、法院公告資料、近期得標價</li><li>收藏物件，降價、流標、新公告時通知你</li><li>一般法拍屋查詢一樣免費</li></ul><p><a href="/subscribe">看付費方案與退費規則</a></p></section>'
+            '<section class="box"><h2>App 會有什麼</h2><ul><li>法拍土地、持分：縣市／區分類、法院公告資料、近期得標價</li><li>收藏物件，降價、流標、新公告時通知你</li><li>一般法拍屋查詢一樣免費</li></ul></section>'
             + faq_html(faq) + contact_box())
     return page(f"Tomin104 App｜法拍土地、持分專業版｜{NAME}", f"法拍土地 {land_n:,} 筆、持分 {share_n:,} 筆只放在 Tomin104 App，先用 LINE 註冊，開放第一個通知你；法拍屋查詢免費。", "/app", body, [ORG, faq_ld(faq)])
