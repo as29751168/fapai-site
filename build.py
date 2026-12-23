@@ -282,6 +282,17 @@ def is_ying(x):
     """公告應買（一買）：沒有開標日，先買先贏（2026-11-18 Anna）"""
     return bool(x.get("資訊", {}).get("應買截止"))
 def ying_end(x): return f'應買截止 {x["資訊"]["應買截止"]}'
+def st_label(x):
+    """12/23 營運總管（Anna）：狀態字統一：（流標）、（停拍）、（應買中 MM/DD 截止）；拍定在結案頁寫（拍定 XXX 萬）"""
+    st = x.get("狀態", "") or ""
+    if is_ying(x):
+        n = re.findall(r"\d+", (x.get("資訊") or {}).get("應買截止", ""))
+        return f"（應買中 {int(n[1]):02d}/{int(n[2]):02d} 截止）" if len(n) >= 3 else "（應買中）"
+    for k, lab in (("流標", "（流標）"), ("停拍", "（停拍）"), ("撤回", "（撤回）")):
+        if k in st:
+            rest = re.sub(r"^(第.拍)?" + k + r"[・，,]?", "", st).strip("・ （）()")
+            return lab + (rest if rest and rest != "待下一拍公告" else "待下一拍公告" if k == "流標" else rest)
+    return st
 OPEN_ST = ("待標", "公告應買")
 YING = "公告應買｜先買先贏"
 # 2026-12-23 Anna「是否被應買走你也要寫程式追蹤，像巧克力已經被買走」：ying_track.py 每天比對司法院／金服應買公告，公告已下架的標出來（結果以法院公告為準）
@@ -1000,7 +1011,7 @@ def card(x, big=False):
     if more: img = f'<div class="sw">{img}</div><span class="swn">1/{len(more) + 1}</span>'
     price = re.sub(r"^售", "", x["價格"])
     old = f'<s>{e(re.sub(r"^售", "", x["原價"]))}</s>' if x["原價"] else ""
-    top = "｜".join(filter(None, [ying_end(x) if is_ying(x) else inf.get("開標日期", ""), "" if is_ying(x) else x["狀態"], "新上架" if _within(x.get("新增日", "")) else "", "降價" if _within(x.get("異動日", "")) and x.get("降價前", 0) else ""]))
+    top = "｜".join(filter(None, [st_label(x) if is_ying(x) else inf.get("開標日期", ""), "" if is_ying(x) else st_label(x), "新上架" if _within(x.get("新增日", "")) else "", "降價" if _within(x.get("異動日", "")) and x.get("降價前", 0) else ""]))
     text = f'{inf.get("完整地址","")} {x["地址"]} {x["區域"]} {x["類型"]} {inf.get("案號","")}'
     return (f'<a class="card" href="/h/{e(x["編號"])}" data-t="{e(text)}" data-c="{e(area_of(x)[:2])}" data-a="{e(area_of(x))}" data-y="{e(x["類型"])}" data-p="{price_num(x["價格"])}" data-r="{9 if is_ying(x) else r}" data-d="{date_key(x)}" data-z="{_ping(x)}" data-j="{e(dv)}" data-f="{first_price(x)}" data-k="{deal_of(x) or 0}"{"" if has_cover(x) else " data-n"}>'
             f'<div class="ch">{e(top)}</div><div class="cv"' + (f' data-ph="{e("|".join(more))}"' if more else '') + f'>{img}{badge}</div>'
@@ -1269,7 +1280,7 @@ def yt_card(vid, t):
     return (f'<div><a class="yt" href="https://www.youtube.com/watch?v={e(vid)}" data-yt="{e(vid)}" title="{e(t)}" target="_blank" rel="noopener">'
             f'<img loading="lazy" src="https://i.ytimg.com/vi/{e(vid)}/hqdefault.jpg" alt="{e(t)}"><span></span></a><p class="ytt">{e(t)}</p></div>')
 def video_box(x):
-    vs = VIDEOS.get(x["編號"], [])[:3]
+    vs = VIDEOS.get(x["編號"], [])[1:3]   # 第一支已放在照片區第一張
     if not vs: return ""
     return (YT_CSS + '<section class="box"><h2>影片介紹</h2><div class="ytw">' + "".join(yt_card(v, t) for v, t in vs) + '</div>'
             '<p style="font-size:13px;color:#666;margin:8px 0 0">影片是製作當時的資訊；底價、拍次、開標日以本頁最新資料與法院公告為準。</p></section>' + YT_JS)
@@ -1738,8 +1749,8 @@ DCSS = ('<style>.prw{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sh
         '.hq{background:#f6f4ef;border-radius:8px;padding:10px 12px;margin:0 0 10px}'
         '.grid.hs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:6px}.grid.hs .card{flex:0 0 78%;max-width:300px;scroll-snap-align:start}</style>')
 SL_JS = ('<script>document.querySelectorAll(".sl").forEach(function(s){var t=s.querySelector(".slt"),c=s.querySelector(".sc"),p=s.querySelector(".sp"),n=s.querySelector(".sn");if(!t)return;'
-         'function u(){var k=t.querySelectorAll("img").length;if(Date.now()-lock<700&&k>1)return;var i=Math.min(k,Math.round(t.scrollLeft/(t.clientWidth||1))+1);cur=i-1;if(c)c.textContent=i+" / "+k;if(k<2){if(p)p.remove();if(n)n.remove();if(c)c.remove()}}'
-         't.addEventListener("scroll",u,{passive:true});var cur=0,lock=0;function go(d){var w=t.clientWidth||1,k=t.querySelectorAll("img").length;cur=(cur+d+k)%k;lock=Date.now();t.scrollLeft=cur*w;if(c)c.textContent=(cur+1)+" / "+k}if(p)p.onclick=function(){go(-1)};if(n)n.onclick=function(){go(1)};u()})</script>')
+         'function u(){var k=t.children.length;if(Date.now()-lock<700&&k>1)return;var i=Math.min(k,Math.round(t.scrollLeft/(t.clientWidth||1))+1);cur=i-1;if(c)c.textContent=i+" / "+k;if(k<2){if(p)p.remove();if(n)n.remove();if(c)c.remove()}}'
+         't.addEventListener("scroll",u,{passive:true});var cur=0,lock=0;function go(d){var w=t.clientWidth||1,k=t.children.length;cur=(cur+d+k)%k;lock=Date.now();t.scrollLeft=cur*w;if(c)c.textContent=(cur+1)+" / "+k}if(p)p.onclick=function(){go(-1)};if(n)n.onclick=function(){go(1)};u()})</script>')
 
 # 2026-12-16 使用者：每天把法院公告存檔。物件頁的拍賣紀錄改用存檔（court_archive.py site 產生），每一拍的日期、底價、結果都列出來
 try: COURT_H = json.load(open("data/court_history.json", encoding="utf-8"))
@@ -1806,7 +1817,7 @@ def tpl_nbr(x):
     i = L.index(x["編號"])
     return (L[i - 1] if i > 0 else None), (L[i + 1] if i + 1 < len(L) else None)
 TPL_TIP = '<div class="tip"><b>附註</b><ul><li>看中了，可以先問我們</li><li>拍次越後面，不一定越便宜，也可能先被別人標走</li><li>開標前先問清楚，才不會錯過好房</li></ul></div>'
-TPL_GUIDE = ('<div class="tgd" id="tgd"><b>第一次來？</b>30 秒看懂這頁<ol hidden><li>先看三格：開標日、拍次、屋齡</li><li>紅色是底價，下面是坪數和每坪多少</li><li>點圖示，直接跳到想看的資料</li><li>有興趣，按「LINE 傳案名」，我們先幫你看公告</li></ol>'
+TPL_GUIDE = ('<div class="tgd" id="tgd"><b>第一次來？</b>30 秒看懂這頁<ol hidden><li>先看三格：開標日、拍次、屋齡</li><li>紅色是底價，下面是坪數和每坪多少</li><li>點圖示，直接跳到想看的資料</li><li>有興趣，按綠色按鈕「請幫我確認這案的點交與投標準備」，我們先幫你看公告</li></ol>'
              '<div class="tb"><button type="button" class="go">帶我看</button><button type="button" class="no">不需要</button></div></div>')
 
 def detail_page(x):
@@ -1834,7 +1845,9 @@ def detail_page(x):
     desc = ((f'{comm}法拍屋，' if comm else "") + f'{addr}，{x["類型"]}{x["格局坪數"]}，' + (f'下一拍預估 {x["_flow"]}。' if is_flow(x) else f'底價 {re.sub("^售", "", x["價格"])}。') + (f'比附近實登便宜約 {deal_of(x):,} 萬。' if deal_of(x) >= 50 else "")
             + (f'案號{inf["案號"]}，' if inf.get("案號") else "") + (f'第{inf["拍次"]}拍，' if inf.get("拍次") else "")
             + (f"公告應買，{ying_end(x)}。" if is_ying(x) else "") + (f'開標日期{inf["開標日期"]}。' if inf.get("開標日期") else "") + vline + HAUNT_TXT.get(haunt_status(x)[0], "") + "提供代標、產權調查、貸款諮詢。")
-    gal = ('<div class="gal sl"><div class="slt">' + "".join(f'<img {"fetchpriority=high " if i==0 else "loading=lazy "}src="{e(cover_src(u) if i==0 else u)}"{(" data-full=" + chr(34) + e(u) + chr(34)) if i==0 and cover_src(u)!=u else ""} alt="{e((comm + " ") if comm else "")}{e(addr)} 法拍屋照片{i+1}" onerror="{e(GAL_FB)}">' for i, u in enumerate(ph)) + '</div>' + ('<button type="button" class="sp" aria-label="上一張">‹</button><button type="button" class="sn" aria-label="下一張">›</button><span class="sc">1 / %d</span>' % len(ph) if len(ph) > 1 else "") + "</div>") if ph else '<div class="gal"><div class="noimg" style="height:210px;width:100%;border-radius:0;padding-top:40px;box-sizing:border-box">實拍照整理中，歡迎 LINE@ 詢問</div></div>'   # 12/08 沒照片的物件也要有返回、收藏、底部聯絡列
+    _gv = VIDEOS.get(x["編號"], [])[:1]   # 12/23 Anna「有的影片都要放在照片欄首頁，如 591」：影片當照片區第一張，按了才載入
+    _gvh = "".join(f'<a class="yt slv" href="https://www.youtube.com/watch?v={e(v)}" data-yt="{e(v)}" title="{e(t)}" target="_blank" rel="noopener"><img fetchpriority=high src="https://i.ytimg.com/vi/{e(v)}/hqdefault.jpg" alt="{e(addr)} 影片：{e(t)}"><span></span><b class="slvb">▶ 影片</b></a>' for v, t in _gv)
+    gal = ('<div class="gal sl"><div class="slt">' + _gvh + "".join(f'<img {"fetchpriority=high " if i==0 and not _gv else "loading=lazy "}src="{e(cover_src(u) if i==0 else u)}"{(" data-full=" + chr(34) + e(u) + chr(34)) if i==0 and cover_src(u)!=u else ""} alt="{e((comm + " ") if comm else "")}{e(addr)} 法拍屋照片{i+1}" onerror="{e(GAL_FB)}">' for i, u in enumerate(ph)) + '</div>' + ('<button type="button" class="sp" aria-label="上一張">‹</button><button type="button" class="sn" aria-label="下一張">›</button><span class="sc">1 / %d</span>' % (len(ph) + len(_gv)) if len(ph) + len(_gv) > 1 else "") + "</div>" + (YT_JS + YT_CSS + '<style>.slt>.slv{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/3;max-height:560px;border-radius:0;position:relative}.slvb{position:absolute;left:10px;bottom:10px;background:#e62117;color:#fff;font-size:16px;padding:4px 10px;border-radius:6px}.slt>iframe{flex:0 0 100%;aspect-ratio:4/3!important;max-height:560px;border-radius:0!important}</style>' if _gv else "")) if (ph or _gv) else '<div class="gal"><div class="noimg" style="height:210px;width:100%;border-radius:0;padding-top:40px;box-sizing:border-box">實拍照整理中，歡迎 LINE@ 詢問</div></div>'   # 12/08 沒照片的物件也要有返回、收藏、底部聯絡列
     if ph and _is_street(ph[0]): gal += '<p class="note" style="text-align:left">目前只有附近街景照片，非本戶實拍，僅供參考。</p>'   # 2026-12-05
     pr = (f'<s>{e(x["原價"])}</s>' if x["原價"] else "") + e(re.sub("^售", "公告應買價 " if is_ying(x) else "底價 ", x["價格"]))   # 12/23 GPT：不寫籠統的「售」
     if is_flow(x) and x.get("_ying3"):
@@ -1854,7 +1867,7 @@ def detail_page(x):
     pcontact = ('<div class="agc"><img src="/home/assets/pitt_anna.webp" alt="Pitt &amp; Anna" width="56" height="56"><div class="agt"><b>林小姐 Anna／黃先生 Pitt</b>'
                 '<span>經紀業：財欣不動產管理顧問有限公司</span><span class="fee">代標收取服務費（2% 起，實際依案件報價）</span></div>'
                 '<div class="agb"><a href="tel:0986678928">Anna 打電話</a><a href="tel:0918313888">Pitt 打電話</a></div></div>')
-    tags = f'<span class="tag">{e(x["狀態"])}</span>' + (f'<span class="tag">第{e(inf["拍次"])}拍</span>' if inf.get("拍次") else "") + (f'<span class="tag">開標 {e(inf["開標日期"])}</span>' if inf.get("開標日期") else "")
+    tags = f'<span class="tag">{e(st_label(x))}</span>' + (f'<span class="tag">第{e(inf["拍次"])}拍</span>' if inf.get("拍次") else "") + (f'<span class="tag">開標 {e(inf["開標日期"])}</span>' if inf.get("開標日期") else "")
     top = kv([("土地每坪單價", land_unit(x)), ("案名", x["地址"] if x["地址"] != addr else ""), ("地區", re.sub(r"-0房$", "", x["區域"])), ("物件編號", x["編號"])])
     det = kv([(k, (floor_txt or inf.get(k)) if k == "所在樓層" else (f'第{inf.get(k)}拍' if k == "拍次" and inf.get(k, "").isdigit() else inf.get(k))) for k in DETAIL_KEYS if k not in ("是否凶宅", "拍次", "開標日期", "屋齡", "銷售狀態")])   # 12/23 這四項已在首屏三格表
     size = kv([(k, (inf.get(k) + "坪") if inf.get(k) and re.fullmatch(r"[\d.]+", inf.get(k)) else inf.get(k)) for k in SIZE_KEYS])
@@ -2038,6 +2051,25 @@ FAQ = [
     ("本站資料多久更新一次？", "每天早上自動更新一次物件價格、拍次與開標日期，實際內容請以法院公告為準。"),
 ]
 
+# 2026-12-23 Anna「國產署的案件開始做」：國產署標售不是法拍，頁面用語改成國產署（來源、備註、標題），不寫拍次
+_detail_page0 = detail_page
+def npa_fix(x, h):
+    inf = x.get("資訊") or {}
+    h = re.sub(r'<span class="l">拍次</span><span class="v r">[^<]*</span>', '<span class="l">標售機關</span><span class="v r">國產署</span>', h, 1)
+    h = h.replace('<span class="l">權狀坪數</span>', '<span class="l">建物坪數</span>', 1)
+    if "按現狀" in inf.get("筆錄", ""): h = re.sub(r'(<span class="l">點交</span><span class="v">)看筆錄(</span>)', r'\1按現狀\2', h, 1)
+    h = h.replace(TPL_TIP, '<div class="tip"><b>附註</b><ul><li>這是財政部國有財產署公開標售，不是法院拍賣</li><li>投標方式、保證金與資格，以國產署投標須知為準</li><li>看中了，可以先問我們</li></ul></div>')
+    h = h.replace("展開法院筆錄全文", "展開國產署公告備註全文").replace("<h2>法院筆錄</h2>", "<h2>國產署公告備註</h2>").replace(">法院筆錄<", ">公告備註<")
+    h = h.replace("拍次、底價、開標日來源：司法院與金服法拍公告", "底價、開標日來源：財政部國有財產署標售公告（政府開放資料）").replace("照片與坪數整理：透明房訊。", "").replace("以法院公告正本為準", "以國產署標售公告正本為準").replace("實際以法院公告為準", "實際以國產署公告為準")
+    def tt(m): return m.group(0).replace("法拍網", "\0").replace("法拍屋", "國產署標售").replace("法拍", "國產署標售").replace("\0", "法拍網")
+    h = re.sub(r"<title>.*?</title>|<h1[^>]*>.*?</h1>|<meta (?:property|name)=\"(?:og:title|og:description|description|twitter:title)\"[^>]*>|\"name\": \"[^\"]*\"", tt, h)
+    _fi = h.find('<p class="note foot">')   # 頁尾以前（含 FAQ、結構化資料）的「法院」用語改成國產署；頁尾與選單不動
+    if _fi > 0: h = h[:_fi].replace("法院公告", "國產署公告").replace("法院筆錄", "國產署公告備註") + h[_fi:]
+    h = re.sub(r'("text": "[^"]*?)法院(公告|筆錄)', lambda m: m.group(1) + ("國產署公告" if m.group(2) == "公告" else "國產署公告備註"), h)
+    return h
+def detail_page(x):
+    h = _detail_page0(x)
+    return npa_fix(x, h) if x.get("來源") == "國產署" else h
 def _today():
     return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date()
 
@@ -2101,7 +2133,7 @@ def carousel(title, xs, href, cap=12, auto=False):
         ph = photos(x); inf = x.get("資訊", {}); r = round_of(x); dv = deliver_of(x)
         img = f'<img loading="lazy" src="{e(ph[0])}" alt="{e(x["地址"])} 法拍屋照片"{img_fb(ph)}>' if ph else '<div class="noimg">實拍照整理中，歡迎 LINE@ 詢問</div>'
         tag = "｜".join(filter(None, [ying_tag(x) if is_ying(x) else ("%d拍" % r) if r else "", dv]))
-        top = "｜".join(filter(None, [ying_end(x) if is_ying(x) else inf.get("開標日期", ""), x.get("狀態", "")]))
+        top = "｜".join(filter(None, [st_label(x) if is_ying(x) else inf.get("開標日期", ""), "" if is_ying(x) else st_label(x)]))
         sub = "｜".join(filter(None, [x.get("類型", ""), inf.get("總登記坪數", "") or x.get("格局坪數", "")]))
         slides += (f'<a class="crs" href="/h/{e(x["編號"])}"><div class="crh">{e(top)}</div><div class="cri">{img}<span class="crtg">{e(tag)}</span></div>'
                    f'<div class="crb"><div class="crct">{e(sub)}</div><div class="crn">{e(x["地址"])}</div><div class="crp"><span>底價</span><b>{e(re.sub("^售", "", x["價格"]))}</b></div></div></a>')
@@ -2335,7 +2367,7 @@ def court_sold():
     return _SOLD[0]
 _ZH = str.maketrans("０１２３４５６７８９－", "0123456789-")
 def _anorm(a):
-    a = re.sub(r"\s|　", "", str(a or "")).replace("臺", "台").translate(_ZH)
+    a = re.sub(r"[（(][^）)]*[）)]|\s|　", "", str(a or "")).replace("臺", "台").translate(_ZH)   # 12/23 佳里中興街：司法院門牌後面有「(門牌整編前…)」要拿掉才對得到
     for z, d in (("一", "1"), ("二", "2"), ("三", "3"), ("四", "4"), ("五", "5"), ("六", "6"), ("七", "7"), ("八", "8"), ("九", "9")): a = a.replace(z + "段", d + "段")
     a = re.sub(r"^(台北市|新北市|桃園市|台中市|台南市|高雄市|基隆市|新竹市|嘉義市|[^市縣]{2}縣)", "", a); a = re.sub(r"^[^區鄉鎮市]{1,3}[區鄉鎮市]", "", a)
     def _cn(m):
