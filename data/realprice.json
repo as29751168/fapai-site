@@ -55,20 +55,6 @@
 "to": "11505",
 "unit": 71.4
 },
-"HW172144": {
-"basis": "含車位每坪",
-"cheaper": true,
-"diff": 5.0,
-"from": "11403",
-"med": 87.4,
-"n": 30,
-"park": true,
-"pct": 6,
-"ping": 87.79,
-"tier": "同區",
-"to": "11510",
-"unit": 82.4
-},
 "HW177385": {
 "cheaper": false,
 "n": 6,
