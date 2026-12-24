@@ -130,3 +130,24 @@
     }
   });
 })();
+
+/* 2026-12-25 Anna「幾天開標都沒寫」：卡片標題列依今天日期自動寫「剩 N 天開標／明天開標／今天開標」；開標日已過還寫待標的改「已開標・待法院公告」（頁面是前一天產生的也會對） */
+(function () {
+  function run() {
+    var now = new Date(); var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var cs = document.querySelectorAll('a.card[data-d]');
+    for (var i = 0; i < cs.length; i++) {
+      var d = parseInt(cs[i].getAttribute('data-d'), 10); if (!d || d >= 99999999) continue;
+      var h = cs[i].querySelector('.ch'); if (!h || h.getAttribute('data-cd')) continue;
+      var txt = h.textContent; if (txt.indexOf('待標') < 0) continue;
+      var od = new Date(Math.floor(d / 10000) + 1911, Math.floor(d / 100) % 100 - 1, d % 100).getTime();
+      var n = Math.round((od - t0) / 86400000);
+      if (n < 0) txt = txt.replace(/待標中?/, '已開標・待法院公告');
+      else txt = txt.replace(/待標中?/, n === 0 ? '今天開標' : n === 1 ? '明天開標' : '剩 ' + n + ' 天開標');
+      h.textContent = txt; h.setAttribute('data-cd', '1');
+      if (n >= 0 && n <= 3) h.style.background = '#b3261e';
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  var tm; new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(run, 400); }).observe(document.documentElement, { childList: true, subtree: true });
+})();

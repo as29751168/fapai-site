@@ -29,7 +29,8 @@ NAV_CSS = ("header.top nav.nv a.on{background:#fff3d6;color:#7a4b00;border-radiu
            ".ptab{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}.ptab a,.ptab button{font:inherit;padding:14px 6px;border:2px solid #e3d4b5;border-radius:12px;background:#fff;color:#333;text-align:center;cursor:pointer;text-decoration:none}"
            ".ptab .on{background:#2f5d50;border-color:#2f5d50;color:#fff}.ptab b{display:block;font-size:1.35rem}.ptab small{font-size:.85rem}"
            "@media(max-width:600px){.ptab{grid-template-columns:repeat(3,1fr)}.ptab b{font-size:1.15rem}}"
-           ".ppane{display:none}.ppane.on{display:block}.ctab{width:100%;border-collapse:collapse;font-size:15px}.ctab th,.ctab td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-align:top}.ctab th{background:#f6f1e6}"
+           ".ppane{display:none}.ppane.on{display:block}.ctab{width:100%;border-collapse:collapse;font-size:15px}.ctab th,.ctab td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-align:top}.ctab th{background:#f6f1e6}.ctab .ads{display:block;font-size:13px;color:#667}"
+           "@media(max-width:640px){.ctab thead{display:none}.ctab,.ctab tbody{display:block}.ctab tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:10px 4px;border-bottom:1px solid #e3e3e3}.ctab td{display:block;border:0;padding:0;font-size:15px;color:#445}.ctab td.ad{order:-1;flex:0 0 100%;font-size:17px;font-weight:700;color:#1d3b53;margin-bottom:2px}.ctab td:not(.ad):not(:first-child)::before{content:'｜';color:#bbb;margin-right:6px}}"
            ".sf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}.sf label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:15px}"
            ".sf select,.sf input{font:inherit;font-weight:400;padding:10px;border:1px solid #cfc3a8;border-radius:10px;min-height:44px;background:#fff}.sf .row{display:flex;gap:6px;align-items:center}.sf .row input{flex:1;min-width:0}"
            ".sf fieldset{border:1px solid #e3d4b5;border-radius:10px;padding:8px 10px}.sf fieldset label{flex-direction:row;font-weight:400;gap:6px;align-items:center;display:inline-flex;margin-right:12px;min-height:36px}"
@@ -58,7 +59,10 @@ _KIND = {1: "一般拍賣", 4: "公告應買", 5: "拍定"}
 def _addr_cell(r):
     a = re.sub(r"\s+", "", r.get("budadd") or "")
     u = _own_link(a)
-    return f'<a href="{u}">{e(a)}</a>' if u else e(a)
+    m = re.search(r"[（(][^（()）]*(整編|現門牌|旁|即)[^（()）]*[）)]", a)   # 12/25 Anna「太長要優化」：括號補充改小字另起一行
+    main, sub = (a[:m.start()] + a[m.end():], m.group(0)) if m else (a, "")
+    s = f'<a href="{u}">{e(main)}</a>' if u else e(main)
+    return s + (f'<small class="ads">{e(sub)}</small>' if sub else "")
 
 def schedule_data(days=10):
     fs = _court_files()
@@ -106,7 +110,7 @@ def _cd_of(r):
     return (m.group(1), m.group(2)) if m else ((a[:3], "") if a[2:3] in ("縣", "市") else ("", ""))
 def _ctable(rows, cols, limit=300, rattr=None):
     h = "".join(f"<th>{e(c)}</th>" for c, _ in cols)
-    b = "".join("<tr" + (rattr(r) if rattr else "") + ">" + "".join(f"<td>{f(r)}</td>" for _, f in cols) + "</tr>" for r in rows[:limit])
+    b = "".join("<tr" + (rattr(r) if rattr else "") + ">" + "".join(f'<td{" class=ad" if c == "地址" else ""} data-l="{e(c)}">{f(r)}</td>' for c, f in cols) + "</tr>" for r in rows[:limit])
     return f'<div style="overflow-x:auto"><table class="ctab"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>' + (f'<p class="note">只列前 {limit} 筆，共 {len(rows)} 筆。</p>' if len(rows) > limit else "")
 _SRC = '<p class="note">資料來源：司法院法拍公告（每日存檔整理）。拍賣日期、底價、拍次以法院公告正本為準；門牌對到本站物件的可點進看詳細，其餘請看法院公告。</p>'
 
@@ -134,7 +138,7 @@ def schedule_page():
     cnt = "".join(f'<a href="#d{d:%m%d}"><b>{len(v)}</b><small>{d.month}/{d.day}（{"一二三四五六日"[d.weekday()]}）</small></a>' for d, v in sorted(by.items()))
     _ra = lambda r: (lambda c: f' data-c="{e(c[0])}" data-d="{e(c[1])}"')(_cd_of(r))
     sec = "".join(f'<div class="sday" data-day="{d:%m%d}"><h2 class="sec" id="d{d:%m%d}">{d.month}/{d.day}（{"一二三四五六日"[d.weekday()]}）開標 <span class="sn">{len(v)}</span> 筆</h2>'
-                  + _ctable(v, rattr=_ra, limit=2000, cols=[("法院", _crt), ("地址", _addr_cell), ("拍次", _round), ("底價", _price), ("點交", lambda r: e(r.get("checkynstr") or "")), ("公告", lambda r: f'<a href="{_pdf(r.get("filenm"))}" target="_blank" rel="noopener">正本</a>' if r.get("filenm") else "")]) + '</div>' for d, v in sorted(by.items()))
+                  + _ctable(v, rattr=_ra, limit=2000, cols=[("法院", _crt), ("地址", _addr_cell), ("拍次", _round), ("底價", _price), ("點交", lambda r: e("見備註" if "備註" in (r.get("checkynstr") or "") else (r.get("checkynstr") or ""))), ("公告", lambda r: f'<a href="{_pdf(r.get("filenm"))}" target="_blank" rel="noopener">正本</a>' if r.get("filenm") else "")]) + '</div>' for d, v in sorted(by.items()))
     t = f"法拍投標總表｜未來 10 天開標 {len(xs)} 筆"
     body = (f'<nav class="bc"><a href="/">首頁</a> › 投標總表</nav><h1>法拍投標總表：未來 10 天 {len(xs)} 筆</h1>'
             f'<p>全台法院一般拍賣，依開標日排好。司法院 {_ymd(day)} 公告存檔。</p>' + _sched_filter(xs) + f'<div class="ptab">{cnt}</div>' + sec + SCHED_JS + _SRC + contact_box())

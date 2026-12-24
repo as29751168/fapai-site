@@ -140,7 +140,9 @@ for _x in D["104"]:
     if _i.get("銷售狀態") != "流標" and not _x.get("狀態", "").startswith("流標"): continue
     if _i.get("開標日期"): _i["上次開標日期"] = _i.pop("開標日期")
     _i["銷售狀態"] = "流標"
-    if _i.get("拍次") == "3":   # 第三拍流標先進公告應買（以第三拍底價），不是直接八折
+    if _i.get("拍次") == "4":   # 2026-12-25 明日學：第四拍是最後一拍，流標後沒有下一拍，不寫八折預估
+        _x["狀態"] = "第四拍流標・後續依法院公告"; _x["_flow"] = re.sub(r"^售", "", _x.get("價格", "")); _x["_last4"] = 1
+    elif _i.get("拍次") == "3":   # 第三拍流標先進公告應買（以第三拍底價），不是直接八折
         _x["狀態"] = "第三拍流標・可能公告應買"; _x["_flow"] = re.sub(r"^售", "", _x.get("價格", "")); _x["_ying3"] = 1
     else:
         _x["狀態"] = "流標・下一拍預估八折"; _x["_flow"] = _est80(_x.get("價格"))
@@ -153,7 +155,7 @@ def _age(x):
     return float(m[0]) if m else None
 # 屋齡 10 年內的新房子排最前面（由新到舊）；其餘維持台北、新北、桃園的順序
 def _order(x):
-    if x.get("資訊", {}).get("銷售狀態") == "待確認": return (2, 0, 0)   # 開標日期已過、待確認者排最後
+    if x.get("資訊", {}).get("銷售狀態") in ("待確認", "開標結果待法院公告"): return (2, 0, 0)   # 開標日期已過、待確認／待法院公告者排最後（12/25 Anna：不可放著像還在刊登）
     a = _age(x)
     return (0, a, 0) if a is not None and a <= 10 else (1, 0, {"台北": 0, "新北": 1, "桃園": 2}.get(x["區域"][:2], 3))
 EXCL_CITY = ("金門", "澎湖", "連江")   # 2026-11-25 Anna：金門、澎湖都不用放
@@ -242,7 +244,7 @@ def _rt(hw):
         except NameError: pass
     return out
 # 2026-12-24 營運總管轉 Anna：單案附註（gal＝照片下方一行、price＝價格下方一行），檔案 data/site_notes.json
-try: SITE_NOTES = {k: v for k, v in json.load(open("data/site_notes.json", encoding="utf-8")).items() if k.startswith("HW")}
+try: SITE_NOTES = {k: v for k, v in json.load(open("data/site_notes.json", encoding="utf-8")).items() if k.startswith(("HW", "CT", "KF", "NP"))}   # 12/25：法院補進的案也可放照片出處附註
 except Exception: SITE_NOTES = {}
 try: _OGD = json.load(open("data/og_dims.json", encoding="utf-8"))
 except Exception: _OGD = {}
@@ -383,7 +385,7 @@ def upcoming(days=7):
     return [x for d, x in sorted(out, key=lambda t: t[0])]
 
 SPEC_ORDER = ["案號", "總登記坪數", "每坪單價"]
-DETAIL_KEYS = ["銷售狀態", "格局", "社區/大樓", "屋齡", "車位", "座向", "所在樓層", "管理費", "管委會", "中庭", "電梯", "邊間", "增建", "是否凶宅", "無障礙環境", "法拍件", "拍次", "開標日期"]
+DETAIL_KEYS = ["銷售狀態", "格局", "社區/大樓", "屋齡", "車位", "座向", "所在樓層", "總樓層", "構造", "管理費", "管委會", "中庭", "電梯", "邊間", "增建", "是否凶宅", "無障礙環境", "法拍件", "拍次", "開標日期"]
 SIZE_KEYS = ["主建物", "附屬建物", "公共設施", "停車位", "未登記增建", "公告坪數", "土地登記總坪數", "總坪數"]
 
 CSS = """.crx{background:#8a8f94}.crs>.crb .crp+.crp{margin-top:6px;border-top:0;padding-top:0}.note{color:#777;font-size:.85rem;text-align:center;margin:4px 0 14px}.cr{position:relative;margin:6px 0 4px}.crt{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px}.crt::-webkit-scrollbar{display:none}.crs{flex:0 0 88%;max-width:420px;scroll-snap-align:center;border:1px solid #d9b8a8;border-radius:14px;overflow:hidden;background:#fff;color:#222;text-decoration:none;display:block}.crh{background:#cf8570;color:#fff;text-align:center;padding:8px;font-size:1rem;letter-spacing:.03em}.cri{position:relative;aspect-ratio:4/3;background:#eee}.cri img{width:100%;height:100%;object-fit:cover;display:block}.cri .noimg{display:flex;align-items:center;justify-content:center;height:100%;color:#999}.crtg{position:absolute;right:10px;bottom:10px;background:#fff;color:#b5502f;font-weight:700;border-radius:8px;padding:5px 12px;font-size:.95rem}.crb{padding:12px 16px 14px}.crct{color:#b5654a;font-size:.92rem}.crn{font-weight:700;font-size:1.05rem;margin:6px 0 10px;min-height:2.9em;line-height:1.45}.crp{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #e3cfc4;padding-top:10px}.crp span{color:#b5654a;font-weight:700}.crp b{font-size:1.4rem}.crdots{display:flex;justify-content:center;gap:9px;margin:12px 0 4px}.crdots i{width:11px;height:11px;border-radius:50%;background:#efd8cf;display:block}.crdots i.on{background:#a4442d}.crmw{text-align:center;margin:10px 0 18px}.crmore{display:inline-flex;align-items:center;justify-content:center;width:104px;height:104px;border:1px solid #cf8570;border-radius:50%;color:#cf8570;text-decoration:none;font-family:Georgia,serif;font-size:1.3rem}
@@ -1027,10 +1029,10 @@ def card(x, big=False):
     old = f'<s>{e(re.sub(r"^售", "", x["原價"]))}</s>' if x["原價"] else ""
     top = "｜".join(filter(None, [st_label(x) if is_ying(x) else inf.get("開標日期", ""), "" if is_ying(x) else st_label(x), "新上架" if _within(x.get("新增日", "")) else "", "降價" if _within(x.get("異動日", "")) and x.get("降價前", 0) else ""]))
     text = f'{inf.get("完整地址","")} {x["地址"]} {x["區域"]} {x["類型"]} {inf.get("案號","")}'
-    return (f'<a class="card" href="/h/{e(x["編號"])}" data-t="{e(text)}" data-c="{e(area_of(x)[:2])}" data-a="{e(area_of(x))}" data-y="{e(x["類型"])}" data-p="{price_num(x["價格"])}" data-r="{9 if is_ying(x) else r}" data-d="{date_key(x)}" data-z="{_ping(x)}" data-j="{e(dv)}" data-f="{first_price(x)}" data-k="{deal_of(x) or 0}"{"" if has_cover(x) else " data-n"}>'
+    return (f'<a class="card" href="/h/{e(x["編號"])}" data-t="{e(text)}" data-c="{e(area_of(x)[:2])}" data-a="{e(area_of(x))}" data-y="{e(x["類型"])}" data-p="{price_num(x["價格"])}" data-r="{9 if is_ying(x) else r}" data-d="{date_key(x)}" data-z="{_ping(x)}"{(' data-g="%g"' % _age(x)) if _age(x) is not None else ""} data-j="{e(dv)}" data-f="{first_price(x)}" data-k="{deal_of(x) or 0}"{"" if has_cover(x) else " data-n"}>'
             f'<div class="ch">{e(top)}</div><div class="cv"' + (f' data-ph="{e("|".join(more))}"' if more else '') + f'>{img}{badge}</div>'
-            f'<div class="b"><div class="m">{e(x["類型"])}｜{e(x["格局坪數"])}</div><h3>{e(card_name(x))}</h3>'
-            + ((f'<div class="pr"><span>可能公告應買</span><b>{e(x["_flow"])}</b></div><div class="m">第三拍流標・實際依法院公告為準</div></div></a>' if x.get("_ying3") else
+            f'<div class="b"><div class="m">{e(x["類型"])}｜{e(x["格局坪數"])}{("｜屋齡 %g 年" % _age(x)) if _age(x) else ""}</div><h3>{e(card_name(x))}</h3>'
+            + ((f'<div class="pr"><span>第四拍流標</span><b>{e(x["_flow"])}</b></div><div class="m">最後一拍・後續依法院公告為準</div></div></a>' if x.get("_last4") else f'<div class="pr"><span>可能公告應買</span><b>{e(x["_flow"])}</b></div><div class="m">第三拍流標・實際依法院公告為準</div></div></a>' if x.get("_ying3") else
                 f'<div class="pr"><span>下一拍預估（八折）</span><b>{e(x["_flow"])}</b></div><div class="m"><b style="color:#b3261e">站方預估，非法院公告</b>・上一拍底價 {e(price)}</div></div></a>') if is_flow(x) else
                f'<div class="pr"><span>底價</span><b>{old}{e(price)}</b></div>' + (f'<div style="background:#fdecea;color:#a3221a;font-weight:700;border-radius:8px;padding:4px 8px;margin-top:6px;font-size:15px">比附近實登便宜約 {deal_of(x):,} 萬</div>' if deal_of(x) >= 50 else "") + '</div></a>'))
 
@@ -1862,7 +1864,7 @@ def detail_page(x):
     _dv = deliver_of(x)
     vline = ((f"點交情形：{_dv}。" if _dv in ("點交", "不點交") else ""))
     # 12/08 搜尋結果摘要：價格、便宜多少、拍次日期放最前面（原本第一句是「未記載非自然死亡事項」，客人看到就不點）
-    desc = ((f'{comm}法拍屋，' if comm else "") + f'{addr}，{x["類型"]}{x["格局坪數"]}，' + (f'下一拍預估 {x["_flow"]}。' if is_flow(x) else f'底價 {re.sub("^售", "", x["價格"])}。') + (f'比附近實登便宜約 {deal_of(x):,} 萬。' if deal_of(x) >= 50 else "")
+    desc = ((f'{comm}法拍屋，' if comm else "") + f'{addr}，{x["類型"]}{x["格局坪數"]}，' + (f'第四拍流標（底價 {x["_flow"]}）。' if x.get("_last4") else f'下一拍預估 {x["_flow"]}。' if is_flow(x) else f'底價 {re.sub("^售", "", x["價格"])}。') + (f'比附近實登便宜約 {deal_of(x):,} 萬。' if deal_of(x) >= 50 else "")
             + (f'案號{inf["案號"]}，' if inf.get("案號") else "") + (f'第{inf["拍次"]}拍，' if inf.get("拍次") else "")
             + (f"公告應買，{ying_end(x)}。" if is_ying(x) else "") + (f'開標日期{inf["開標日期"]}。' if inf.get("開標日期") else "") + vline + HAUNT_TXT.get(haunt_status(x)[0], "") + "提供代標、產權調查、貸款諮詢。")
     _gv = VIDEOS.get(x["編號"], [])[:1]   # 12/23 Anna「有的影片都要放在照片欄首頁，如 591」：影片當照片區第一張，按了才載入
@@ -1871,10 +1873,15 @@ def detail_page(x):
     if ph and _is_street(ph[0]): gal += '<p class="note" style="text-align:left">目前只有附近街景照片，非本戶實拍，僅供參考。</p>'   # 2026-12-05
     if SITE_NOTES.get(x["編號"], {}).get("gal"): gal += f'<p class="note" style="text-align:left">{e(SITE_NOTES[x["編號"]]["gal"])}</p>'
     pr = (f'<s>{e(x["原價"])}</s>' if x["原價"] else "") + e(re.sub("^售", "公告應買價 " if is_ying(x) else "底價 ", x["價格"]))   # 12/23 GPT：不寫籠統的「售」
-    if is_flow(x) and x.get("_ying3"):
+    if is_flow(x) and x.get("_last4"):
+        pr = (f'第四拍（最後一拍）流標<small style="display:block;font-size:16px;font-weight:400;line-height:1.6">（第四拍底價 {e(x["_flow"])} 流標；後續依法院公告為準）</small>')
+    elif is_flow(x) and x.get("_ying3"):
         pr = (f'第三拍流標，可能進入公告應買 {e(x["_flow"])}<small style="display:block;font-size:14px;font-weight:400;line-height:1.6">（第三拍流標後通常先公告應買，以第三拍底價承買；應買期間與條件尚未公告，實際依法院公告為準）</small>')
     elif is_flow(x):
         pr = (f'下一拍預估 {e(x["_flow"])}<small style="display:block;font-size:14px;font-weight:400;line-height:1.6">（第{e(inf.get("拍次", ""))}拍底價 {e(re.sub("^售", "", x["價格"]))} 流標，八折估算；下一拍日期與底價尚未公告，實際依法院公告為準）</small>')
+    if x.get("狀態") == "開標結果待法院公告":   # 2026-12-25 Anna（明日學 HW198567）：開標日過了不可看起來還在刊登
+        _od = re.findall(r"\d+", inf.get("上次開標日期") or inf.get("開標日期") or "")
+        pr += f'<small style="display:block;font-size:17px;font-weight:700;line-height:1.6;color:#b3261e">已於 {int(_od[1]):02d}/{int(_od[2]):02d} 開標，結果待法院公告（流標或拍定以法院公告為準）</small>' if len(_od) >= 3 else '<small style="display:block;font-size:17px;font-weight:700;line-height:1.6;color:#b3261e">已開標，結果待法院公告</small>'
     _sn = SITE_NOTES.get(x["編號"], {})
     if _sn.get("price") and _sn.get("when", "") in (inf.get("銷售狀態") or "") + x.get("狀態", ""): pr += f'<small style="display:block;font-size:16px;font-weight:400;line-height:1.6;color:#b3261e">{e(SITE_NOTES[x["編號"]]["price"])}</small>'
     # 2026-12-05 Anna「他網站很清楚，我們的也是要這樣的規格」：價格區學華先生頁版面（前次底價劃線→本拍價、案號、類型、總登記坪數、每坪單價、地址＋聯絡），只用透明房訊資料，沒有的不寫

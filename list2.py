@@ -14,6 +14,7 @@ ROUNDS = [("1", "第1拍"), ("2", "第2拍"), ("3", "第3拍"), ("4", "最後一
 DELIV = ["點交", "不點交"]
 PRICE = [("0-500", "500萬以下"), ("500-1000", "500～1000萬"), ("1000-2000", "1000～2000萬"), ("2000-3000", "2000～3000萬"), ("3000-99999", "3000萬以上")]
 PING = [("0-20", "20坪以下"), ("20-35", "20～35坪"), ("35-50", "35～50坪"), ("50-99999", "50坪以上")]
+AGE = [("0-5", "5年內"), ("0-10", "10年內"), ("0-20", "20年內"), ("20-30", "20～30年"), ("30-999", "30年以上")]   # 2026-12-25 Anna「多加屋齡篩選」
 DAYS = [("0-7", "7天內"), ("3-14", "3～14天"), ("0-30", "30天內")]
 
 CSS = """<style>
@@ -55,6 +56,7 @@ def html_block(items, area_of, round_of):
           + fs("點交（可複選）", "".join(cb("j", v, v) for v in DELIV))
           + fs("價格", rb("p", "", "不拘") + "".join(rb("p", v, l) for v, l in PRICE))
           + fs("坪數（權狀總坪數）", rb("z", "", "不拘") + "".join(rb("z", v, l) for v, l in PING))
+          + fs("屋齡", rb("g", "", "不拘") + "".join(rb("g", v, l) for v, l in AGE))
           + fs("開標日期", rb("d", "", "不拘") + "".join(rb("d", v, l) for v, l in DAYS))
           + fs("照片", cb("ph", "1", "只看有實拍照"))
           + '<fieldset><legend>排序</legend><select id="l2s"><option value="">預設</option><option value="da">開標日期近→遠</option><option value="pa">價格低→高</option><option value="pd">價格高→低</option><option value="dd">開標日期遠→近</option></select></fieldset>'
@@ -64,8 +66,8 @@ def html_block(items, area_of, round_of):
 
 
 JS = r"""<script>(function(){var d=document,$=function(i){return d.getElementById(i)},g=$('g');if(!g)return;
-var cards=[].slice.call(g.children),orig=cards.slice(),PER=30,K=['c','a','y','r','j','p','z','d','q','s','ph','k'],MULTI={c:1,a:1,y:1,r:1,j:1};
-var AREAS=JSON.parse($('l2areas').textContent),LAB={p:{},z:{},d:{}};
+var cards=[].slice.call(g.children),orig=cards.slice(),PER=30,K=['c','a','y','r','j','p','z','g','d','q','s','ph','k'],MULTI={c:1,a:1,y:1,r:1,j:1};
+var AREAS=JSON.parse($('l2areas').textContent),LAB={p:{},z:{},g:{},d:{}};
 [].forEach.call(d.querySelectorAll('#l2dr input[type=radio]'),function(i){LAB[i.name][i.value]=i.parentNode.textContent});
 function today(n){var t=new Date(Date.now()+8*3600e3+n*864e5);return (t.getUTCFullYear()-1911)*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()}
 function parse(){var Q=new URLSearchParams(location.search),S={};K.forEach(function(k){var v=Q.get(k)||'';S[k]=MULTI[k]?(v?v.split(','):[]):v});
@@ -78,6 +80,7 @@ function ok(c,S,skip){var D=c.dataset;
  if(S.j.length&&S.j.indexOf(D.j)<0)return false;
  if(S.p){var p=rng(S.p),v=+D.p/10000;if(!(v>=p[0]&&v<p[1]))return false}
  if(S.z){var z=rng(S.z),w=+D.z;if(!D.z||!(w>=z[0]&&w<z[1]))return false}
+ if(S.g){var ga=rng(S.g),ag=D.g;if(ag===undefined||ag===''||!(+ag>=ga[0]&&+ag<=ga[1]))return false}
  if(S.d){var dd=rng(S.d),k=+D.d;if(!(k>=today(dd[0])&&k<=today(dd[1])))return false}
  if(S.q){var q=S.q.trim().split(/\s+/);if(!q.every(function(w){return D.t.indexOf(w)>-1}))return false}
  if(S.ph&&c.hasAttribute('data-n'))return false;if(S.k&&!(+D.k>0))return false;return true}
@@ -90,7 +93,7 @@ function render(keep){var arr=S.s?cards.slice().sort(function(x,y){var X=x.datas
  var u=location.pathname+qs(S);try{history.replaceState(history.state,'',u)}catch(e){}nk='ln:'+u;try{sessionStorage.setItem(nk,shown)}catch(e){}
  // 畫面上的控制項＝實際條件
  $('l2c').value=S.c.length===1?S.c[0]:S.c.length>1?'*':'';$('l2q').value=S.q;
- var nf=S.a.length+S.y.length+S.r.length+S.j.length+(S.p?1:0)+(S.z?1:0)+(S.d?1:0)+(S.ph?1:0)+(S.k?1:0)+(S.s?1:0)+(S.c.length>1?1:0);$('l2fn').textContent=nf?'('+nf+')':'';
+ var nf=S.a.length+S.y.length+S.r.length+S.j.length+(S.p?1:0)+(S.z?1:0)+(S.g?1:0)+(S.d?1:0)+(S.ph?1:0)+(S.k?1:0)+(S.s?1:0)+(S.c.length>1?1:0);$('l2fn').textContent=nf?'('+nf+')':'';
  var pl=$('l2pl');pl.innerHTML='';var sp=d.createElement('span');sp.className='n';sp.textContent='共 '+n+' 件';pl.appendChild(sp);
  function pill(t,f){var b=d.createElement('button');b.type='button';b.textContent=t+' ×';b.setAttribute('aria-label','移除 '+t);b.onclick=function(){f();shown=PER;render()};pl.appendChild(b)}
  var sb=d.createElement('button');sb.type='button';sb.className='shl';sb.textContent='分享這份清單';sb.onclick=share;pl.appendChild(sb);N=n;$('l2bt').textContent=name()+' '+n+' 件';
@@ -99,7 +102,7 @@ function render(keep){var arr=S.s?cards.slice().sort(function(x,y){var X=x.datas
  S.y.forEach(function(v){pill(v,function(){S.y=S.y.filter(function(x){return x!==v})})});
  S.r.forEach(function(v){pill(v==='9'?'公告應買':v==='4'?'最後一拍':'第'+v+'拍',function(){S.r=S.r.filter(function(x){return x!==v})})});
  S.j.forEach(function(v){pill(v,function(){S.j=S.j.filter(function(x){return x!==v})})});
- ['p','z','d'].forEach(function(k){if(S[k])pill((LAB[k][S[k]]||S[k]).trim(),function(){S[k]=''})});
+ ['p','z','g','d'].forEach(function(k){if(S[k])pill((LAB[k][S[k]]||S[k]).trim(),function(){S[k]=''})});
  if(S.q)pill('「'+S.q+'」',function(){S.q=''});if(S.ph)pill('有實拍照',function(){S.ph=''});if(S.k)pill('比實登便宜',function(){S.k=''});
  if(nf||S.c.length||S.q){var cl=d.createElement('button');cl.type='button';cl.className='clr';cl.textContent='全部清除';cl.onclick=function(){K.forEach(function(k){S[k]=MULTI[k]?[]:''});shown=PER;render()};pl.appendChild(cl)}
  var h=$('l2h');if(h){var dl=S.d?(LAB.d[S.d]||'').trim():'';h.innerHTML=(S.c.length?S.c.join('、')+' ':'全部')+(dl?dl+'開標 ':'')+'<mark>法拍屋</mark>'+(S.y.length?' '+S.y.join('、'):'')+'（'+n+' 件）'}
