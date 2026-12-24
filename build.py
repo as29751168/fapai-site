@@ -298,6 +298,7 @@ def is_ying(x):
     """公告應買（一買）：沒有開標日，先買先贏（2026-11-18 Anna）"""
     return bool(x.get("資訊", {}).get("應買截止"))
 def ying_end(x): return f'應買截止 {x["資訊"]["應買截止"]}'
+def is_stop(x): return "停拍" in (x.get("狀態") or "")
 def st_label(x):
     """12/23 營運總管（Anna）：狀態字統一：（流標）、（停拍）、（應買中 MM/DD 截止）；拍定在結案頁寫（拍定 XXX 萬）"""
     st = x.get("狀態", "") or ""
@@ -539,7 +540,7 @@ def item_faq(x):
     if m:
         q.append((f"{name}法拍屋點交嗎？", f"法院筆錄記載點交情形：{m.group(1).strip()[:80]}。實際以法院公告為準，投標前建議再確認。"))
     if inf.get("拍次") and price:
-        q.append((f"{name}是第幾拍？底價多少？", f"目前是第{inf['拍次']}拍，底價 {price}" + (f"，開標日期 {inf['開標日期']}" if inf.get("開標日期") else "") + "。"))
+        q.append((f"{name}是第幾拍？底價多少？", f"目前是第{inf['拍次']}拍，底價 {price}" + (f"，開標日期 {inf['開標日期']}" if inf.get("開標日期") and not is_stop(x) else "，目前停拍，等法院新公告" if is_stop(x) else "") + "。"))
     elif price and is_ying(x):
         q.append((f"{name}現在可以買嗎？", f"目前是公告應買，應買價 {price}，截止日 {inf['應買截止']}（民國年）。應買期間向法院申請承買，先買先贏；條件與期限依法院公告。"))
     elif price:
@@ -1027,9 +1028,9 @@ def card(x, big=False):
     if more: img = f'<div class="sw">{img}</div><span class="swn">1/{len(more) + 1}</span>'
     price = re.sub(r"^售", "", x["價格"])
     old = f'<s>{e(re.sub(r"^售", "", x["原價"]))}</s>' if x["原價"] else ""
-    top = "｜".join(filter(None, [st_label(x) if is_ying(x) else inf.get("開標日期", ""), "" if is_ying(x) else st_label(x), "新上架" if _within(x.get("新增日", "")) else "", "降價" if _within(x.get("異動日", "")) and x.get("降價前", 0) else ""]))
+    top = "｜".join(filter(None, [st_label(x) if is_ying(x) else "" if is_stop(x) else inf.get("開標日期", ""), "" if is_ying(x) else st_label(x), "新上架" if _within(x.get("新增日", "")) else "", "降價" if _within(x.get("異動日", "")) and x.get("降價前", 0) else ""]))
     text = f'{inf.get("完整地址","")} {x["地址"]} {x["區域"]} {x["類型"]} {inf.get("案號","")}'
-    return (f'<a class="card" href="/h/{e(x["編號"])}" data-t="{e(text)}" data-c="{e(area_of(x)[:2])}" data-a="{e(area_of(x))}" data-y="{e(x["類型"])}" data-p="{price_num(x["價格"])}" data-r="{9 if is_ying(x) else r}" data-d="{date_key(x)}" data-z="{_ping(x)}"{(' data-g="%g"' % _age(x)) if _age(x) is not None else ""} data-j="{e(dv)}" data-f="{first_price(x)}" data-k="{deal_of(x) or 0}"{"" if has_cover(x) else " data-n"}>'
+    return (f'<a class="card" href="/h/{e(x["編號"])}" data-t="{e(text)}" data-c="{e(area_of(x)[:2])}" data-a="{e(area_of(x))}" data-y="{e(x["類型"])}" data-p="{price_num(x["價格"])}" data-r="{9 if is_ying(x) else r}" data-d="{99999999 if is_stop(x) else date_key(x)}" data-z="{_ping(x)}"{(' data-g="%g"' % _age(x)) if _age(x) is not None else ""} data-j="{e(dv)}" data-f="{first_price(x)}" data-k="{deal_of(x) or 0}"{"" if has_cover(x) else " data-n"}>'
             f'<div class="ch">{e(top)}</div><div class="cv"' + (f' data-ph="{e("|".join(more))}"' if more else '') + f'>{img}{badge}</div>'
             f'<div class="b"><div class="m">{e(x["類型"])}｜{e(x["格局坪數"])}{("｜屋齡 %g 年" % _age(x)) if _age(x) else ""}</div><h3>{e(card_name(x))}</h3>'
             + ((f'<div class="pr"><span>第四拍流標</span><b>{e(x["_flow"])}</b></div><div class="m">最後一拍・後續依法院公告為準</div></div></a>' if x.get("_last4") else f'<div class="pr"><span>可能公告應買</span><b>{e(x["_flow"])}</b></div><div class="m">第三拍流標・實際依法院公告為準</div></div></a>' if x.get("_ying3") else
@@ -1101,6 +1102,8 @@ def countdown(x):
         return '<p class="cd"><b>應買期間已過・等法院下一步公告</b>　可能再排下一拍，實際結果以法院公告為準；想知道最新狀況請傳 LINE@ 問我們。</p>'
     if is_ying(x):
         return '<p class="cd"><b>公告應買・先買先贏</b>　' + e(ying_end(x)) + '（期限與條件依法院公告）</p>'
+    if is_stop(x):
+        return '<p class="cd"><b>目前停拍，等法院新公告</b>　恢復拍賣的日期與底價以法院公告為準；想知道最新狀況請傳 LINE@ 問我們。</p>'
     od = _open_date(x)
     if not od: return ""
     return (f'<p class="cd" data-open="{od}">開標日期 {e(x["資訊"].get("開標日期", ""))}</p>'
@@ -1858,8 +1861,9 @@ def detail_page(x):
         _feat = re.sub(r"^【[^】]*】", "", _ov).strip("｜ ")
         h1 = (f"{comm}法拍屋｜" if comm else "") + (f"{dist}｜" if dist not in _feat else "") + _feat + ("" if comm else "｜法拍屋")
         full_title = f"{h1}｜{NAME}"
+    if is_stop(x): h1 = "（停拍）" + h1; full_title = "（停拍）" + full_title   # 12/25 使用者：停拍照 fapai-listing 規則留在線上，標「（停拍）」、拿掉開標日（591 除外）
     lead = ((f"{comm}法拍屋，位於{dist}{rd}" if comm else f"{dist}{rd}法拍屋") + f"，門牌 {addr}，{x['類型']}"
-            + (f"，公告應買，{ying_end(x)}" if is_ying(x) else "") + (f"，第{inf['拍次']}拍" if inf.get("拍次") else "") + (f"，開標日期 {inf['開標日期']}" if inf.get("開標日期") else "")
+            + (f"，公告應買，{ying_end(x)}" if is_ying(x) else "") + (f"，第{inf['拍次']}拍" if inf.get("拍次") else "") + (f"，開標日期 {inf['開標日期']}" if inf.get("開標日期") and not is_stop(x) else "，目前停拍，等法院新公告" if is_stop(x) else "")
             + "。以下整理法院公告的拍賣紀錄、筆錄與點交情形，實際內容以法院公告為準。") if (comm or rd) else ""
     _dv = deliver_of(x)
     vline = ((f"點交情形：{_dv}。" if _dv in ("點交", "不點交") else ""))
@@ -1897,7 +1901,7 @@ def detail_page(x):
     pcontact = ('<div class="agc"><img src="/home/assets/pitt_anna.webp" alt="Pitt &amp; Anna" width="56" height="56"><div class="agt"><b>林小姐 Anna／黃先生 Pitt</b>'
                 '<span>經紀業：財欣不動產管理顧問有限公司</span><span class="fee">代標收取服務費（2% 起，實際依案件報價）</span></div>'
                 '<div class="agb"><a href="tel:0986678928">Anna 打電話</a><a href="tel:0918313888">Pitt 打電話</a></div></div>')
-    tags = f'<span class="tag">{e(st_label(x))}</span>' + (f'<span class="tag">第{e(inf["拍次"])}拍</span>' if inf.get("拍次") else "") + (f'<span class="tag">開標 {e(inf["開標日期"])}</span>' if inf.get("開標日期") else "")
+    tags = f'<span class="tag">{e(st_label(x))}</span>' + (f'<span class="tag">第{e(inf["拍次"])}拍</span>' if inf.get("拍次") else "") + (f'<span class="tag">開標 {e(inf["開標日期"])}</span>' if inf.get("開標日期") and not is_stop(x) else "")
     top = kv([("土地每坪單價", land_unit(x)), ("案名", x["地址"] if x["地址"] != addr else ""), ("地區", re.sub(r"-0房$", "", x["區域"])), ("物件編號", x["編號"])])
     det = kv([(k, (floor_txt or inf.get(k)) if k == "所在樓層" else (f'第{inf.get(k)}拍' if k == "拍次" and inf.get(k, "").isdigit() else inf.get(k))) for k in DETAIL_KEYS if k not in ("是否凶宅", "拍次", "開標日期", "屋齡", "銷售狀態")])   # 12/23 這四項已在首屏三格表
     size = kv([(k, (inf.get(k) + "坪") if inf.get(k) and re.fullmatch(r"[\d.]+", inf.get(k)) else inf.get(k)) for k in SIZE_KEYS])
@@ -1968,7 +1972,7 @@ def detail_page(x):
     _upd = f'<p class="upd">資料更新 {e(UPDATED)}</p>'
     # 12/05 Anna 傳 591 截圖：價格下面三欄大數字一眼看完（拍次｜權狀坪數｜每坪），照片上直接放 返回／比較／收藏／分享
     _uv = (inf.get("每坪單價") or "").replace("/坪", "")
-    _kst = ('<div class="kst">' + f'<div><b>{"公告應買" if is_ying(x) else "第" + e(inf.get("拍次") or "-") + "拍"}</b><span>{e(ying_end(x)) if is_ying(x) else (e(inf["開標日期"]) + " 開標") if inf.get("開標日期") else "停拍中" if inf.get("銷售狀態") == "停拍" else "等公告"}</span></div>'
+    _kst = ('<div class="kst">' + f'<div><b>{"公告應買" if is_ying(x) else "第" + e(inf.get("拍次") or "-") + "拍"}</b><span>{e(ying_end(x)) if is_ying(x) else (e(inf["開標日期"]) + " 開標") if inf.get("開標日期") and not is_stop(x) else "停拍中" if is_stop(x) else "停拍中" if inf.get("銷售狀態") == "停拍" else "等公告"}</span></div>'
             + f'<div><b>{e(inf.get("總登記坪數") or x.get("格局坪數") or "-")}</b><span>權狀坪數</span></div>'
             + f'<div><b>{e(_uv or "-")}</b><span>每坪單價</span></div></div>')
     _dbar = (f'<div class="dbar" id="dbar" hidden><a class="db bk3" href="/" aria-label="返回">‹</a><b>{e(comm or _short_name(x))}</b>'
@@ -1997,7 +2001,7 @@ def detail_page(x):
              f'<p class="mad"><span>{e(addr)}</span><a href="https://www.google.com/maps/dir/?api=1&destination={_mq}" target="_blank" rel="noopener">導航 ➤</a></p></div>')
     _jn = ('<nav class="jn" id="jn" aria-label="快速導覽"><a href="#key">重點</a><a href="#spec">資料</a><a href="#size">坪數</a><a href="#notes">筆錄</a><a href="#loc">周邊</a><a href="#tools">試算</a><a href="#more">相似</a></nav>')
     _od = _open_date(x)
-    _cdb = (f'<p class="cdb" data-open="{_od}"></p>' if _od and not is_ying(x) else "")
+    _cdb = (f'<p class="cdb" data-open="{_od}"></p>' if _od and not is_ying(x) and not is_stop(x) else "")
     if is_ying(x): _cdb = _cd.replace(e(ying_end(x)) + "（期限與條件依法院公告）", "（期限與條件依法院公告）") if not ying_gone(x) else _cd
     _sub2 = "・".join(t for t in [x["類型"], floor_txt, ("案號 " + inf["案號"]) if inf.get("案號") else ""] if t)
     _rt = "公告應買" if is_ying(x) else (f'第{inf["拍次"]}拍' if inf.get("拍次", "").isdigit() else (inf.get("拍次") or "-"))
@@ -2163,7 +2167,7 @@ def carousel(title, xs, href, cap=12, auto=False):
         ph = photos(x); inf = x.get("資訊", {}); r = round_of(x); dv = deliver_of(x)
         img = f'<img loading="lazy" src="{e(ph[0])}" alt="{e(x["地址"])} 法拍屋照片"{img_fb(ph)}>' if ph else '<div class="noimg">實拍照整理中，歡迎 LINE@ 詢問</div>'
         tag = "｜".join(filter(None, [ying_tag(x) if is_ying(x) else ("%d拍" % r) if r else "", dv]))
-        top = "｜".join(filter(None, [st_label(x) if is_ying(x) else inf.get("開標日期", ""), "" if is_ying(x) else st_label(x)]))
+        top = "｜".join(filter(None, [st_label(x) if is_ying(x) else "" if is_stop(x) else inf.get("開標日期", ""), "" if is_ying(x) else st_label(x)]))
         sub = "｜".join(filter(None, [x.get("類型", ""), inf.get("總登記坪數", "") or x.get("格局坪數", "")]))
         slides += (f'<a class="crs" href="/h/{e(x["編號"])}"><div class="crh">{e(top)}</div><div class="cri">{img}<span class="crtg">{e(tag)}</span></div>'
                    f'<div class="crb"><div class="crct">{e(sub)}</div><div class="crn">{e(x["地址"])}</div><div class="crp"><span>底價</span><b>{e(re.sub("^售", "", x["價格"]))}</b></div></div></a>')
