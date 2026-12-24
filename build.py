@@ -1881,7 +1881,7 @@ def detail_page(x):
         pr = (f'下一拍預估 {e(x["_flow"])}<small style="display:block;font-size:14px;font-weight:400;line-height:1.6">（第{e(inf.get("拍次", ""))}拍底價 {e(re.sub("^售", "", x["價格"]))} 流標，八折估算；下一拍日期與底價尚未公告，實際依法院公告為準）</small>')
     if x.get("狀態") == "開標結果待法院公告":   # 2026-12-25 Anna（明日學 HW198567）：開標日過了不可看起來還在刊登
         _od = re.findall(r"\d+", inf.get("上次開標日期") or inf.get("開標日期") or "")
-        pr += f'<small style="display:block;font-size:17px;font-weight:700;line-height:1.6;color:#b3261e">已於 {int(_od[1]):02d}/{int(_od[2]):02d} 開標，結果待法院公告（流標或拍定以法院公告為準）</small>' if len(_od) >= 3 else '<small style="display:block;font-size:17px;font-weight:700;line-height:1.6;color:#b3261e">已開標，結果待法院公告</small>'
+        pr += f'<small style="display:block;font-size:17px;font-weight:700;line-height:1.6;color:#b3261e">已於 {int(_od[1]):02d}/{int(_od[2]):02d} 開標，結果待法院公告</small>' if len(_od) >= 3 else '<small style="display:block;font-size:17px;font-weight:700;line-height:1.6;color:#b3261e">已開標，結果待法院公告</small>'
     _sn = SITE_NOTES.get(x["編號"], {})
     if _sn.get("price") and _sn.get("when", "") in (inf.get("銷售狀態") or "") + x.get("狀態", ""): pr += f'<small style="display:block;font-size:16px;font-weight:400;line-height:1.6;color:#b3261e">{e(SITE_NOTES[x["編號"]]["price"])}</small>'
     # 2026-12-05 Anna「他網站很清楚，我們的也是要這樣的規格」：價格區學華先生頁版面（前次底價劃線→本拍價、案號、類型、總登記坪數、每坪單價、地址＋聯絡），只用透明房訊資料，沒有的不寫
@@ -3032,6 +3032,19 @@ def write_home():
     t = re.sub(r"\s*<!--PROMO:start-->.*?<!--PROMO:end-->", "", t, flags=re.S)
     t = t.replace('<a class="skip-link" href="#main">跳至主要內容</a>', '<a class="skip-link" href="#main">跳至主要內容</a>' + promo_banner(), 1)
     t = t.replace("</body>", CLICK_JS + "</body>", 1)
+    # 2026-12-25 營運總管（Anna「他的首頁主打排序也請設定一樣」）：data/home_pins.json 依序列主打；live=false 只出預覽 /preview-home-pins，Anna 看過才改 live
+    try: _pj = json.load(open("data/home_pins.json", encoding="utf-8"))
+    except Exception: _pj = {}
+    _byid = {x["編號"]: x for x in ITEMS}
+    _pins = [_byid[h] for h in _pj.get("pins", []) if h in _byid and live(_byid[h]) and photos(_byid[h])]
+    if _pins:
+        _pb = ('<!--PINS:start--><section class="live-strip" id="pins" aria-labelledby="pins-title"><div class="container"><div class="live-head"><div><p class="eyebrow">主打推薦</p>'
+               f'<h2 id="pins-title">本週主打法拍物件</h2></div><p class="live-stats">共 <b>{len(_pins)}</b> 件，依開標日與熱門程度排序</p></div>'
+               f'<div class="live-grid">{"".join(_live_card(x) for x in _pins)}</div></div></section><!--PINS:end-->')
+        _t2 = t.replace("<!--LIVE:start-->", _pb + "<!--LIVE:start-->", 1); _pv = _t2.replace('<meta name="robots" content="index,follow,max-image-preview:large">', '<meta name="robots" content="noindex,nofollow,noarchive">')
+        _pv = re.sub(r'<link rel="canonical"[^>]*>', '', _pv)
+        write("site/preview-home-pins/index.html", _pv)
+        if _pj.get("live"): t = _t2
     write("site/index.html", t)
 
 # ---------- 活動頁：年前上車｜2 萬代標券（2026-11-18 Anna 同意上線；活動至 2027/2/5 除夕） ----------

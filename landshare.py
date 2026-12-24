@@ -95,8 +95,8 @@ def _ls_page(k, place, xs, sold, sub=None, crumbs=()):
     body = (LS_CSS + bc + f'<h1>{e(h1)}｜{st["n"] if st else 0}件・底價・持分・公告正本</h1><p class="lead"><strong>{e(lead)}</strong></p><p>{e(K["lead"])}</p>'
             + f'<p class="warn">{e(K["note"])}</p>'
             + (f'<section class="box"><h2>{e(h1)}統計</h2><table>{tbl}</table><p class="note">由 {e(NAME)}依司法院與金服拍賣公告整理；金額、拍次、點交以法院公告正本為準。</p></section>' if tbl else "")
-            + subl + _ls_lock(k, h1, xs, sold)
-            + f'<section class="box areas"><h2>其他專區</h2><a href="{other["base"]}">全台{other["name"]}</a><a href="/list">一般法拍屋（整間拍賣）</a><a href="/budget/500">500萬以下法拍屋</a></section>'
+            + subl + (f'<section class="box"><h2>{e(h1)}全部物件</h2>' + _land_cards(xs) + '</section>' + _ls_sold_box(k, place, sold) if k == "land" else _ls_lock(k, h1, xs, sold))
+            + f'<section class="box areas"><h2>其他專區</h2><a href="/app">持分物件（App）</a><a href="/list">一般法拍屋（整間拍賣）</a><a href="/budget/500">500萬以下法拍屋</a></section>'
             + faq_html(faq) + f'<p class="note">整理：黃先生 Pitt、林小姐 Anna（{e(NAME)}）｜今日更新 {e(UPDATED[:10])}｜資料來源：司法院法拍屋公告查詢、台灣金融資產服務公司拍賣公告</p>' + contact_box())
     ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": SITE + path, "description": lead[:150], "inLanguage": "zh-TW", "dateModified": UPDATED[:10]},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"}] + [{"@type": "ListItem", "position": i + 2, "name": t, "item": SITE + u} for i, (t, u) in enumerate(crumbs)] + [{"@type": "ListItem", "position": len(crumbs) + 2, "name": h1, "item": SITE + path}]},
@@ -106,12 +106,83 @@ def _ls_page(k, place, xs, sold, sub=None, crumbs=()):
     return path, (st["n"] if st else 0), h
 
 def landshare_pages():
-    """2026-12-23 Anna「土地和持分不是放在我的網站」「還要引導註冊App」：不再產生 /land /share 頁，舊網址轉 /app"""
+    """2026-12-25 Anna「好！放」：恢復 /land，只放完整產權土地（持分土地、房屋持分仍只放 App，/share 轉 /app）。
+    每件有詳情頁 /land/x/<id>，第一張放國土測繪中心空拍圖（site_land_aerial.py 產生，查不到地號就不放圖）。"""
     for _d in ("site/land", "site/share"): shutil.rmtree(_d, ignore_errors=True)
-    for _f in ("site/land.html", "site/share.html", "site/sitemap-landshare.xml"):
+    for _f in ("site/land.html", "site/share.html"):
         if os.path.exists(_f): os.remove(_f)
-    open("site/_redirects", "a", encoding="utf-8").write("/land /app 301\n/land/* /app 301\n/share /app 301\n/share/* /app 301\n")
-    return []
+    open("site/_redirects", "a", encoding="utf-8").write("/share /app 301\n/share/* /app 301\n")
+    _LS["land"] = [x for x in _LS.get("land", []) if not x.get("rr")]
+    urls = []; k = "land"; base = "/land"
+    xs = _LS["land"]; sold = [t for t in _ls_sold_rows(k) if not t.get("rr")]
+    for x in xs:
+        write(f"site/land/x/{x['id']}.html", _land_detail(x)); urls.append((f"/land/x/{x['id']}", 0.5))
+    cities = {}; areas = {}
+    for x in xs: cities.setdefault(x["city"], []).append(x); areas.setdefault(_ls_place(k, x), []).append(x)
+    order = [c[1] for c in CITIES if len(c[2]) == 1]
+    cs = sorted(cities, key=lambda c: (order.index(c) if c in order else 99, c))
+    p, n, h = _ls_page(k, "全台", xs, sold, sub=[(c, len(cities[c])) for c in cs]); write(f"site{base}.html", h)
+    if n >= 3: urls.append((base, 0.8))
+    for c in cs:
+        sub = sorted(((a, len(v)) for a, v in areas.items() if a[:2] == c and a != c), key=lambda t: -t[1])
+        p, n, h = _ls_page(k, c, cities[c], [t for t in sold if t["city"] == c], sub=sub, crumbs=[("全台法拍土地", base)]); write(f"site{base}/{c}.html", h)
+        if n >= 3: urls.append((p, 0.7))
+    for a, v in areas.items():
+        if a[:2] == a or not a[2:]: continue
+        p, n, h = _ls_page(k, a, v, [t for t in sold if t["city"] + t["dist"] == a], crumbs=[("全台法拍土地", base), (a[:2] + "法拍土地", f"{base}/{slug(a[:2])}")]); write(f"site{base}/{a}.html", h)
+        if n >= 3: urls.append((p, 0.6))
+    return urls
+
+try: _LAERIAL = json.load(open("data/land_aerial.json", encoding="utf-8"))
+except Exception: _LAERIAL = {}
+LAND_CAP = "航照：內政部國土測繪中心，紅框為地號約略位置，以地政機關資料為準"
+def _land_img(x): return f"/rt/land/{x['id']}.jpg" if _LAERIAL.get(x["id"]) == "ok" and os.path.exists(f"site/rt/land/{x['id']}.jpg") else ""
+try: _LZONE = json.load(open("data/land_zone.json", encoding="utf-8"))
+except Exception: _LZONE = {}
+def _lping(x): return round(x["sqm"] * 0.3025, 2) if x.get("sqm") else x["ping"]
+def _lnos(x):
+    """地號合併寫法：同段只寫一次段名，例「雞母嶺段土地公嶺小段148、149、150-3地號」"""
+    g = {}
+    for p in x.get("lands") or []:
+        m = re.match(r"(.+?段(?:.+?小段)?)(\d.*)$", p)
+        if m: g.setdefault(m[1], []).append(m[2])
+    return "；".join(f"{k}{'、'.join(v)}地號" for k, v in g.items()) if g else re.sub(r"^\S+?\s", "", x["addr"])
+def _land_title(x):
+    """12/25 Anna：標題「縣市鄉鎮＋段名＋地號＋面積坪」"""
+    n = _lnos(x)
+    if len(n) > 40:
+        cut = max(n.rfind("、", 0, 38), n.rfind("；", 0, 38)); n = (n[:cut] if cut > 0 else n[:38]).rstrip("、；") + "等" + str(len(x.get("lands") or [])) + "筆"   # 在頓號處截，不切斷地號
+    return f'{x["city"]}{x["dist"]}{n}｜{_lping(x):g}坪'
+def _lzone(x): return _LZONE.get(x["id"], "")
+def _lwan(v): return f"{v / 10000:,.1f}".rstrip("0").rstrip(".") + " 萬" if v >= 10000 else f"{v:,} 元"   # 12/25 土地底價照正本到千元，不四捨五入成整萬
+def _lunit(base, P):
+    if P < 1: return ""
+    u = base / P
+    return f"約 {u / 10000:,.2f} 萬" if u >= 10000 else f"約 {round(u):,} 元"
+def _land_cards(xs, cap=300):
+    def card(x):
+        im = _land_img(x); rd = "公告應買" if x["ying"] else (f'第{x["round"]}拍' if x["round"] else "")
+        pp = ("每坪" + _lunit(x["base"], _lping(x))) if _lping(x) >= 1 else ""
+        return (f'<a class="lcard" href="/land/x/{e(x["id"])}">' + (f'<img loading="lazy" src="{e(im)}" alt="{e(_land_title(x))} 空拍圖" width="720" height="450">' if im else '<div class="noimg">地號位置整理中</div>')
+                + f'<div><p class="m">{e("應買中" if x["ying"] else x["date"] + " 開標")}｜{e(rd)}</p><h3>{e(_land_title(x))}</h3><p>底價 <b>{_lwan(x["base"])}</b>' + (f"｜{pp}" if pp else "") + f'</p><p class="m">面積 {_lping(x):g} 坪' + (f'｜{e(_lzone(x)[:24])}' if _lzone(x) else "") + f'</p><p class="m">點交：{e(x["deliver"] or "見公告")}</p></div></a>')
+    more = f'<p class="note">只列前 {cap} 件（依開標日），其餘請看各縣市、鄉鎮區頁。</p>' if len(xs) > cap else ""
+    return ('<style>.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.lcard{display:block;border:1px solid #ddd;border-radius:10px;overflow:hidden;color:inherit;text-decoration:none;background:#fff}.lcard img{width:100%;height:auto;display:block}.lcard>div{padding:10px 12px}.lcard h3{font-size:17px;margin:4px 0}.lcard .m{color:#555;font-size:16px;margin:2px 0}.lcard .noimg{aspect-ratio:16/10;background:#eef1f3;display:flex;align-items:center;justify-content:center;color:#666}</style>'
+            + '<div class="lgrid">' + "".join(card(x) for x in xs[:cap]) + "</div>" + more + f'<p class="note">{LAND_CAP}。查不到地號的案子不放圖，不猜位置。</p>')
+def _land_detail(x):
+    t = _land_title(x); im = _land_img(x); rd = "公告應買" if x["ying"] else (f'第{x["round"]}拍' if x["round"] else "")
+    pdf = f'<a href="{e(x["pdf"])}" rel="nofollow noopener" target="_blank">看公告正本</a>' if x["pdf"] else "見法院拍賣公告"
+    P = _lping(x)
+    rows = [("縣市鄉鎮", f'{x["city"]}{x["dist"]}'), ("地段地號", _lnos(x) + (f'（共 {len(x["lands"])} 筆）' if len(x.get("lands") or []) > 1 else "")),
+            ("面積", (f'{x["sqm"]:,.2f} 平方公尺（約 {P:g} 坪）' if x.get("sqm") else f'約 {P:g} 坪')), ("權利範圍", "全部"),
+            ("使用分區／使用地類別", (_lzone(x) + "（摘自公告正本，以地政機關資料為準）") if _lzone(x) else ""),
+            ("拍次", rd), ("開標日", "公告應買中" if x["ying"] else x["date"]), ("總底價", _lwan(x["base"])), ("每坪底價", _lunit(x["base"], P)),
+            ("點交（公告原文）", x["deliver"] or ""), ("拍賣法院", x.get("court") or ""), ("案號", x["crm"]), ("資料來源", x["src"] + "拍賣公告")]
+    body = (f'<nav class="bc"><a href="/">首頁</a> › <a href="/land">全台法拍土地</a> › <a href="/land/{slug(x["city"])}">{e(x["city"])}法拍土地</a> › {e(t)}</nav><h1>{e(t)}｜法拍土地</h1>'
+            + (f'<figure style="margin:0 0 12px"><img src="{e(im)}" alt="{e(t)} 空拍圖" width="720" height="450" style="width:100%;max-width:720px;height:auto;border-radius:8px"><figcaption class="note">{LAND_CAP}</figcaption></figure>' if im else "")
+            + f'<section class="box"><h2>拍賣資料</h2>{kv([(a, b) for a, b in rows if b])}<p>{pdf}</p><p class="note">金額、拍次、點交以法院公告正本為準。</p></section>'
+            + f'<p class="warn">{e(LS_KIND["land"]["note"])}</p>' + contact_box())
+    h = page(f"{t}｜法拍土地 底價{_w2(x['base'])}｜{NAME}", f"{t} 法拍土地，{rd}，底價 {_w2(x['base'])}，{_lping(x):g} 坪。依法院拍賣公告整理，以公告正本為準。", f"/land/x/{x['id']}", body, [ORG], (SITE + im) if im else SITE + "/og-tomin104.jpg")
+    return h
 
 def _landshare_pages_old():
     urls = []
@@ -140,7 +211,9 @@ def landshare_links(place):
     for k in ("land", "share"):
         n = sum(1 for x in _LS.get(k, []) if (x["city"] + x["dist"] == place or (len(place) == 2 and x["city"] == place)))
         if n: out.append(f'{LS_KIND[k]["name"]} {n} 筆')
-    return (f'<section class="box appbox"><h2>{e(place)}的法拍土地、持分在 Tomin104 App</h2><p>這區目前有' + "、".join(out) + '。土地與持分只放在 App 的「土地・持分專業版」，網站不放。</p><p><a class="btn" href="/app">註冊 App，開放時第一個通知你</a></p></section>') if out else ""
+    nl = sum(1 for x in _LS.get("land", []) if not x.get("rr") and (x["city"] + x["dist"] == place or (len(place) == 2 and x["city"] == place)))   # 12/25 完整產權土地回網站
+    lk = (f'<p><a class="btn" href="/land/{slug(place)}">看{e(place)}法拍土地（{nl} 件，附空拍圖）</a></p>' if nl else "")
+    return (f'<section class="box appbox"><h2>{e(place)}的法拍土地、持分</h2>{lk}<p>持分物件只放在 Tomin104 App 的「土地・持分專業版」。</p><p><a class="btn" href="/app">註冊 App，開放時第一個通知你</a></p></section>') if out else ""
 
 # ---------- 2026-12-22 Anna「已經拍定的不要下架，仍然寫拍定的價格，保留近 3 個月」：/sold 近期拍定（90 天）----------
 def sold_recent(days=90):
