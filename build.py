@@ -93,6 +93,17 @@ for _x in D.get("104", []):
 if _pii_n or _area_n:
     json.dump(D, open("site/data.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("筆錄遮個資:", _pii_n, "筆")
+try: TITLE_OV = {k: v for k, v in json.load(open("data/title_override.json", encoding="utf-8")).items() if k.startswith("HW") and v}
+except Exception: TITLE_OV = {}
+# 2026-12-24 營運總管（Anna 主打水立方）：單案覆寫，只在建站時套用、不寫回 data.json（拿掉覆寫就還原）
+# - data/title_override.json {編號: 案名}：強打案用，只寫地址＋核對過的特色，不寫拍次
+# - data/notes_fix.json {編號: 筆錄}：同案多戶套錯別戶筆錄時，依法院公告正本更正（12/07 前透明房訊抓取留下的）
+for _fn, _apply in (("data/title_override.json", lambda x, v: x.__setitem__("地址", v)),
+                    ("data/notes_fix.json", lambda x, v: x.setdefault("資訊", {}).__setitem__("筆錄", _hide_pii(v)))):
+    try: _ov = {k: v for k, v in json.load(open(_fn, encoding="utf-8")).items() if k.startswith("HW") and v}
+    except Exception: _ov = {}
+    for _x in D["104"]:
+        if _x["編號"] in _ov: _apply(_x, _ov[_x["編號"]])
 # 2026-12-07 Anna：卡片標題寫 2,404.1 萬、下面又寫 2405 萬。透明房訊的售價欄進位成整數，案名裡是公告的小數（差 1 萬內＝同一個底價）
 # → 頁面一律用公告小數、案名不再重複寫底價。只改顯示：data.json、status.json 維持來源數字（阿發比對用，不會誤報「底價變動」）
 PRICE_SRC = {}
@@ -1839,6 +1850,12 @@ def detail_page(x):
     loc = addr if dist in addr else f"{dist}{rd}｜{addr}"
     full_title = (f'{comm}法拍屋｜{loc}｜{NAME}' if comm else f'{loc}法拍屋｜{x["類型"]}｜{NAME}')
     h1 = f"{comm}法拍屋｜{loc}" if comm else f"{addr}法拍屋"   # 2026-12-01：有社區名的 H1 跟標題一致＝社區名法拍屋｜地址
+    # 2026-12-24 單案案名覆寫（data/title_override.json）：保留「社區名＋法拍屋＋區」（11/17、12/01 規則），後面接核對過的特色＋門牌
+    _ov = TITLE_OV.get(x["編號"])
+    if _ov:
+        _feat = re.sub(r"^【[^】]*】", "", _ov).strip("｜ ")
+        h1 = (f"{comm}法拍屋｜" if comm else "") + (f"{dist}｜" if dist not in _feat else "") + _feat + ("" if comm else "｜法拍屋")
+        full_title = f"{h1}｜{NAME}"
     lead = ((f"{comm}法拍屋，位於{dist}{rd}" if comm else f"{dist}{rd}法拍屋") + f"，門牌 {addr}，{x['類型']}"
             + (f"，公告應買，{ying_end(x)}" if is_ying(x) else "") + (f"，第{inf['拍次']}拍" if inf.get("拍次") else "") + (f"，開標日期 {inf['開標日期']}" if inf.get("開標日期") else "")
             + "。以下整理法院公告的拍賣紀錄、筆錄與點交情形，實際內容以法院公告為準。") if (comm or rd) else ""
