@@ -230,6 +230,9 @@ def _rt(hw):
         try: OG_DIMS[u] = [r["w"], r["h"]]
         except NameError: pass
     return out
+# 2026-12-24 營運總管轉 Anna：單案附註（gal＝照片下方一行、price＝價格下方一行），檔案 data/site_notes.json
+try: SITE_NOTES = {k: v for k, v in json.load(open("data/site_notes.json", encoding="utf-8")).items() if k.startswith("HW")}
+except Exception: SITE_NOTES = {}
 try: _OGD = json.load(open("data/og_dims.json", encoding="utf-8"))
 except Exception: _OGD = {}
 def _bad_shape(p):
@@ -1849,11 +1852,14 @@ def detail_page(x):
     _gvh = "".join(f'<a class="yt slv" href="https://www.youtube.com/watch?v={e(v)}" data-yt="{e(v)}" title="{e(t)}" target="_blank" rel="noopener"><img fetchpriority=high src="https://i.ytimg.com/vi/{e(v)}/hqdefault.jpg" alt="{e(addr)} 影片：{e(t)}"><span></span><b class="slvb">▶ 影片</b></a>' for v, t in _gv)
     gal = ('<div class="gal sl"><div class="slt">' + _gvh + "".join(f'<img {"fetchpriority=high " if i==0 and not _gv else "loading=lazy "}src="{e(cover_src(u) if i==0 else u)}"{(" data-full=" + chr(34) + e(u) + chr(34)) if i==0 and cover_src(u)!=u else ""} alt="{e((comm + " ") if comm else "")}{e(addr)} 法拍屋照片{i+1}" onerror="{e(GAL_FB)}">' for i, u in enumerate(ph)) + '</div>' + ('<button type="button" class="sp" aria-label="上一張">‹</button><button type="button" class="sn" aria-label="下一張">›</button><span class="sc">1 / %d</span>' % (len(ph) + len(_gv)) if len(ph) + len(_gv) > 1 else "") + "</div>" + (YT_JS + YT_CSS + '<style>.slt>.slv{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/3;max-height:560px;border-radius:0;position:relative}.slvb{position:absolute;left:10px;bottom:10px;background:#e62117;color:#fff;font-size:16px;padding:4px 10px;border-radius:6px}.slt>iframe{flex:0 0 100%;aspect-ratio:4/3!important;max-height:560px;border-radius:0!important}</style>' if _gv else "")) if (ph or _gv) else '<div class="gal"><div class="noimg" style="height:210px;width:100%;border-radius:0;padding-top:40px;box-sizing:border-box">實拍照整理中，歡迎 LINE@ 詢問</div></div>'   # 12/08 沒照片的物件也要有返回、收藏、底部聯絡列
     if ph and _is_street(ph[0]): gal += '<p class="note" style="text-align:left">目前只有附近街景照片，非本戶實拍，僅供參考。</p>'   # 2026-12-05
+    if SITE_NOTES.get(x["編號"], {}).get("gal"): gal += f'<p class="note" style="text-align:left">{e(SITE_NOTES[x["編號"]]["gal"])}</p>'
     pr = (f'<s>{e(x["原價"])}</s>' if x["原價"] else "") + e(re.sub("^售", "公告應買價 " if is_ying(x) else "底價 ", x["價格"]))   # 12/23 GPT：不寫籠統的「售」
     if is_flow(x) and x.get("_ying3"):
         pr = (f'第三拍流標，可能進入公告應買 {e(x["_flow"])}<small style="display:block;font-size:14px;font-weight:400;line-height:1.6">（第三拍流標後通常先公告應買，以第三拍底價承買；應買期間與條件尚未公告，實際依法院公告為準）</small>')
     elif is_flow(x):
         pr = (f'下一拍預估 {e(x["_flow"])}<small style="display:block;font-size:14px;font-weight:400;line-height:1.6">（第{e(inf.get("拍次", ""))}拍底價 {e(re.sub("^售", "", x["價格"]))} 流標，八折估算；下一拍日期與底價尚未公告，實際依法院公告為準）</small>')
+    _sn = SITE_NOTES.get(x["編號"], {})
+    if _sn.get("price") and _sn.get("when", "") in (inf.get("銷售狀態") or "") + x.get("狀態", ""): pr += f'<small style="display:block;font-size:16px;font-weight:400;line-height:1.6;color:#b3261e">{e(SITE_NOTES[x["編號"]]["price"])}</small>'
     # 2026-12-05 Anna「他網站很清楚，我們的也是要這樣的規格」：價格區學華先生頁版面（前次底價劃線→本拍價、案號、類型、總登記坪數、每坪單價、地址＋聯絡），只用透明房訊資料，沒有的不寫
     try: _pv = int(x.get("降價前") or 0) / 10000
     except ValueError: _pv = 0
