@@ -1,6 +1,6 @@
 name: 每日更新法拍資料
 # 2026-11-10 GitHub 帳號恢復後重新註冊排程；2026-11-15 改成每天 12:00、17:30 兩次
-# 2026-12-03 Anna：repo 改私有。每日重建改在店裡電腦（Windows 工作排程 12:00、17:30，fapai-site-build-toolsun_daily.sh），
+# 2026-12-03 Anna：repo 改私有。每日重建改在店裡電腦（Windows 工作排程 12:00、17:30，fapai-site-build-tools/run_daily.sh），
 #   這裡只留手動執行當備用（私有 repo 的 Actions 免費額度每月 2,000 分鐘，排程會超額）
 on:
   workflow_dispatch:
