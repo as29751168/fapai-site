@@ -238,6 +238,16 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
 @media(max-width:900px){.drs,.nl{grid-template-columns:1fr}}@media(max-width:520px){.hero h1{font-size:23px}}</style>"""
         f'<div class="cd-head"><h2 class="hand"><span>排行</span>比附近實登便宜最多</h2></div><div class="drs">' + "".join(drow(i, v, x) for i, (v, x) in enumerate(good)) + '</div>'
         f'<p class="dnote">用內政部同社區、同路段實登換算，底價不是成交價，以法院公告正本為準。</p><p class="more"><a id="dall" href="/deals">看全部 {len(DEALS)} 間便宜排行 →</a></p>') if len(good) >= 3 else ""
+    # 2026-12-25 Anna「直接推」：排行下面加一排本週主打，照 data/home_pins.json 華經理首頁順序；只放有實拍照、開標日還沒到的
+    psec = ""
+    try:
+        _bid = {x["編號"]: x for x in D["104"]}; _pk = []
+        for h in json.load(open("data/home_pins.json", encoding="utf-8")).get("pins", []):
+            x = _bid.get(h); d = open_date(x) if x else None
+            if x and d and (d - TODAY).days >= 0 and real_photo(x) and not cover_bad(x) and "停拍" not in (x.get("狀態") or ""): _pk.append((d, x))
+        if len(_pk) >= 3:
+            psec = (f'<div class="cd-head"><h2 class="hand"><span>主打</span>本週主打</h2></div><div class="board all">' + "".join(card(d, x) for d, x in _pk[:12]) + '</div>')
+    except Exception as _ex: print("首頁主打略過：", _ex)
     nli = lambda xs: "".join(f'<li><a href="/h/{e(x["編號"])}"><span>{e(x["區域"][:2])}{e(CNAME(x))}</span><b>{e(price(x))}</b></a></li>' for x in xs)
     tw1 = lambda xs: sorted(xs, key=lambda x: TW.index(x["區域"][:2]) if x["區域"][:2] in TW else 3)[:8]
     # 12/23 Anna「精選沒看到」：首頁放本週精選。分數讀選案評分唯一主程式 pick_score.py 的 評分_日期.json；只挑住宅、開標前 2 天內不放、要有實拍照
@@ -266,7 +276,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
       '<div class="hero-top"><div class="hero-who"><img src="/home/assets/pitt_anna.webp" alt="Pitt 與 Anna（Q 版）">'
       '<div><h1 class="hand">法拍屋<mark>便宜多少</mark>一眼看</h1><p class="hero-sub">你的法拍購屋夥伴 Pitt &amp; Anna｜看懂公告、算清總成本、陪你到點交</p></div></div>'
       f'<div class="hero-k"><a href="/list?c=台北"><b>{city_cnt.get("台北", 0)}</b><small>台北</small></a><a href="/list?c=新北"><b>{city_cnt.get("新北", 0)}</b><small>新北</small></a><a href="/list?c=桃園"><b>{city_cnt.get("桃園", 0)}</b><small>桃園</small></a></div></div>'
-      + dsec +
+      + dsec + psec +
       f'<a class="maplink" href="/map">打開地圖，在地圖上找全台法拍屋 →</a>'
       f'<div class="cd-head"><h2 class="hand"><span>倒數</span>雙北桃園 3～14 天內開標</h2>'
       f'<div class="chips" role="group" aria-label="選縣市"><button aria-pressed="true" data-c="">全部 {len(soon)}</button>'

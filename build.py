@@ -299,6 +299,12 @@ def is_ying(x):
     return bool(x.get("資訊", {}).get("應買截止"))
 def ying_end(x): return f'應買截止 {x["資訊"]["應買截止"]}'
 def is_stop(x): return "停拍" in (x.get("狀態") or "")
+def is_opened(x): return x.get("狀態") == "開標結果待法院公告" or (x.get("資訊") or {}).get("銷售狀態") in ("待確認", "開標結果待法院公告")
+def dep_wan(x):
+    """保證金（萬）：只在公告正本某一標的最低價額＝本站底價時才有；流標、應買、停拍、已開標不寫"""
+    if is_flow(x) or is_ying(x) or is_stop(x) or is_opened(x): return 0
+    d = NPT.info(x, price_num(x.get("價格", ""))).get("dep")
+    return round(d / 10000, 1) if d else 0
 def st_label(x):
     """12/23 營運總管（Anna）：狀態字統一：（流標）、（停拍）、（應買中 MM/DD 截止）；拍定在結案頁寫（拍定 XXX 萬）"""
     st = x.get("狀態", "") or ""
@@ -1035,7 +1041,7 @@ def card(x, big=False):
             f'<div class="b"><div class="m">{e(x["類型"])}｜{e(x["格局坪數"])}{("｜屋齡 %g 年" % _age(x)) if _age(x) else ""}</div><h3>{e(card_name(x))}</h3>'
             + ((f'<div class="pr"><span>第四拍流標</span><b>{e(x["_flow"])}</b></div><div class="m">最後一拍・後續依法院公告為準</div></div></a>' if x.get("_last4") else f'<div class="pr"><span>可能公告應買</span><b>{e(x["_flow"])}</b></div><div class="m">第三拍流標・實際依法院公告為準</div></div></a>' if x.get("_ying3") else
                 f'<div class="pr"><span>下一拍預估（八折）</span><b>{e(x["_flow"])}</b></div><div class="m"><b style="color:#b3261e">站方預估，非法院公告</b>・上一拍底價 {e(price)}</div></div></a>') if is_flow(x) else
-               f'<div class="pr"><span>底價</span><b>{old}{e(price)}</b></div>' + (f'<div style="background:#fdecea;color:#a3221a;font-weight:700;border-radius:8px;padding:4px 8px;margin-top:6px;font-size:15px">比附近實登便宜約 {deal_of(x):,} 萬</div>' if deal_of(x) >= 50 else "") + '</div></a>'))
+               f'<div class="pr"><span>底價</span><b>{old}{e(price)}</b></div>' + (f'<div class="m">保證金 {dep_wan(x):g} 萬（依法院公告）</div>' if dep_wan(x) else "") + (f'<div style="background:#fdecea;color:#a3221a;font-weight:700;border-radius:8px;padding:4px 8px;margin-top:6px;font-size:15px">比附近實登便宜約 {deal_of(x):,} 萬</div>' if deal_of(x) >= 50 else "") + '</div></a>'))
 
 def kv(rows):
     rows = [(k, v) for k, v in rows if v]
@@ -2012,11 +2018,20 @@ def detail_page(x):
     _stp = "" if is_flow(x) else tpl_steps(x, re.sub(r"^售", "", x["價格"]))
     _ic = [("rec", "拍賣紀錄", "#spec")] + ([("note", "法院筆錄", "#notes")] if (notes or _hs) else []) + ([("rp", "實價登錄", "#key")] if _key else []) + ([("size", "坪數", "#size")] if size else []) + [("map", "周邊地圖", "#loc"), ("calc", "貸款試算", "#tools")]
     _pv2, _nx2 = tpl_nbr(x)
+    _opb = ""
+    if is_opened(x):   # 2026-12-25 Anna「直接推」：過了開標日不撤頁，標已開標、帶同區待拍案
+        _oa = area_of(x); _oy = [y for y in ITEMS if y is not x and area_of(y) == _oa and live(y) and not is_opened(y) and not is_stop(y)]
+        _oy = sorted(_oy, key=lambda y: (x.get("類型") != y.get("類型"), date_key(y)))[:4]
+        _opb = ('<section class="box" id="opened"><h2>本案已開標</h2><p style="font-size:18px">想知道開標結果或找同區待拍案件，傳案名到 LINE '
+                f'<a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener"><b>@tomin104</b></a>。</p>'
+                + (f'<h3>{e(_oa)}待拍法拍屋</h3><div class="grid">' + "".join(card(y) for y in _oy) + f'</div><p class="areas"><a href="/area/{slug(_oa)}">{e(_oa)}全部法拍屋</a></p>' if _oy else "")
+                + '</section>')
     _pnb = ('<div class="pn">' + (f'<a href="/h/{_pv2}">‹ 上一案</a>' if _pv2 else '<span></span>') + (f'<a href="/h/{_nx2}">下一案 ›</a>' if _nx2 else '<span></span>') + "</div>")
     _ntf = _ntf.replace(' hint="先傳案名，我們先看法院公告，告訴你有哪些風險要查；想委託再談查證範圍與費用。"', "")
     body = (DCSS + D2CSS + TPL_CSS + _dbar + (f'<div class="gfull">{_ovl}{gal}{'<div class="gth" style="min-height:67px;box-sizing:border-box"></div>' if len(ph) > 1 else ""}</div>') +
             f'<section class="box hero">{TPL_GUIDE}<h1>{e(h1)}</h1>' + (f'<p class="sub">{e(_sub2)}</p>' if _sub2 else "") + f'{_cdb}<div class="prw"><div class="price">{pr}</div><button type="button" class="shb" data-share aria-label="分享這個物件">分享</button></div>{_g1}{_g2}{_stp}{_mo}<div class="acts2">{_ntf}</div>{TPL_TIP}{tpl_icons(_ic)}{_upd}' + _cdq.replace("先傳案名，我們先看公告、把待查的風險說清楚；想委託，再確認查證範圍與費用。", "")
-            + _pnb + '</section>'
+            + _pnb + '</section>' + _opb
+            + NPT.html(x, price_num(x["價格"]), inf.get("拍次", ""), flow=is_flow(x), ying3=bool(x.get("_ying3")), last4=bool(x.get("_last4")), ying=is_ying(x) or is_stop(x) or is_opened(x))
             + (f'<section class="box" id="key"><h2>重點整理</h2>{_key}</section>' if _key else "") + video_box(x)
             + f'<section class="box" id="tools" data-price="{price_num(x["價格"])}" data-addr="{e(x["地址"])}" data-map="{e(map_query(x))}" data-id="{e(x["編號"])}"></section>'
             + f'<section class="box" id="spec"><h2>詳細資料</h2>{det}{top}' + (('<details class="fold"><summary>歷次拍賣紀錄（場次／日期／底價／結果）</summary>' + re.sub(r'<section class="box"><h2>.*?</h2>', "", srows).replace("</section>", "") + '</details>') if srows else "") + '</section>'
@@ -2717,6 +2732,7 @@ try: SOLD = json.load(open("data/sold.json", encoding="utf-8"))   # 透明房訊
 except Exception: SOLD = {}
 
 import results_page as RES
+import notice_points as NPT   # 2026-12-25 Anna「直接推」：保證金、開標時間、公告重點（白話）、流標逐拍預估
 RES.R = RES.load(); RES.keep(ITEMS)   # 12/07 每週得標記錄（透明房訊）
 def gone_page(k, v):
     """2026-12-04 結案紀錄頁（只放 HW＝透明房訊資料）：頁首「本件已結束」＋結束原因（有開標結果才寫），同社區／同區待拍案。
