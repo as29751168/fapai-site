@@ -1,5 +1,5 @@
 // 轉到 LINE 登入頁。需要環境變數 LINE_CHANNEL_ID、LINE_CHANNEL_SECRET
-// bot_prompt=aggressive：登入時同一頁問要不要加 LINE@ 好友（登入頻道已連結 @635nftwk）
+// bot_prompt=aggressive：登入時同一頁問要不要加 LINE@ 好友（登入頻道已連結 @tomin104）
 // state 自帶簽章（時間＋回跳頁＋HMAC），不靠 cookie：手機從 LINE 內建瀏覽器跳到 Safari 時 cookie 會不見
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 export async function sign(secret, payload) {

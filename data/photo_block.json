@@ -1,2 +1,31 @@
-{"_說明": "不可當首圖／og:image 的照片檔名（例如燒字「附近街景」）。build.py 會排到最後、分享圖跳過。2026-12-05 營運總管交辦。",
- "files": ["hkmcsvsh.jpg"]}
+{
+ "_說明": "不可當首圖／og:image 的照片檔名（例如燒字「附近街景」）。build.py 會排到最後、分享圖跳過。2026-12-05 營運總管交辦。",
+ "files": [
+  "4ycmb893.jpg",
+  "850sbe6g.jpg",
+  "ahh4k40y.jpg",
+  "e9dm7wvk.jpg",
+  "fhemvm4m.jpg",
+  "gtjncayw.jpg",
+  "hkmcsvsh.jpg",
+  "mqmu7ddj.jpg",
+  "qhws3ted.jpg",
+  "wgx40rpx.jpg",
+  "z04ull8h.jpg",
+  "z36vbajp.jpg",
+  "zmidoz75.jpg"
+ ],
+ "poster": [
+  "l48zihl3.png",
+  "fzj9w8hl.jpg"
+ ],
+ "ok": [
+  "ao7un6rk.jpg",
+  "y9lnb57w.jpg",
+  "jyu43df5.jpg",
+  "5s2epjms.jpg",
+  "dxyonxuu.jpg",
+  "0cw7jo41.jpg"
+ ],
+ "_說明2": "poster＝人工認定是海報，網頁不放；ok＝程式誤判成海報，其實是實拍（12/08 逐張看過）"
+}

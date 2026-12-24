@@ -11,7 +11,7 @@
     '.fvbar{padding:9px 14px;border:1px solid #e0245e;background:#fff;color:#e0245e;border-radius:6px;font-size:15px;cursor:pointer;font-family:inherit}.fvbar.on{background:#e0245e;color:#fff}' +
     'body.onlyfav #g .card:not(.isfav){display:none!important}' +
     '#tools h2{margin-bottom:8px}.tl2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tl2 a,.tl2 button{padding:9px 14px;border-radius:8px;border:1px solid #1f3a4d;background:#fff;color:#1f3a4d;font-size:14px;cursor:pointer;text-decoration:none;font-family:inherit}.tl2 .on{background:#e0245e;border-color:#e0245e;color:#fff}' +
-    '.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.calc label{font-size:13px;color:#666;display:block}.calc input{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:15px}.res{margin-top:10px;background:#f6f1e6;border-radius:8px;padding:10px 12px;font-size:15px}.res b{color:#b3261e;font-size:18px}.note{font-size:12px;color:#888;margin-top:6px}';
+    '.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.calc label{font-size:13px;color:#666;display:block}.calc input{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:15px}.res{margin-top:10px;background:#f6f1e6;border-radius:8px;padding:10px 12px;font-size:15px}.res b{color:#b3261e;font-size:18px}.note{font-size:12px;color:#666;margin-top:6px}';
   document.head.appendChild(css);
 
   var today = new Date(); today.setHours(0, 0, 0, 0);
@@ -71,9 +71,9 @@
       '<a href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">Google 地圖</a>' +
       '<a href="' + share + '" target="_blank" rel="noopener">分享到 LINE</a></div>' +
       '<h2 style="font-size:16px">貸款試算（可自行調整）</h2><div class="calc">' +
-      '<div><label>貸款成數 %</label><input id="c1" type="number" value="80" min="0" max="100"></div>' +
-      '<div><label>年利率 %</label><input id="c2" type="number" value="2.5" step="0.01"></div>' +
-      '<div><label>年限（年）</label><input id="c3" type="number" value="30" min="1" max="40"></div></div>' +
+      '<div><label for="c1">貸款成數 %</label><input id="c1" type="number" value="80" min="0" max="100"></div>' +
+      '<div><label for="c2">年利率 %</label><input id="c2" type="number" value="2.5" step="0.01"></div>' +
+      '<div><label for="c3">年限（年）</label><input id="c3" type="number" value="30" min="1" max="40"></div></div>' +
       '<div class="res" id="cr"></div><div class="note">試算僅供參考，實際成數、利率與核貸結果依銀行審核為準；另有法拍規費與稅費需自行評估。</div>';
     var fv2 = document.getElementById('fv2');
     function f2() { var on = get().indexOf(id) > -1; fv2.className = on ? 'on' : ''; fv2.textContent = on ? '♥ 已收藏' : '♡ 收藏'; }
@@ -129,4 +129,25 @@
       box.addEventListener('touchend', function () { setTimeout(function () { paused = false; }, 6000); }, { passive: true });
     }
   });
+})();
+
+/* 2026-12-25 Anna「幾天開標都沒寫」：卡片標題列依今天日期自動寫「剩 N 天開標／明天開標／今天開標」；開標日已過還寫待標的改「已開標・待法院公告」（頁面是前一天產生的也會對） */
+(function () {
+  function run() {
+    var now = new Date(); var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var cs = document.querySelectorAll('a.card[data-d]');
+    for (var i = 0; i < cs.length; i++) {
+      var d = parseInt(cs[i].getAttribute('data-d'), 10); if (!d || d >= 99999999) continue;
+      var h = cs[i].querySelector('.ch'); if (!h || h.getAttribute('data-cd')) continue;
+      var txt = h.textContent; if (txt.indexOf('待標') < 0) continue;
+      var od = new Date(Math.floor(d / 10000) + 1911, Math.floor(d / 100) % 100 - 1, d % 100).getTime();
+      var n = Math.round((od - t0) / 86400000);
+      if (n < 0) txt = txt.replace(/待標中?/, '已開標・待法院公告');
+      else txt = txt.replace(/待標中?/, n === 0 ? '今天開標' : n === 1 ? '明天開標' : '剩 ' + n + ' 天開標');
+      h.textContent = txt; h.setAttribute('data-cd', '1');
+      if (n >= 0 && n <= 3) h.style.background = '#b3261e';
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  var tm; new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(run, 400); }).observe(document.documentElement, { childList: true, subtree: true });
 })();

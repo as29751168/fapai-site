@@ -15,7 +15,7 @@ def short_addr(x):
     return a[:22]
 
 TPL = """<html><body style="margin:0;width:1200px;height:630px;overflow:hidden;font-family:'Noto Sans CJK TC','Noto Sans CJK HK',sans-serif;background:radial-gradient(circle at 85% 15%,#24406b,#0b1626 70%);position:relative;color:#fff">
-<div style="position:absolute;left:50px;top:34px;font-size:30px;font-weight:700;letter-spacing:2px">透明房訊｜104法拍網</div>
+<div style="position:absolute;left:50px;top:34px;font-size:30px;font-weight:700;letter-spacing:2px">Tomin104 法拍網 Pitt&amp;Anna</div>
 <div style="position:absolute;right:50px;top:30px;background:#ff7a1a;color:#fff;font-size:34px;font-weight:900;padding:6px 24px;border-radius:30px">法拍屋</div>
 <div style="position:absolute;left:46px;top:100px;font-size:118px;font-weight:900;line-height:1.1;color:#ff7a1a;-webkit-text-stroke:12px #fff;paint-order:stroke fill;text-shadow:0 7px 0 rgba(0,0,0,.35)">{{rnd}}</div>
 <div style="position:absolute;left:50px;top:268px;font-size:50px;font-weight:900;line-height:1.25;width:1100px">{{addr}}</div>
