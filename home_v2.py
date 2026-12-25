@@ -204,14 +204,22 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     city_cnt = {}
     for x in D["104"]:
         if x["區域"][:2] in ("金門", "澎湖", "連江"): continue   # 11/25 起離島不放
+        if globals().get("IS_WAIT") and not IS_WAIT(x): continue   # 12/25：首頁件數跟「目前待標」同一套算法
         city_cnt[x["區域"][:2]] = city_cnt.get(x["區域"][:2], 0) + 1
     cities = sorted(city_cnt.items(), key=lambda t: ({"台北": 0, "新北": 1, "桃園": 2}.get(t[0], 3), -t[1]))
     total = sum(city_cnt.values())
     board = "".join(card(d, x) for d, x in soon[:12])
     vids, seen = [], set()
     for x in sorted([x for x in D["104"] if (VIDEOS or {}).get(x["編號"]) and open_date(x) and open_date(x) >= TODAY], key=open_date):
-        for v, t in VIDEOS[x["編號"]][:1]:
-            if v not in seen: seen.add(v); vids.append((v, t))
+        for v, t in VIDEOS[x["編號"]]:
+            # 12/25：影片標題寫的開標日已過（舊拍次的片）不放首頁，改找同案較新的片
+            _m = re.search(r"(\d{1,2})/(\d{1,2})開標", t)
+            if _m:
+                try:
+                    _vd = datetime.date(TODAY.year, int(_m.group(1)), int(_m.group(2)))
+                    if _vd < TODAY and (TODAY - _vd).days < 200: continue
+                except ValueError: pass
+            if v not in seen: seen.add(v); vids.append((v, t)); break
     for v, t in VIDEOS_KNOW:
         if v not in seen: seen.add(v); vids.append((v, t))
     vids = vids[:6]

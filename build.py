@@ -2586,6 +2586,27 @@ def dist_parts(a, xs):
     by = f'<p class="note">整理：黃先生 Pitt、林小姐 Anna（{e(NAME)}）｜最後更新 {e(UPDATED)}｜今日更新 {e(UPDATED[:10])}｜資料來源：司法院與金服法拍公告（含拍定結果）、內政部實價登錄、透明房訊</p>'
     return lead, obs, lk, faq, by
 
+def area_market(a, xs):
+    """12/25 Anna 要的區域頁頂部在地摘要（150～200 字）：數字全由法院公告、內政部實登、法院拍定結果算出，查不到的不寫。"""
+    short = a[2:] or a; n = len(xs)
+    if n < 2: return ""
+    kinds = {}
+    for x in xs:
+        k = (x["類型"] or "其他").split("_")[0]; kinds[k] = kinds.get(k, 0) + 1
+    top = sorted(kinds.items(), key=lambda kv: -kv[1])[:2]
+    r3 = sum(1 for x in xs if round_of(x) >= 3)
+    dv = sum(1 for x in xs if deliver_of(x) == "點交"); nd = sum(1 for x in xs if deliver_of(x) == "不點交")
+    pp = sorted(v for v in (_ping(x) for x in xs) if v > 0)
+    s = [f"{NAME}每日同步司法院與金服法拍公告，{a}目前有 {n} 件待標法拍屋，以" + "、".join(f"{k}（{v} 件）" for k, v in top) + "為主"]
+    s.append(f"其中第三拍以上 {r3} 件，法院筆錄記載點交 {dv} 件、不點交 {nd} 件")
+    if pp: s.append(f"以底價換算每坪中間值約 {pp[len(pp) // 2]:g} 萬")
+    ds = sorted((x for x in xs if deal_of(x) >= 50), key=lambda x: -deal_of(x))
+    if ds: s.append(f"有 {len(ds)} 件底價低於同社區或同路段內政部實價登錄每坪中位數，最多約便宜 {deal_of(ds[0]):,} 萬")
+    _st = sold_stats([t for t in court_sold() if t["area"] == a])
+    if _st: s.append(f"近期法院拍定 {_st['n']} 件，得標價中位數約為底價的 {_st['ratio']}%")
+    return ('<section class="box mk"><h2>' + e(short) + '法拍市場重點</h2><p>' + e("；".join(s) + "。") + '</p><p class="note">'
+            + e(f"資料：法院拍賣公告、內政部實價登錄、法院拍定結果，更新 {UPDATED[:10]}。金額、拍次、點交以法院公告正本為準；想知道單一物件跟行情差多少，請傳案名到 LINE@ @tomin104。") + "</p></section>")
+
 def area_page(a, xs):
     head, intro, soon = area_summary(a, xs)
     title = f"{head}｜{NAME}"
@@ -2595,7 +2616,7 @@ def area_page(a, xs):
     city = next((c for c in CITIES if a[:2] in c[2] and len(c[2]) == 1), None)
     crumb = f'<a href="/{city[0]}">{e(city[3])}</a> › ' if plus and city else ""
     body = (f'<nav class="bc"><a href="/">首頁</a> › {crumb}{e(a)}法拍屋</nav><h1>{e(a[2:] or a)}法拍屋｜{e(a)}法拍物件整理（{len(xs)}件）</h1>' + (f'<p class="lead"><strong>{e(plus[0])}</strong></p>' if plus else "") + f'<p>{e(intro)}</p>' + (plus[1] if plus else "") +
-            f'<p>{e(a)}法拍屋代標、產權調查與點交評估，可電話或 LINE 諮詢。</p>{soon}{comm_links(lambda g, a=a: any(area_of(x) == a for x in g["cur"]), a + "社區法拍屋")}{tag_links(a)}' + (f'<section class="box"><h2>{e(a)}地圖找法拍屋</h2><iframe src="/map?embed=1#area-{slug(a)}" title="{e(a)}地圖找法拍屋" loading="lazy" style="width:100%;height:420px;border:0;border-radius:6px"></iframe><p><a href="/map#area-{slug(a)}">開大地圖看{e(a)}</a></p></section>' if a in MAP_AREAS else "") + f'<h2>{e(a)}全部法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(xs))}</div>' + sold_box(a[2:] or a, [t for t in court_sold() if t["area"] == a]) + sibling_areas(a) + budget_links() + landshare_links(a) + (plus[2] if plus else "") + faq_html(plus[3] if plus else list_faq(a + "法拍屋", xs)) + (plus[4] if plus else "") + contact_box())
+            f'<p>{e(a)}法拍屋代標、產權調查與點交評估，可電話或 LINE 諮詢。</p>' + area_market(a, xs) + f'{soon}{comm_links(lambda g, a=a: any(area_of(x) == a for x in g["cur"]), a + "社區法拍屋")}{tag_links(a)}' + (f'<section class="box"><h2>{e(a)}地圖找法拍屋</h2><iframe src="/map?embed=1#area-{slug(a)}" title="{e(a)}地圖找法拍屋" loading="lazy" style="width:100%;height:420px;border:0;border-radius:6px"></iframe><p><a href="/map#area-{slug(a)}">開大地圖看{e(a)}</a></p></section>' if a in MAP_AREAS else "") + f'<h2>{e(a)}全部法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(xs))}</div>' + sold_box(a[2:] or a, [t for t in court_sold() if t["area"] == a]) + sibling_areas(a) + budget_links() + landshare_links(a) + (plus[2] if plus else "") + faq_html(plus[3] if plus else list_faq(a + "法拍屋", xs)) + (plus[4] if plus else "") + contact_box())
     ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{a}法拍屋", "url": f"{SITE}/area/{slug(a)}", "description": desc, "inLanguage": "zh-TW", "dateModified": _modmax(xs)},
           {"@context": "https://schema.org", "@type": "ItemList", "name": f"{a}法拍屋", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(xs)]}, faq_ld(plus[3] if plus else list_faq(a + "法拍屋", xs))]
     if plus:
@@ -3428,6 +3449,9 @@ def why_items():
         out.append(("每案產權健檢", "謄本和法院公告逐項核對，紅黃綠燈號一看就懂，名字一律遮掉。", f"/h/{CHECK_SAMPLE}#check", "看一件健檢樣本"))
     if n_urban:
         out.append(("都更、危老題材雷達", f"全台 {n_urban} 件屋齡 30 年以上、可能符合都更或危老條件的待拍案，每件附法規出處。", "/urban", "看都更危老潛力法拍屋"))
+    # 12/25：追蹤件數改由資料算（待拍第三拍以上＋公告應買＋應買期滿待法院公告），日期跟資料更新同一天
+    _tn = sum(1 for x in ITEMS if live(x) and (is_ying(x) or str(x.get("資訊", {}).get("拍次", "")).isdigit() and int(x["資訊"]["拍次"]) >= 3)) + sum(1 for x in ITEMS if x.get("狀態", "").startswith("應買期滿"))
+    TRACK_N, TRACK_DATE = _tn, UPDATED[5:10].replace("-", "/")
     out.append(("拍況追到底", f"拍況追蹤中 {TRACK_N} 件（含第三拍流標後的應買期與最後一拍），截至 {TRACK_DATE}。", "/round3", "看第三拍物件"))
     out.append(("不點交也能處理", "金服第三拍得標 590.1 萬、實價登錄 818 萬，原本是不點交案。", "/cases", "看成交案例"))
     out.append(("新公告當天全平台上架", f"tomin104 目前待標 {n_wait} 件，依司法院與金服法拍公告更新（最近更新 {UPDATED}）。", "/list", "看全部物件"))
@@ -3574,6 +3598,7 @@ if __name__ == "__main__":
     except Exception as _e: print("實登差價匯出失敗（不影響）", _e)
     # 2026-11-27 Anna 說「推」：首頁換成 Pitt & Anna 版（和同業做出區隔）。舊首頁備份在 /home-old（不收錄），沿用它的 FAQ 等結構化資料
     import home_v2
+    home_v2.IS_WAIT = lambda x: x.get("狀態", "").startswith(OPEN_ST) and live(x)   # 12/25 首頁件數統一
     def _wait_cases():
         """12/08 Anna：多舉『不用等到第三拍』的真實案例。A＝第三拍以後得標，價格比前一拍底價還高；B＝第一、二拍就被標走。只用歷次紀錄完整的"""
         A, Bs = [], []
