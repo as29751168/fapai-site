@@ -221,7 +221,8 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
                 except ValueError: pass
             if v not in seen: seen.add(v); vids.append((v, t)); break
     for v, t in VIDEOS_KNOW:
-        if v not in seen: seen.add(v); vids.append((v, t))
+        _tk = re.split(r"[｜|]", t)[0].strip()   # 12/25：同一支知識片重複上傳（標題只差品牌名）只放一次
+        if v not in seen and _tk not in seen: seen.add(v); seen.add(_tk); vids.append((v, t))
     vids = vids[:6]
     vsec = ('<section class="sec"><div class="wrap"><h2 class="hand">看 Pitt &amp; Anna 講法拍</h2><p class="lead">我們自己做的案件解說與法拍知識影片。'
             f'更多影片在 <a href="{YT}" target="_blank" rel="noopener">YouTube「我的法拍屋最新情報」</a></p>'
