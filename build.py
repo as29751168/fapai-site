@@ -104,6 +104,14 @@ for _fn, _apply in (("data/title_override.json", lambda x, v: x.__setitem__("地
     except Exception: _ov = {}
     for _x in D["104"]:
         if _x["編號"] in _ov: _apply(_x, _ov[_x["編號"]])
+# 2026-12-25 Anna 看預覽說可以（水立方）：data/page_override.json {編號: {h1, desc_head, fields}}
+# h1＝整條大標（標題後面自動接站名）；desc_head＝搜尋摘要開頭換掉「社區名法拍屋，地址，類型坪數，」；fields＝資訊欄更正（值空字串＝刪掉該欄）
+try: PAGE_OV = {k: v for k, v in json.load(open("data/page_override.json", encoding="utf-8")).items() if k.startswith(("HW", "KF")) and isinstance(v, dict)}
+except Exception: PAGE_OV = {}
+for _x in D["104"]:
+    for _k, _v in (PAGE_OV.get(_x["編號"], {}).get("fields") or {}).items():
+        if _v: _x.setdefault("資訊", {})[_k] = _v
+        else: (_x.get("資訊") or {}).pop(_k, None)
 # 2026-12-07 Anna：卡片標題寫 2,404.1 萬、下面又寫 2405 萬。透明房訊的售價欄進位成整數，案名裡是公告的小數（差 1 萬內＝同一個底價）
 # → 頁面一律用公告小數、案名不再重複寫底價。只改顯示：data.json、status.json 維持來源數字（阿發比對用，不會誤報「底價變動」）
 PRICE_SRC = {}
@@ -121,7 +129,13 @@ for _x in D["104"]:
     _i = _x.get("資訊") or {}; _m = re.fullmatch(r"(\d+)/(\d+)/(\d+)", _i.get("應買截止", ""))
     if not _m: continue
     if datetime.date(int(_m[1]) + 1911, int(_m[2]), int(_m[3])) < _TODAY:   # 應買期已過：等下一次更新確認
-        _i.pop("應買截止"); _i["銷售狀態"] = "待確認"; _x["狀態"] = "應買期限已過・待確認"; continue
+        # 12/25：ying_track 查過應買期滿的，頁面寫「應買期滿・待法院公告」，並保留截止日（標已過）
+        try: _YT0 = _YT0
+        except NameError:
+            try: _YT0 = json.load(open("data/ying_track.json", encoding="utf-8"))
+            except Exception: _YT0 = {}
+        _i["應買已截止"] = _i.pop("應買截止"); _i["銷售狀態"] = "待確認"
+        _x["狀態"] = "應買期滿・待法院公告" if _YT0.get(_x.get("編號"), {}).get("狀態") == "應買期滿" else "應買期限已過・待確認"; continue
     _i["_原拍次"] = _i.pop("拍次", ""); _x["地址"] = re.sub(r"[｜|]\s*\d+/\d+開標\s*$", "", _x["地址"])
 for _x in D["104"]:
     _i = _x.get("資訊") or {}
@@ -1104,7 +1118,7 @@ def map_query(x):
     return m.group(1) if m else q
 
 def countdown(x):
-    if is_ying(x) and ying_gone(x):
+    if (is_ying(x) and ying_gone(x)) or (x.get("資訊") or {}).get("應買已截止"):
         return '<p class="cd"><b>應買期間已過・等法院下一步公告</b>　可能再排下一拍，實際結果以法院公告為準；想知道最新狀況請傳 LINE@ 問我們。</p>'
     if is_ying(x):
         return '<p class="cd"><b>公告應買・先買先贏</b>　' + e(ying_end(x)) + '（期限與條件依法院公告）</p>'
@@ -1868,6 +1882,7 @@ def detail_page(x):
         _feat = re.sub(r"^【[^】]*】", "", _ov).strip("｜ ")
         h1 = (f"{comm}法拍屋｜" if comm else "") + (f"{dist}｜" if dist not in _feat else "") + _feat + ("" if comm else "｜法拍屋")
         full_title = f"{h1}｜{NAME}"
+    if PAGE_OV.get(x["編號"], {}).get("h1"): h1 = PAGE_OV[x["編號"]]["h1"]; full_title = f"{h1}｜{NAME}"
     if is_stop(x): h1 = "（停拍）" + h1; full_title = "（停拍）" + full_title   # 12/25 使用者：停拍照 fapai-listing 規則留在線上，標「（停拍）」、拿掉開標日（591 除外）
     lead = ((f"{comm}法拍屋，位於{dist}{rd}" if comm else f"{dist}{rd}法拍屋") + f"，門牌 {addr}，{x['類型']}"
             + (f"，公告應買，{ying_end(x)}" if is_ying(x) else "") + (f"，第{inf['拍次']}拍" if inf.get("拍次") else "") + (f"，開標日期 {inf['開標日期']}" if inf.get("開標日期") and not is_stop(x) else "，目前停拍，等法院新公告" if is_stop(x) else "")
@@ -1878,6 +1893,9 @@ def detail_page(x):
     desc = ((f'{comm}法拍屋，' if comm else "") + f'{addr}，{x["類型"]}{x["格局坪數"]}，' + (f'第四拍流標（底價 {x["_flow"]}）。' if x.get("_last4") else f'下一拍預估 {x["_flow"]}。' if is_flow(x) else f'底價 {re.sub("^售", "", x["價格"])}。') + (f'比附近實登便宜約 {deal_of(x):,} 萬。' if deal_of(x) >= 50 else "")
             + (f'案號{inf["案號"]}，' if inf.get("案號") else "") + (f'第{inf["拍次"]}拍，' if inf.get("拍次") else "")
             + (f"公告應買，{ying_end(x)}。" if is_ying(x) else "") + (f'開標日期{inf["開標日期"]}。' if inf.get("開標日期") else "") + vline + HAUNT_TXT.get(haunt_status(x)[0], "") + "提供代標、產權調查、貸款諮詢。")
+    if PAGE_OV.get(x["編號"], {}).get("desc_head"):
+        _h0 = (f'{comm}法拍屋，' if comm else "") + f'{addr}，{x["類型"]}{x["格局坪數"]}，'
+        desc = PAGE_OV[x["編號"]]["desc_head"] + (desc[len(_h0):] if desc.startswith(_h0) else desc)
     _gv = VIDEOS.get(x["編號"], [])[:1]   # 12/23 Anna「有的影片都要放在照片欄首頁，如 591」：影片當照片區第一張，按了才載入
     _gvh = "".join(f'<a class="yt slv" href="https://www.youtube.com/watch?v={e(v)}" data-yt="{e(v)}" title="{e(t)}" target="_blank" rel="noopener"><img fetchpriority=high src="https://i.ytimg.com/vi/{e(v)}/hqdefault.jpg" alt="{e(addr)} 影片：{e(t)}"><span></span><b class="slvb">▶ 影片</b></a>' for v, t in _gv)
     gal = ('<div class="gal sl"><div class="slt">' + _gvh + "".join(f'<img {"fetchpriority=high " if i==0 and not _gv else "loading=lazy "}src="{e(cover_src(u) if i==0 else u)}"{(" data-full=" + chr(34) + e(u) + chr(34)) if i==0 and cover_src(u)!=u else ""} alt="{e((comm + " ") if comm else "")}{e(addr)} 法拍屋照片{i+1}" onerror="{e(GAL_FB)}">' for i, u in enumerate(ph)) + '</div>' + ('<button type="button" class="sp" aria-label="上一張">‹</button><button type="button" class="sn" aria-label="下一張">›</button><span class="sc">1 / %d</span>' % (len(ph) + len(_gv)) if len(ph) + len(_gv) > 1 else "") + "</div>" + (YT_JS + YT_CSS + '<style>.slt>.slv{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/3;max-height:560px;border-radius:0;position:relative}.slvb{position:absolute;left:10px;bottom:10px;background:#e62117;color:#fff;font-size:16px;padding:4px 10px;border-radius:6px}.slt>iframe{flex:0 0 100%;aspect-ratio:4/3!important;max-height:560px;border-radius:0!important}</style>' if _gv else "")) if (ph or _gv) else '<div class="gal"><div class="noimg" style="height:210px;width:100%;border-radius:0;padding-top:40px;box-sizing:border-box">實拍照整理中，歡迎 LINE@ 詢問</div></div>'   # 12/08 沒照片的物件也要有返回、收藏、底部聯絡列
@@ -2012,7 +2030,7 @@ def detail_page(x):
     if is_ying(x): _cdb = _cd.replace(e(ying_end(x)) + "（期限與條件依法院公告）", "（期限與條件依法院公告）") if not ying_gone(x) else _cd
     _sub2 = "・".join(t for t in [x["類型"], floor_txt, ("案號 " + inf["案號"]) if inf.get("案號") else ""] if t)
     _rt = "公告應買" if is_ying(x) else (f'第{inf["拍次"]}拍' if inf.get("拍次", "").isdigit() else (inf.get("拍次") or "-"))
-    _g1 = ('<div class="g3">' + f'<div><span class="l">{"應買截止" if is_ying(x) else "開標日"}</span><span class="v bl">{e(re.sub(r"^應買截止\s*", "", ying_end(x)) if is_ying(x) else (inf.get("開標日期") or "等公告"))}</span></div>'
+    _g1 = ('<div class="g3">' + f'<div><span class="l">{"應買截止" if (is_ying(x) or inf.get("應買已截止")) else "開標日"}</span><span class="v bl">{e(re.sub(r"^應買截止\s*", "", ying_end(x)) if is_ying(x) else (inf["應買已截止"] + "（已過）") if inf.get("應買已截止") else (inf.get("開標日期") or "等公告"))}</span></div>'
            + f'<div><span class="l">拍次</span><span class="v r">{e(_rt)}</span></div><div><span class="l">屋齡</span><span class="v">{e(inf.get("屋齡") or "-")}</span></div></div>')
     _g2 = ('<div class="g3">' + f'<div><span class="l">權狀坪數</span><span class="v">{e(inf.get("總登記坪數") or x.get("格局坪數") or "-")}</span></div>'
            + f'<div><span class="l">每坪底價</span><span class="v r">{e(_uv or "-")}</span></div><div><span class="l">點交</span><span class="v">{e(deliver_of(x) if deliver_of(x) in ("點交", "不點交", "部分點交") else "看筆錄")}</span></div></div>')
