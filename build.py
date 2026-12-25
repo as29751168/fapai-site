@@ -519,7 +519,7 @@ ORG = {
     "address": {"@type": "PostalAddress", "streetAddress": "莊敬路一段346號4樓", "addressLocality": "桃園區", "addressRegion": "桃園市", "postalCode": "330", "addressCountry": "TW"},
     "areaServed": [{"@type": "City", "name": c} for c in ["台北市", "新北市", "桃園市", "新竹縣", "新竹市", "基隆市", "台中市", "台南市", "高雄市"]] + [{"@type": "Country", "name": "台灣"}],
     "openingHours": "Mo-Su 09:00-22:00",
-    "sameAs": ["https://www.facebook.com/profile.php?id=100091336673204", "https://www.youtube.com/@anna-n9999", "https://lin.ee/Y2bGSIB"],
+    "sameAs": ["https://www.facebook.com/profile.php?id=100091336673204", "https://www.youtube.com/@anna-n9999", "https://lin.ee/Y2bGSIB", "https://www.google.com/maps?cid=1592309115334733364"],
     "employee": [{"@type": "Person", "name": "黃先生 Pitt", "jobTitle": "法拍代標顧問", "telephone": "+886-918-313-888", "worksFor": {"@id": SITE + "/#org"}}, {"@type": "Person", "name": "林小姐 Anna", "alternateName": "林宸妍", "jobTitle": "法拍代標顧問", "telephone": "+886-986-678-928", "worksFor": {"@id": SITE + "/#org"}, "sameAs": ["https://www.threads.com/@as29751168", "https://www.youtube.com/@anna-n9999"]}],
     "makesOffer": [{"@type": "Offer", "name": "全程代標", "description": "代標服務費 2% 起，實際依案件報價"}],
     "knowsAbout": ["法拍屋", "法拍屋代標", "投標諮詢", "法拍屋點交"],
@@ -934,7 +934,7 @@ GEO_JS = ('<script>(function(){var d=document,P=location.pathname;if(!/^\\/(inde
 CLICK_JS = CLICK_JS + UX_JS + GEO_JS
 
 # 12/23 GPT 85 分清單第 1 項：不放通用 LINE@ 按鈕，全部帶案名＋問題、直接開 LINE 對話預填
-HLQ_JS = r'''<script>document.addEventListener("DOMContentLoaded",function(){var O="https://line.me/R/oaMessage/%40635nftwk/?";var h=document.querySelector("main h1"),d=/^\/h\//.test(location.pathname),n=h?h.textContent.replace(/｜\d+\/\d+(開標|應買截止)$/,"").trim():"";var m=d&&n?"我想了解【"+n+"】，請幫我看公告和點交條件。\n"+location.href.split("?")[0]:"我想了解法拍屋代標，請幫我看公告和點交條件。";document.querySelectorAll("a[href*=\"lin.ee/Y2bGSIB\"]:not(.lb)").forEach(function(a){a.href=O+encodeURIComponent(m);if(a.id=="hlq"&&d)a.textContent="問這案"})})</script>'''
+HLQ_JS = r'''<script>document.addEventListener("DOMContentLoaded",function(){var O="https://line.me/R/oaMessage/%40tomin104/?";var h=document.querySelector("main h1"),d=/^\/h\//.test(location.pathname),n=h?h.textContent.replace(/｜\d+\/\d+(開標|應買截止)$/,"").trim():"";var m=d&&n?"我想了解【"+n+"】，請幫我看公告和點交條件。\n"+location.href.split("?")[0]:"我想了解法拍屋代標，請幫我看公告和點交條件。";document.querySelectorAll("a[href*=\"lin.ee/Y2bGSIB\"]:not(.lb)").forEach(function(a){a.href=O+encodeURIComponent(m);if(a.id=="hlq"&&d)a.textContent="問這案"})})</script>'''
 FAB = ('<div class="cta"><a class="l" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">傳案名問我們</a><a class="t" href="tel:0986678928">打給 Anna</a></div>')   # 12/23 GPT 第三輪：不放通用「LINE@ 問物件」   # 2026-12-04 Anna：統一底部按鈕，不再用會蓋內文的浮動按鈕
 
 def contact_box():
@@ -988,7 +988,7 @@ def _page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre="
 <style>{CSS}{NAV_CSS}</style>{ld}</head><body>
 <header class="top"><div class="hd"><a class="logo2" aria-label="回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="40" height="40"><span><b>Tomin104 法拍網</b><small>Pitt&amp;Anna</small></span></a>{topnav(path)}<a class="hl" id="hlq" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">傳案名問我們</a>{HLQ_JS}</div></header>{subnav(path)}
 {pre}<main>{"" if path in ("/", "/list") else BACK}{body}</main>
-<footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>拍次、底價、開標日來源：司法院與金服法拍公告；照片與坪數整理：透明房訊。更新 {e(UPDATED)}，實際拍賣內容請以法院公告為準。<br><a href="/privacy" style="display:inline-block;padding:10px 2px;font-size:14px;color:#fff">隱私權說明</a></footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
+<footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>拍次、底價、開標日來源：司法院與金服法拍公告；照片與坪數整理：透明房訊。更新 {e(UPDATED)}，實際拍賣內容請以法院公告為準。<br><a href="https://www.google.com/maps?cid=1592309115334733364" rel="noopener" style="display:inline-block;padding:10px 2px;font-size:14px;color:#fff">Google 商家（地圖、評論）</a>｜<a href="/privacy" style="display:inline-block;padding:10px 2px;font-size:14px;color:#fff">隱私權說明</a></footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
 
 DRAWER = ('<div id="dr"><div class="bk"></div><div class="pn"><button class="x" type="button" id="dx">×</button><div style="clear:both"></div>'
           '<a href="/">首頁</a><a href="/list">物件列表</a><a href="/map">地圖找法拍屋</a><a href="/deals">比實登便宜排行</a><a href="/new">本週新增</a><a href="/round3">第三拍・最後底價</a><a href="/delivery">點交物件</a><a href="/results">法拍得標價查詢</a><a href="/list#areas">各區法拍屋</a><a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a href="/member#ask">委託代標留言</a><a href="/fees">服務與收費</a><a href="/#faq">常見問題</a><a href="/learn">法拍小教室</a><a href="/topic">法拍知識問答</a><a href="/cases">成交案例</a>'
@@ -1617,7 +1617,8 @@ def loc_box(x):
         tier_txt = _TIER[rp["tier"]].replace("、坪數相近", "") if land else _TIER[rp["tier"]]
         h += ((f"<h3>比附近實登便宜多少</h3>" if pts else "")
               + f'<p>底價換算{"土地" if land else ""}每坪約 <b>{rp["unit"]:g} 萬</b>{"（含車位）" if rp["park"] else ""}。'
-              + f'{e(d)}{e(tier_txt)}的內政部實價登錄共 {rp["n"]} 筆（資料期間 {ym(rp["from"])}～{ym(rp["to"])} 成交），{"土地" if land else ""}每坪中位數約 <b>{rp["med"]:g} 萬</b>。</p>'
+              + (f'{e(d)}{e(tier_txt)}的內政部實價登錄：' + "、".join(f'{f["ym"]} 成交 1 筆，{"土地" if land else ""}每坪 <b>{f["unit"]:g} 萬</b>' for f in rp["few"]) + '。</p>' if rp.get("few") else
+                 f'{e(d)}{e(tier_txt)}的內政部實價登錄共 {rp["n"]} 筆（資料期間 {ym(rp["from"])}～{ym(rp["to"])} 成交），{"土地" if land else ""}每坪中位數約 <b>{rp["med"]:g} 萬</b>。</p>')
               + f'<p><b>底價{"土地" if land else ""}每坪約低 {rp["diff"]:g} 萬（約 {rp["pct"]}%）</b>。法拍底價不是成交價，得標價可能高於底價；'
               + (f'屋齡 30 年以上的透天以土地坪數計算（總價 ÷ 土地登記坪數），' if land else f'每坪都以登記總坪數（含公設{"、車位" if rp["park"] else ""}）計算，')
               + '實際以法院公告正本為準。</p>')
@@ -1626,7 +1627,7 @@ def loc_box(x):
         h += f'<p><a href="/map?id={e(x["編號"])}">在「地圖找法拍」看周邊與附近法拍物件</a></p>'
     return h + f'<p class="note">{e(L["H"].DISCLAIMER)}</p></section>'
 
-OA_URL = "https://line.me/R/oaMessage/%40635nftwk/?"
+OA_URL = "https://line.me/R/oaMessage/%40tomin104/?"
 def line_btn(label, msg, src, cls="btn line", hint=None):
     """LINE@ 按鈕：A 版連 lin.ee 並把訊息複製起來＋顯示提示；B 版（?v=b）直接開 LINE 對話預填 msg"""
     return (f'<a data-src="{e(src)}" class="{cls} lb" href="{e(OA_URL + urllib.parse.quote(msg))}" data-b="{e(OA_URL + urllib.parse.quote(msg))}" data-msg="{e(msg)}" target="_blank" rel="noopener">{e(label)}</a>'
@@ -1660,7 +1661,7 @@ def rp_html(x):
     sn = _short_name(x)
     return ('<div class="rpb"><h3>比附近實登便宜多少</h3>'
             + f'<p class="big">比附近實登便宜約 {tot:,} 萬</p>'
-            + f'<p class="note" style="text-align:left">依{e(d)}{e(_TIER[rp["tier"]].replace("、坪數相近", "") if land else _TIER[rp["tier"]])}的內政部實價登錄 {rp["n"]} 筆（資料期間 {ym(rp["from"])}～{ym(rp["to"])} 成交）{"土地" if land else ""}每坪中位數換算；法拍底價不是成交價，實際以法院公告正本為準。</p>'
+            + f'<p class="note" style="text-align:left">依{e(d)}{e(_TIER[rp["tier"]].replace("、坪數相近", "") if land else _TIER[rp["tier"]])}的內政部實價登錄 {rp["n"]} 筆（資料期間 {ym(rp["from"])}～{ym(rp["to"])} 成交）{"土地" if land else ""}每坪{"成交價" if rp.get("few") else "中位數"}換算；法拍底價不是成交價，實際以法院公告正本為準。</p>'
             + '</div>')   # 12/23 GPT 第四輪：物件頁只留一個主按鈕
 
 # 2026-12-08 Anna「不要保守版」：把「比附近實登便宜」拉到全站最前面。只用同社區、同路段（說服力最強）；差超過 45% 的多半有特殊原因，不進排行
@@ -2047,7 +2048,7 @@ def detail_page(x):
             + f'<p class="note foot">本頁由 {e(NAME)}整理，拍次、底價、開標日來源：司法院與金服法拍公告（{e(UPDATED)} 更新）；照片與坪數整理：透明房訊。金額、拍次、點交與實際狀況以法院公告正本為準；實價登錄數字依內政部實價登錄，出處與期間寫在該區。</p>' + AB_CSS + GATE_JS + AB_JS + SL_JS + TPL_JS)
     _fi = body.find('<p class="note foot">')
     _hd, _tl = body[:_fi], body[_fi:]
-    _hd = re.sub(r'[，,]?\s*(?:實際(?:內容|結果)?|一切)?(?:以|依)法院(?:拍賣)?公告(?:正本)?為準[。]?', '。', _hd)
+    _hd = re.sub(r'[，,・]?\s*(?:實際(?:內容|結果)?|一切|後續)?(?:以|依)法院(?:拍賣)?公告(?:正本)?為準[。]?', '。', _hd)   # 12/25 加「・」「後續」：卡片「第三拍流標・實際依法院公告為準」原本被刪成「第三拍流標・。」
     _hd = re.sub(r'（透明房訊，[^）]{0,30}更新）', '', _hd).replace('。。', '。').replace('，。', '。')
     body = _hd + _tl
     ld = [ORG,
@@ -2073,7 +2074,7 @@ def detail_page(x):
     _sa = re.sub(r"^..[縣市](?=..?[市區鄉鎮])", "", addr)
     share_name = f"{comm}法拍屋｜{_sa}" if comm else f"{_sa}法拍屋"
     ask = f'我想問這間：{share_name}' + chr(10) + f'{SITE}/h/{x["編號"]}'
-    oa = "https://line.me/R/oaMessage/%40635nftwk/?" + urllib.parse.quote(ask)
+    oa = "https://line.me/R/oaMessage/%40tomin104/?" + urllib.parse.quote(ask)
     cta = (f'<div class="cta dcta"><span class="who"><img src="/home/assets/pitt_anna.webp" alt="" width="36" height="36"><span><b>Pitt &amp; Anna</b><small>財欣不動產</small></span></span><a class="l lb" id="ask" href="{e(OA_URL + urllib.parse.quote("我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"]))}" data-b="{e(OA_URL + urllib.parse.quote("我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"]))}" data-msg="{e("我想了解【" + _short_name(x) + "】，" + hook_of(x) + "。" + chr(10) + SITE + "/h/" + x["編號"])}" target="_blank" rel="noopener">請幫我看這案</a><a class="t" href="tel:0986678928">打給 Anna</a></div>'
            f'<script>document.getElementById("ask").onclick=function(){{var t={jd(ask)},s="";try{{s=sessionStorage.getItem("tm_src")||""}}catch(e){{}};if(s)t+=" （來源:"+s+"）";try{{navigator.clipboard.writeText(t)}}catch(e){{}}var m=document.createElement("div");m.className="toast";m.textContent="開啟 LINE 後，確認訊息並送出";document.body.appendChild(m);setTimeout(function(){{m.remove()}},4000)}};'
            # 2026-11-27 Anna「這個怎麼不能分享」：手機叫出系統分享（LINE、FB、Messenger…），電腦就複製；內容照 Anna 給的格式＝第一行案名、第二行網址
@@ -3424,6 +3425,23 @@ def why_us_box():
     return f'<section class="box" id="why"><h2>為什麼找我們</h2><p><b>代標不只是陪您去法院投標：投標前把風險查清楚、成本算好、出價抓準；得標後點交、過戶一路處理到交屋，您只要決定喜不喜歡。</b></p><ul>{lis}</ul></section>'
 
 
+# 2026-12-25 行銷長：FB 文案和官網用同一套實登數字 → 每次 build 匯出 data/realprice_deal.json（只放物件頁真的有寫「比附近實登便宜」的案）
+def export_realprice_deal():
+    out = []
+    for x in ITEMS:
+        h = rp_html(x)
+        if not h: continue
+        rp = _loc_init()["rp"].get(x["編號"]) or {}
+        m = re.search(r"便宜約 ([\d,]+) 萬", h)
+        if not m: continue
+        out.append({"HW": x["編號"], "地址": x.get("地址", ""), "比較範圍": rp.get("tier"), "實登每坪中位數_萬": rp.get("med"), "底價每坪_萬": rp.get("unit"),
+                    "每坪差_萬": rp.get("diff"), "總差額_萬": int(m[1].replace(",", "")), "實登筆數": rp.get("n"), "計價": rp.get("basis"), "逐筆_1到2筆": rp.get("few") or [], "註記_不寫": rp.get("flags") or [], "同棟同社區": ("用同社區" if rp.get("tier") == "同社區" else ("同棟無資料" if not rp.get("same_n") else f"同社區僅 {rp.get('same_n')} 筆，不夠比")) if x.get("類型") == "大樓" else "",
+                    "出處": "內政部實價登錄", "期間": f'{rp["from"][:3]}/{rp["from"][3:5]}～{rp["to"][:3]}/{rp["to"][3:5]}',
+                    "網址": f"{SITE}/h/{x['編號']}"})
+    json.dump({"更新": UPDATED, "說明": "只放物件頁有寫『比附近實登便宜』的案；比較範圍是同社區／同路段／同區，不一定是同棟，文案照比較範圍寫", "items": out},
+              open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "realprice_deal.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("實登差價匯出", len(out), "件")
+
 if __name__ == "__main__":
     for d in ("site/h", "site/area"): shutil.rmtree(d, ignore_errors=True)
     write("site/list.html", index_page(True))
@@ -3533,6 +3551,8 @@ if __name__ == "__main__":
                 "開標日期": i.get("開標日期", ""), "銷售狀態": i.get("銷售狀態", ""), **({"應買截止": i["應買截止"]} if i.get("應買截止") else {}), "底價": float(m.group(0)) if m else None}
     write("site/status.json", json.dumps({"更新時間": UPDATED, "件數": len(D["104"]), "底價單位": "萬", "104": [_st(x) for x in D["104"]]}, ensure_ascii=False, separators=(",", ":")))
     write_home()
+    try: export_realprice_deal()
+    except Exception as _e: print("實登差價匯出失敗（不影響）", _e)
     # 2026-11-27 Anna 說「推」：首頁換成 Pitt & Anna 版（和同業做出區隔）。舊首頁備份在 /home-old（不收錄），沿用它的 FAQ 等結構化資料
     import home_v2
     def _wait_cases():

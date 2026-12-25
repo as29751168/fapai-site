@@ -161,8 +161,10 @@ def query(addr, typ, age=None, ping=None, car=False, first=False, land_ping=None
              ("同路段", [x for x in road if near(x)]),
              ("同區", [x for x in base if near(x)])]
     name, hit = None, []
+    same_n = len(tiers[0][1])
     for n, xs in tiers:
-        if len(xs) >= TIER_MIN[n]:
+        # 12/04 Anna（fapai-comps-pick-advantage）：大樓一律先用同棟／同社區，有 1 筆就用（舊成交可當優點），同社區沒資料才往外
+        if len(xs) >= (1 if (n == "同社區" and typ == "大樓華廈") else TIER_MIN[n]):
             name, hit = n, xs
             break
     if not name:
@@ -179,7 +181,7 @@ def query(addr, typ, age=None, ping=None, car=False, first=False, land_ping=None
          "期間": f"{min(yms)[0]}年{min(yms)[1]}月～{max(yms)[0]}年{max(yms)[1]}月" if yms else "",
          "起": "%03d%02d" % min(yms) if yms else "", "迄": "%03d%02d" % max(yms) if yms else "",
          "筆數": len(hit), "實登每坪萬": med, "每坪最低萬": min(vals), "每坪最高萬": max(vals), "明細": hit,
-         "參考性": "高" if name in ("同社區", "同路段") or typ != "透天" else "低"}
+         "參考性": "高" if name in ("同社區", "同路段") or typ != "透天" else "低", "同社區筆數": same_n}
     div = land_ping if land else ping
     if base_wan and div:
         bp = round(base_wan / div, 1)
@@ -215,12 +217,21 @@ def site_compare(x, now_roc):
     first = typ != "透天" and bool(re.search(r"號(1|一)樓$", norm(full)))
     R = query(full, typ, age=age, ping=ping, car=car, first=first, land_ping=land_ping, base_wan=price, now=(now_roc, 12))
     if R.get("結果") != "有" or R.get("參考性") != "高" or "便宜" not in R: return None
-    out = {"tier": R["層級"], "n": R["筆數"], "cheaper": R["便宜"]}
+    out = {"tier": R["層級"], "n": R["筆數"], "cheaper": R["便宜"], "same_n": R.get("同社區筆數", 0)}
     if R.get("不寫原因"): out["skip"] = R["不寫原因"]
     if R["便宜"]:
         out.update(unit=R["底價每坪萬"], med=R["實登每坪萬"], diff=R["每坪便宜萬"], pct=round((1 - R["底價每坪萬"] / R["實登每坪萬"]) * 100),
                    park=R["有車位"], basis=R["比較基準"], ping=round(land_ping if R["比較基準"] == "土地每坪" else ping, 2),
                    **{"from": R["起"], "to": R["迄"]})
+        # 12/25 行銷長／營運總管：1～2 筆不寫中位數，逐筆列；太舊（超過 3 年）、特殊交易（親友、含增建…）要註記
+        key = {"土地每坪": "土地每坪萬", "含車位每坪": "含車位每坪萬", "建物每坪": "每坪萬"}[R["比較基準"]]
+        hit = R.get("明細") or []
+        if R["筆數"] <= 2: out["few"] = [{"ym": "%03d/%02d" % x["ym"] if x.get("ym") else "", "unit": x.get(key)} for x in hit]
+        flags = []
+        cut = (now_roc - 3) * 12 + 12
+        if hit and all(x.get("ym") and x["ym"][0] * 12 + x["ym"][1] < cut for x in hit): flags.append("成交超過 3 年")
+        if any(re.search(r"親友|員工|特殊關係|二親等|關係人|增建|加蓋|頂加|瑕疵|凶宅|毛胚|債權債務|急買急賣|含裝潢", x.get("備註") or "") for x in hit): flags.append("含特殊交易（親友、增建等）")
+        if flags: out["flags"] = flags
     return out
 
 

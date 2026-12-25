@@ -71,7 +71,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
            f'<a class="hd-line" href="{LINE}" target="_blank" rel="noopener">LINE@ 問物件</a></div></header>')
     FOOT = ('<footer class="ft"><div class="wrap"><p><b>Tomin104 法拍網 Pitt&amp;Anna</b>｜你的法拍購屋夥伴</p>'
             '<p>黃先生 Pitt <a href="tel:0918313888">0918-313-888</a>　林小姐 Anna <a href="tel:0986678928">0986-678-928</a>　'
-            f'<a href="{LINE}" target="_blank" rel="noopener">LINE @tomin104</a>　<a href="{YT}" target="_blank" rel="noopener">YouTube</a>　<a href="{FB}" target="_blank" rel="noopener">粉絲專頁</a></p>'
+            f'<a href="{LINE}" target="_blank" rel="noopener">LINE @tomin104</a>　<a href="{YT}" target="_blank" rel="noopener">YouTube</a>　<a href="{FB}" target="_blank" rel="noopener">粉絲專頁</a>　<a href="https://www.google.com/maps?cid=1592309115334733364" target="_blank" rel="noopener">Google 商家</a></p>'
             '<p class="ft-s">經紀業：財欣不動產管理顧問有限公司｜拍次、底價、開標日來源：司法院與金服法拍公告；照片與坪數整理：透明房訊；拍賣條件以法院公告為準，遇停拍、撤回、拍定即失效。</p>'
             '<p><a href="/privacy" style="display:inline-block;padding:10px 2px">隱私權說明</a></p></div></footer>')
     CSS = """
@@ -222,7 +222,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
     ORG = {"@context": "https://schema.org", "@type": "RealEstateAgent", "@id": SITE + "/#organization", "legalName": "財欣不動產管理顧問有限公司", "name": "Tomin104 法拍網 Pitt&Anna", "url": SITE,
            "telephone": "+886-986-678-928", "parentOrganization": {"@type": "Organization", "name": "財欣不動產管理顧問有限公司"},
            "employee": [{"@type": "Person", "name": "Pitt", "url": f"{SITE}/team/pitt"}, {"@type": "Person", "name": "Anna", "url": f"{SITE}/team/anna"}],
-           "sameAs": [YT, FB]}
+           "sameAs": [YT, FB, "https://www.google.com/maps?cid=1592309115334733364"]}
     # 2026-12-02 SEO：全站只留一個品牌實體——有 build.py 傳來的 RealEstateAgent（@id /#org）就用它，避免首頁和內頁變成兩個不同的公司
     _org = [n for n in OLD_LD if n.get("@type") == "RealEstateAgent"]
     if _org: ORG = _org[0]; OLD_LD = [n for n in OLD_LD if n is not ORG]
@@ -324,7 +324,7 @@ def build(D, P, write, TODAY, OLD_LD=(), PHOTOS=None, TIER=None, SHP="", CLICK_J
                "jobTitle": "法拍代標顧問", "telephone": p["t"], "url": f"{SITE}/team/{k}", "image": f"{SITE}/home/assets/pitt_anna.webp",
                "worksFor": {"@type": "RealEstateAgent", "name": "Tomin104 法拍網 Pitt&Anna", "url": SITE,
                             "parentOrganization": {"@type": "Organization", "name": "財欣不動產管理顧問有限公司"}},
-               "knowsAbout": ["法拍屋", "法院拍賣", "點交", "代標", "投標保證金"], "areaServed": "台灣", "sameAs": [YT, FB]},
+               "knowsAbout": ["法拍屋", "法院拍賣", "點交", "代標", "投標保證金"], "areaServed": "台灣", "sameAs": [YT, FB, "https://www.google.com/maps?cid=1592309115334733364"]},
               {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                   {"@type": "ListItem", "position": 1, "name": "首頁", "item": SITE + "/"},
                   {"@type": "ListItem", "position": 2, "name": f'{p["zh"]} {p["n"]}', "item": f"{SITE}/team/{k}"}]}]
