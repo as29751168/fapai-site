@@ -2027,6 +2027,7 @@ def detail_page(x):
     _jn = ('<nav class="jn" id="jn" aria-label="快速導覽"><a href="#key">重點</a><a href="#spec">資料</a><a href="#size">坪數</a><a href="#notes">筆錄</a><a href="#loc">周邊</a><a href="#tools">試算</a><a href="#more">相似</a></nav>')
     _od = _open_date(x)
     _cdb = (f'<p class="cdb" data-open="{_od}"></p>' if _od and not is_ying(x) and not is_stop(x) else "")
+    if inf.get("應買已截止") and not is_ying(x): _cdb = _cd   # 12/25：應買期滿也要顯示「應買期間已過」
     if is_ying(x): _cdb = _cd.replace(e(ying_end(x)) + "（期限與條件依法院公告）", "（期限與條件依法院公告）") if not ying_gone(x) else _cd
     _sub2 = "・".join(t for t in [x["類型"], floor_txt, ("案號 " + inf["案號"]) if inf.get("案號") else ""] if t)
     _rt = "公告應買" if is_ying(x) else (f'第{inf["拍次"]}拍' if inf.get("拍次", "").isdigit() else (inf.get("拍次") or "-"))
