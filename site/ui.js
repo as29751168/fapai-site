@@ -56,7 +56,7 @@
   // 物件頁工具
   var t = document.getElementById('tools');
   if (t) {
-    var id = t.dataset.id, addr = t.dataset.addr, price = +t.dataset.price || 0;
+    var id = t.dataset.id, addr = t.dataset.addr, price = +t.dataset.price || 0, base = t.dataset.base || '底價';
     // 地圖只送『縣市＋路名門牌』：原始地址夾帶「法拍屋｜坪數｜底價」會讓 Google 誤比到同名商家
     var mq = t.dataset.map || (function(a){
       a = a.replace(/【[^】]*】/g, '').trim();
@@ -83,7 +83,7 @@
       var r = +document.getElementById('c1').value / 100, y = +document.getElementById('c2').value / 100 / 12, n = +document.getElementById('c3').value * 12;
       var loan = price * r, pay = y ? loan * y / (1 - Math.pow(1 + y, -n)) : loan / n;
       var wan = function (v) { return Math.round(v / 10000).toLocaleString(); };
-      document.getElementById('cr').innerHTML = price ? ('以底價 ' + wan(price) + ' 萬試算：貸款約 <b>' + wan(loan) + '</b> 萬，每月約 <b>' + Math.round(pay).toLocaleString() + '</b> 元，自備款約 <b>' + wan(price - loan) + '</b> 萬') : '';
+      document.getElementById('cr').innerHTML = price ? ('以' + base + ' ' + wan(price) + ' 萬試算：貸款約 <b>' + wan(loan) + '</b> 萬，每月約 <b>' + Math.round(pay).toLocaleString() + '</b> 元，自備款約 <b>' + wan(price - loan) + '</b> 萬') : '';
     }
     ['c1', 'c2', 'c3'].forEach(function (i) { document.getElementById(i).addEventListener('input', calc); }); calc();
   }

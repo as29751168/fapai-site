@@ -22,7 +22,7 @@ CSS = """<style>
 .l2top select{flex:0 0 96px}.l2top input{flex:1 1 auto}.l2top button{flex:0 0 auto;height:44px;padding:0 12px;border-radius:8px;border:0;background:#ffd84d;color:#12324f;font-size:15px;font-weight:700}
 .l2pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.l2pills button{border:1px solid #1d3b53;background:#eef3f7;color:#1d3b53;border-radius:999px;padding:6px 10px;font-size:14px;min-height:36px}
 .l2pills .n{font-weight:700;color:inherit;margin-right:4px}.lv-hero .goback,.lv-hero .ls{display:none!important}.l2pills .clr{background:#fff;border-color:#c9c2b2;color:#666}
-#l2more{display:block;width:100%;max-width:420px;margin:16px auto;height:48px;border-radius:8px;border:1.5px solid #1d3b53;background:#fff;color:#1d3b53;font-size:16px;font-weight:700}
+#l2more[hidden]{display:none!important}#l2more{display:block;width:100%;max-width:420px;margin:16px auto;height:48px;border-radius:8px;border:1.5px solid #1d3b53;background:#fff;color:#1d3b53;font-size:16px;font-weight:700}
 #l2dr{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4);display:flex;justify-content:flex-end}#l2dr[hidden]{display:none}
 #l2dr .pn{background:#fff;width:min(420px,100%);height:100%;display:flex;flex-direction:column}#l2dr .hd2{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #eee;font-weight:700;font-size:17px}
 #l2dr .hd2 button{min-width:44px;min-height:44px;border:0;background:none;font-size:24px}#l2dr .bd{overflow:auto;padding:8px 16px 16px;flex:1}
@@ -89,7 +89,7 @@ function qs(S){var o=[];K.forEach(function(k){var v=MULTI[k]?S[k].join(','):S[k]
 var S=parse(),nk='ln:'+location.pathname+qs(S),shown=PER;try{shown=Math.max(PER,+sessionStorage.getItem(nk)||PER)}catch(e){}
 function render(keep){var arr=S.s?cards.slice().sort(function(x,y){var X=x.dataset,Y=y.dataset;return S.s==='pa'?X.p-Y.p:S.s==='pd'?Y.p-X.p:S.s==='da'?X.d-Y.d:Y.d-X.d}):orig;
  arr.forEach(function(c){g.appendChild(c)});var n=0,m=0;arr.forEach(function(c){var y=ok(c,S);if(y){n++;c.style.display=n<=shown?'':'none';if(n<=shown)m++}else c.style.display='none'});
- $('l2more').hidden=n<=shown;$('l2more').textContent='再看 '+Math.min(PER,n-shown)+' 件（還有 '+(n-shown)+' 件）';
+ var lm=$('l2more');lm.hidden=n<=shown;lm.style.display=n<=shown?'none':'';if(n>shown)lm.textContent='再看 '+Math.min(PER,n-shown)+' 件（還有 '+(n-shown)+' 件）';
  var u=location.pathname+qs(S);try{history.replaceState(history.state,'',u)}catch(e){}nk='ln:'+u;try{sessionStorage.setItem(nk,shown)}catch(e){}
  // 畫面上的控制項＝實際條件
  $('l2c').value=S.c.length===1?S.c[0]:S.c.length>1?'*':'';$('l2q').value=S.q;

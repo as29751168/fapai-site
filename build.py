@@ -344,7 +344,7 @@ IMG_FB = ("var a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){
 # 2026-12-08 速度：封面用 720px 小圖（/t/，由 tools/cover_make.py 從透明房訊原檔縮小，不改內容）；還沒做好的先用原圖，並記到 data/cover_need.json
 COVER_NEED = []
 def cover_file(u): return "t/" + re.sub(r"[^0-9A-Za-z._-]", "_", u.split("104woo.com.tw/")[-1]) + ".webp"
-COVER_WEBP = os.environ.get("COVER_WEBP", "0") == "1"   # 12/26 營運總管轉 Anna：精修封面改用 WebP（rt_webp.py 產生），預覽確認前預設關
+COVER_WEBP = os.environ.get("COVER_WEBP", "1") == "1"   # 12/26 Anna 同意上線：精修封面改用 WebP（rt_webp.py 產生，每日流程先轉）
 def cover_src(u):
     if COVER_WEBP and u.startswith(SITE + "/rt/") and u.lower().endswith(".jpg"):
         w = u[len(SITE) + 1:-4] + ".webp"
@@ -389,9 +389,21 @@ def date_key(x):
     m = re.fullmatch(r"(\d+)/(\d+)/(\d+)", x.get("資訊", {}).get("開標日期", ""))
     return int(m.group(1)) * 10000 + int(m.group(2)) * 100 + int(m.group(3)) if m else 99999999
 def deliver_of(x):
-    m = re.search(r"點交情形→([^●\n]+)", x.get("資訊", {}).get("筆錄", ""))
-    v = m.group(1).strip() if m else ""
-    return "不點交" if v.startswith("不點交") else "點交" if v.startswith("點交") else ("其他" if v else "")
+    """12/26 Anna：點交欄分清楚「點交／部分點交／不點交」；欄位寫「如備註」時讀備註第 1 點，寫得明確才判定，模糊的回「其他」（頁面顯示看筆錄）"""
+    t = x.get("資訊", {}).get("筆錄", "")
+    m = re.search(r"點交情形→([^●\n]+)", t)
+    v = m.group(1).strip().lstrip(".") if m else ""
+    if re.match(r"部[分份]點交", v): return "部分點交"
+    if v.startswith("不點交"): return "不點交"
+    if re.match(r"(有|依現況|按現狀|均按現狀)?點交", v): return "點交"
+    if not v: return ""
+    if re.match(r"(如|詳如|請看|詳)", v):
+        seg = t[m.end():]; seg = re.split(r"\s2[‧.、．]", seg, 1)[0][:400]   # 備註第 1 點
+        neg = len(re.findall(r"不(予)?點交", seg)); pos = len(re.findall(r"(?<!不)(?<!不予)(拍定後|本件|，|。|^)\s*(應予|予以|依法)?(依現況|按現狀|依現狀|按現況)?點交", seg))
+        if pos and neg: return "部分點交"
+        if pos: return "點交"
+        if neg: return "不點交"
+    return "其他"
 
 def first_price(x):
     ln = x.get("資訊", {}).get("拍賣紀錄", "").split("\n")[0]
@@ -565,7 +577,8 @@ def item_faq(x):
     if m:
         q.append((f"{name}法拍屋點交嗎？", f"法院筆錄記載點交情形：{m.group(1).strip()[:80]}。實際以法院公告為準，投標前建議再確認。"))
     if inf.get("拍次") and price:
-        q.append((f"{name}是第幾拍？底價多少？", f"目前是第{inf['拍次']}拍，底價 {price}" + (f"，開標日期 {inf['開標日期']}" if inf.get("開標日期") and not is_stop(x) else "，目前停拍，等法院新公告" if is_stop(x) else "") + "。"))
+        if is_flow(x) and x.get("_flow"): q.append((f"{name}是第幾拍？底價多少？", f"第{inf['拍次']}拍底價 {price} 已流標，下一拍預估約 {x['_flow']}（站方八折估算，非法院公告；下一拍日期與底價以法院公告為準）。"))
+        else: q.append((f"{name}是第幾拍？底價多少？", f"目前是第{inf['拍次']}拍，底價 {price}" + (f"，開標日期 {inf['開標日期']}" if inf.get("開標日期") and not is_stop(x) else "，目前停拍，等法院新公告" if is_stop(x) else "") + "。"))
     elif price and is_ying(x):
         q.append((f"{name}現在可以買嗎？", f"目前是公告應買，應買價 {price}，截止日 {inf['應買截止']}（民國年）。應買期間向法院申請承買，先買先贏；條件與期限依法院公告。"))
     elif price:
@@ -1007,7 +1020,7 @@ def _page(title, desc, path, body, jsonld=None, image=None, extra_head="", pre="
 <style>{CSS}{NAV_CSS}</style>{ld}</head><body>
 <header class="top"><div class="hd"><a class="logo2" aria-label="回首頁" href="/"><img src="/home/assets/pitt_anna.webp" alt="" width="40" height="40"><span><b>Tomin104 法拍網</b><small>Pitt&amp;Anna</small></span></a>{topnav(path)}<a class="hl" id="hlq" href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">傳案名問我們</a>{HLQ_JS}</div></header>{subnav(path)}
 {pre}<main>{"" if path in ("/", "/list") else BACK}{body}</main>
-<footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>拍次、底價、開標日來源：司法院與金服法拍公告；照片與坪數整理：透明房訊。更新 {e(UPDATED)}，實際拍賣內容請以法院公告為準。<br><a href="https://www.google.com/maps?cid=1592309115334733364" rel="noopener" style="display:inline-block;padding:10px 2px;font-size:14px;color:#fff">Google 商家（地圖、評論）</a>｜<a href="/privacy" style="display:inline-block;padding:10px 2px;font-size:14px;color:#fff">隱私權說明</a></footer>{FAB if fab else ""}<script src="/ui.js" defer></script>{CLICK_JS}</body></html>'''
+<footer>© {e(TEAM)}｜{e(COMPANY)}｜林小姐 Anna <a href="tel:0986678928">0986-678-928</a>｜黃先生 Pitt <a href="tel:0918313888">0918-313-888</a><br>拍次、底價、開標日來源：司法院與金服法拍公告；照片與坪數整理：透明房訊。更新 {e(UPDATED)}，實際拍賣內容請以法院公告為準。<br><a href="https://www.google.com/maps?cid=1592309115334733364" rel="noopener" style="display:inline-block;padding:10px 2px;font-size:14px;color:#fff">Google 商家（地圖、評論）</a>｜<a href="/privacy" style="display:inline-block;padding:10px 2px;font-size:14px;color:#fff">隱私權說明</a></footer>{FAB if fab else ""}<script src="/ui.js?v=1226" defer></script>{CLICK_JS}</body></html>'''
 
 DRAWER = ('<div id="dr"><div class="bk"></div><div class="pn"><button class="x" type="button" id="dx">×</button><div style="clear:both"></div>'
           '<a href="/">首頁</a><a href="/list">物件列表</a><a href="/map">地圖找法拍屋</a><a href="/deals">比實登便宜排行</a><a href="/new">本週新增</a><a href="/round3">第三拍・最後底價</a><a href="/delivery">點交物件</a><a href="/results">法拍得標價查詢</a><a href="/list#areas">各區法拍屋</a><a href="https://lin.ee/Y2bGSIB" target="_blank" rel="noopener">LINE@ 問物件</a><a href="/member#ask">委託代標留言</a><a href="/fees">服務與收費</a><a href="/#faq">常見問題</a><a href="/learn">法拍小教室</a><a href="/topic">法拍知識問答</a><a href="/cases">成交案例</a>'
@@ -1388,6 +1401,12 @@ CHECK_CSS = ('<style>.ck .ckt{font-size:17px;font-weight:700;color:#12324f;margi
              '.ck .lp{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}.ck .lp i{width:12px;height:12px;border-radius:50%;display:inline-block}'
              '.ck .ls{display:block;margin:4px 0 0 18px;color:#444;font-size:15px}.ck .lk{color:#5b6875;font-size:13px;margin-top:10px}</style>')
 
+def entrust_url(x):
+    """12/26 Anna：委託按鈕的 LINE 預填文字帶社區、地址、物件編號（oaMessage 連結，不被 HLQ_JS 改寫）"""
+    c = community_of(x) or "—"
+    t = ("Anna 您好，我有意委託代標，請與我聯繫。\n" f"社區：{c}\n" f"地址：{x['地址']}\n" f"物件編號：{x['編號']}\n"
+         "希望了解：投標準備、點交及資金規劃\n方便聯絡時間：＿＿＿＿\n聯絡電話：＿＿＿＿\n" f"{SITE}/h/{x['編號']}")
+    return OA_URL + urllib.parse.quote(t)
 def check_box(x):
     c = CHECK.get(x["編號"])
     if not c: return ""
@@ -1426,7 +1445,7 @@ def check_box(x):
             + (f'<p>投標保證金 {c["保證金"]:g} 萬（依法院公告）</p>' if isinstance(c.get("保證金"), (int, float)) and c["保證金"] > 0 else "")
             + (f'<p><b>{e(days)}</b></p>' if days else "")
             + '<p style="font-weight:700;color:#12324f;margin-top:12px">代標不只是陪您去法院投標：投標前把風險查清楚、成本算好、出價抓準；得標後點交、過戶一路處理到交屋，您只要決定喜不喜歡。</p>'
-            + f'<p><a class="btn line" data-ck="1" href="{e(LINKS["LINE"])}" target="_blank" rel="noopener">我要委託，請 Anna 打給我</a>'
+            + f'<p><a class="btn line" data-ck="1" href="{e(entrust_url(x))}" target="_blank" rel="noopener">我要委託，請 Anna 打給我</a>'
             + '<a class="btn" href="/about#why">看成交案例</a></p>'
             + '<p style="font-size:14px;color:#12324f;margin:6px 0 0">合法立案公司｜透明房訊品牌深耕法拍逾 40 年｜開立正式發票，日後報稅有憑證</p>'
             + f'<p class="lk">整理自法院拍賣公告{"、謄本" if full else ""}與筆錄（透明房訊），整理日 {e(c.get("產出日期", ""))}，實際以法院公告正本為準。'
@@ -2036,10 +2055,12 @@ def detail_page(x):
     if is_ying(x): _cdb = _cd.replace(e(ying_end(x)) + "（期限與條件依法院公告）", "（期限與條件依法院公告）") if not ying_gone(x) else _cd
     _sub2 = "・".join(t for t in [x["類型"], floor_txt, ("案號 " + inf["案號"]) if inf.get("案號") else ""] if t)
     _rt = "公告應買" if is_ying(x) else (f'第{inf["拍次"]}拍' if inf.get("拍次", "").isdigit() else (inf.get("拍次") or "-"))
+    if is_flow(x) and inf.get("拍次", "").isdigit(): _rt = f'第{inf["拍次"]}拍流標'   # 12/26 Anna：流標案拍次、每坪都對齊「下一拍預估」
+    _m = re.match(r"([\d.,]+)", str(_uv or "")); _uvf = (f"{float(_m[1].replace(',', '')) * 0.8:.2f}".rstrip("0").rstrip(".") + "萬") if is_flow(x) and _m and x.get("_flow") else ""
     _g1 = ('<div class="g3">' + f'<div><span class="l">{"應買截止" if (is_ying(x) or inf.get("應買已截止")) else "開標日"}</span><span class="v bl">{e(re.sub(r"^應買截止\s*", "", ying_end(x)) if is_ying(x) else (inf["應買已截止"] + "（已過）") if inf.get("應買已截止") else (inf.get("開標日期") or "等公告"))}</span></div>'
            + f'<div><span class="l">拍次</span><span class="v r">{e(_rt)}</span></div><div><span class="l">屋齡</span><span class="v">{e(inf.get("屋齡") or "-")}</span></div></div>')
     _g2 = ('<div class="g3">' + f'<div><span class="l">權狀坪數</span><span class="v">{e(inf.get("總登記坪數") or x.get("格局坪數") or "-")}</span></div>'
-           + f'<div><span class="l">每坪底價</span><span class="v r">{e(_uv or "-")}</span></div><div><span class="l">點交</span><span class="v">{e(deliver_of(x) if deliver_of(x) in ("點交", "不點交", "部分點交") else "看筆錄")}</span></div></div>')
+           + f'<div><span class="l">{"每坪（下一拍預估）" if _uvf else "每坪底價"}</span><span class="v r">{e(_uvf or _uv or "-")}</span></div><div><span class="l">點交</span><span class="v">{e({"點交": "拍定後點交", "不點交": "不點交", "部分點交": "部分點交"}.get(deliver_of(x), "看筆錄"))}</span>{'<small class="dvh" style="display:block;font-size:13px;color:#5b6875;line-height:1.4">仍需查核車位、增建及積欠管理費</small>' if deliver_of(x) in ("點交", "部分點交") else ""}</div></div>')
     _stp = "" if is_flow(x) else tpl_steps(x, re.sub(r"^售", "", x["價格"]))
     _ic = [("rec", "拍賣紀錄", "#spec")] + ([("note", "法院筆錄", "#notes")] if (notes or _hs) else []) + ([("rp", "實價登錄", "#key")] if _key else []) + ([("size", "坪數", "#size")] if size else []) + [("map", "周邊地圖", "#loc"), ("calc", "貸款試算", "#tools")]
     _pv2, _nx2 = tpl_nbr(x)
@@ -2058,7 +2079,7 @@ def detail_page(x):
             + _pnb + '</section>' + _opb
             + NPT.html(x, price_num(x["價格"]), inf.get("拍次", ""), flow=is_flow(x), ying3=bool(x.get("_ying3")), last4=bool(x.get("_last4")), ying=is_ying(x) or is_stop(x) or is_opened(x))
             + (f'<section class="box" id="key"><h2>重點整理</h2>{_key}</section>' if _key else "") + video_box(x)
-            + f'<section class="box" id="tools" data-price="{price_num(x["價格"])}" data-addr="{e(x["地址"])}" data-map="{e(map_query(x))}" data-id="{e(x["編號"])}"></section>'
+            + f'<section class="box" id="tools" data-price="{price_num(x["_flow"]) if is_flow(x) and price_num(x.get("_flow")) else price_num(x["價格"])}"{' data-base="下一拍預估（八折，站方估算）"' if is_flow(x) and price_num(x.get("_flow")) else ""} data-addr="{e(x["地址"])}" data-map="{e(map_query(x))}" data-id="{e(x["編號"])}"></section>'
             + f'<section class="box" id="spec"><h2>詳細資料</h2>{det}{top}' + (('<details class="fold"><summary>歷次拍賣紀錄（場次／日期／底價／結果）</summary>' + re.sub(r'<section class="box"><h2>.*?</h2>', "", srows).replace("</section>", "") + '</details>') if srows else "") + '</section>'
             + (f'<section class="box" id="size"><h2>坪數說明</h2>{size}<p class="note" style="text-align:left">坪數依透明房訊整理的法院公告與謄本資料；沒有資料的項目不列，實際以法院公告正本為準。</p></section>' if size else "")
             + _ck + comm_hist_box(x)
@@ -2612,7 +2633,7 @@ def area_market(a, xs):
     return ('<section class="box mk"><h2>' + e(short) + '法拍市場重點</h2><p>' + e("；".join(s) + "。") + '</p><p class="note">'
             + e(f"資料：法院拍賣公告、內政部實價登錄、法院拍定結果，更新 {UPDATED[:10]}。金額、拍次、點交以法院公告正本為準；想知道單一物件跟行情差多少，請傳案名到 LINE@ @tomin104。") + "</p></section>")
 
-AREA_BAR = os.environ.get("AREA_BAR", "0") == "1"   # 12/26 Anna：縣市頁、行政區頁頂部的行政區膠囊列（真連結＋件數）；預覽確認前預設關
+AREA_BAR = os.environ.get("AREA_BAR", "1") == "1"   # 12/26 Anna 同意上線：縣市頁、行政區頁頂部的行政區膠囊列（真連結＋件數）；預覽確認前預設關
 ABAR_CSS = ('<style>.abar{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;padding:4px 0 12px;margin:0 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}'
             '.abar::-webkit-scrollbar{display:none}.abar a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid #1d3b53;'
             'border-radius:999px;background:#fff;color:#1d3b53;font-size:16px;font-weight:700;text-decoration:none}.abar a.on{background:#1d3b53;color:#fff}</style>')
@@ -2629,8 +2650,8 @@ def area_bar(prefixes, cur=None):
     lab = (lambda a: a[2:] or a) if len(prefixes) == 1 else (lambda a: a)
     h = f'<a href="/{c[0]}"{" class=on" if cur is None else ""}>全部（{sum(n.values())}）</a>'
     h += "".join(f'<a href="/area/{slug(a)}"{" class=on" if a == cur else ""}>{e(lab(a))}（{k}）</a>' for a, k in sorted(n.items(), key=lambda t: (-t[1], t[0])))
-    return ABAR_CSS + f'<nav class="abar" aria-label="{e(c[1])}行政區篩選">{h}</nav>'
-def area_waiting(xs): return sum(1 for x in xs if x.get("狀態", "").startswith(OPEN_ST))
+    return ABAR_CSS + f'<nav class="abar" aria-label="{e(c[1])}行政區篩選">{h}</nav>' + ('<script>(function(){var a=document.querySelector(".abar .on");if(a)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.offsetLeft-16})()</script>' if cur else "")
+def area_waiting(xs): return sum(1 for x in xs if x.get("狀態", "").startswith(OPEN_ST + ("流標", "停拍")))   # 收錄／sitemap 用：待標、應買、流標待下一拍、停拍都算還在拍
 def _area_nums(a, xs):
     w = [x for x in xs if x.get("狀態", "").startswith(OPEN_ST)]
     pp = sorted(v for v in (_ping(x) for x in w) if v > 0)
@@ -2642,7 +2663,8 @@ def _area_nums(a, xs):
 def area_brief(a, xs):
     """12/26 Anna：行政區頁頂部即時行情摘要（約 120 字），數字全由法院公告與內政部實登算出，查不到的不寫"""
     short = a[2:] or a; k = _area_nums(a, xs)
-    s = [f"{short}目前有 {k['n']} 件待標法拍屋" + (f"，法院筆錄記載拍定後點交 {k['dv']} 件" if k["n"] else "")]
+    _fl = sum(1 for x in xs if x.get("狀態", "").startswith(("流標", "停拍")))
+    s = [f"{short}目前有 {k['n']} 件待標法拍屋" + (f"，法院筆錄記載拍定後點交 {k['dv']} 件" if k["n"] else "") + (f"；另有 {_fl} 件流標或停拍、等法院下一次公告" if _fl else "")]
     if k["r3"] or k["yn"]: s.append(f"第三拍以上 {k['r3']} 件、公告應買 {k['yn']} 件")
     if k["pp"]: s.append(f"以底價換算平均每坪約 {k['avg']:g} 萬（{len(k['pp'])} 件有坪數可換算）")
     src = "法院拍賣公告"
