@@ -1404,7 +1404,7 @@ CHECK_CSS = ('<style>.ck .ckt{font-size:17px;font-weight:700;color:#12324f;margi
 def entrust_url(x):
     """12/26 Anna：委託按鈕的 LINE 預填文字帶社區、地址、物件編號（oaMessage 連結，不被 HLQ_JS 改寫）"""
     c = community_of(x) or "—"
-    t = ("Anna 您好，我有意委託代標，請與我聯繫。\n" f"社區：{c}\n" f"地址：{x['地址']}\n" f"物件編號：{x['編號']}\n"
+    t = ("Anna 您好，我有意委託代標，請與我聯繫。\n" f"社區：{c}\n" f"地址：{(x.get('資訊') or {}).get('完整地址') or x['地址']}\n" f"物件編號：{x['編號']}\n"
          "希望了解：投標準備、點交及資金規劃\n方便聯絡時間：＿＿＿＿\n聯絡電話：＿＿＿＿\n" f"{SITE}/h/{x['編號']}")
     return OA_URL + urllib.parse.quote(t)
 def check_box(x):

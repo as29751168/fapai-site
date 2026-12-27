@@ -189,6 +189,7 @@
 /urban/%E6%9D%BF%E6%A9%8B /urban 301
 /urban/%E6%A5%A0%E6%A2%93 /urban 301
 /urban/%E6%B9%96%E5%8F%A3%E9%84%89 /urban 301
+/urban/%E6%BD%AE%E5%B7%9E%E9%8E%AE /urban 301
 /urban/%E9%98%BF%E8%93%AE /urban 301
 /urban/%E9%BE%8D%E6%BD%AD /urban 301
 # 自動：沒有案件的舊頁暫時轉址（keep_urls.py）

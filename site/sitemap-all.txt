@@ -67,6 +67,7 @@ https://tomin104.com/h/HW197220	2026-12-15
 https://tomin104.com/h/HW200492	2026-12-15
 https://tomin104.com/h/HW203991	2026-12-22
 https://tomin104.com/h/HW203178	2026-12-22
+https://tomin104.com/h/HW202792	2026-12-27
 https://tomin104.com/h/HW202793	2026-12-24
 https://tomin104.com/h/HW200536	2026-12-25
 https://tomin104.com/h/HW190189	2026-12-24
@@ -411,6 +412,7 @@ https://tomin104.com/h/HW200791	2026-12-24
 https://tomin104.com/h/HW198107	2026-12-17
 https://tomin104.com/h/HW198085	2026-12-17
 https://tomin104.com/h/HW198093	2026-12-24
+https://tomin104.com/h/HW200675	2026-12-27
 https://tomin104.com/h/HW200754	2026-12-25
 https://tomin104.com/h/HW198076	2026-12-17
 https://tomin104.com/h/HW200668	2026-12-25
@@ -1020,6 +1022,7 @@ https://tomin104.com/area/%E6%A1%83%E5%9C%92%E8%A7%80%E9%9F%B3%E5%8D%80	2026-12-
 https://tomin104.com/area/%E6%A1%83%E5%9C%92%E9%BE%9C%E5%B1%B1%E5%8D%80	2026-12-24
 https://tomin104.com/area/%E5%8F%B0%E4%B8%AD%E7%83%8F%E6%97%A5%E5%8D%80	2026-12-24
 https://tomin104.com/area/%E9%AB%98%E9%9B%84%E6%A5%A0%E6%A2%93%E5%8D%80	2026-12-25
+https://tomin104.com/area/%E5%8F%B0%E6%9D%B1%E6%B1%A0%E4%B8%8A%E9%84%89	2026-12-15
 https://tomin104.com/area/%E6%A1%83%E5%9C%92%E8%98%86%E7%AB%B9%E5%8D%80	2026-12-25
 https://tomin104.com/area/%E6%A1%83%E5%9C%92%E6%A1%83%E5%9C%92%E5%8D%80	2026-12-24
 https://tomin104.com/area/%E8%8B%97%E6%A0%97%E9%A0%AD%E5%B1%8B%E9%84%89	2026-12-24
@@ -1061,7 +1064,7 @@ https://tomin104.com/area/%E5%BD%B0%E5%8C%96%E4%BC%B8%E6%B8%AF%E9%84%89	2026-12-
 https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E6%96%B0%E7%87%9F%E5%8D%80	2026-12-25
 https://tomin104.com/area/%E9%AB%98%E9%9B%84%E7%87%95%E5%B7%A2%E5%8D%80	2026-12-24
 https://tomin104.com/area/%E6%96%B0%E5%8C%97%E6%9E%97%E5%8F%A3%E5%8D%80	2026-12-24
-https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E6%B0%B8%E5%BA%B7%E5%8D%80	2026-12-25
+https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E6%B0%B8%E5%BA%B7%E5%8D%80	2026-12-27
 https://tomin104.com/area/%E6%96%B0%E5%8C%97%E4%BA%94%E8%82%A1%E5%8D%80	2026-12-24
 https://tomin104.com/area/%E6%A1%83%E5%9C%92%E5%A4%A7%E5%9C%92%E5%8D%80	2026-12-24
 https://tomin104.com/area/%E6%A1%83%E5%9C%92%E5%A4%A7%E6%BA%AA%E5%8D%80	2026-12-24
@@ -1080,7 +1083,7 @@ https://tomin104.com/area/%E9%AB%98%E9%9B%84%E5%A4%A7%E5%AF%AE%E5%8D%80	2026-12-
 https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E5%85%A7%E6%B9%96%E5%8D%80	2026-12-25
 https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E6%96%87%E5%B1%B1%E5%8D%80	2026-12-25
 https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E8%90%AC%E8%8F%AF%E5%8D%80	2026-12-25
-https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E4%B8%AD%E5%B1%B1%E5%8D%80	2026-12-25
+https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E4%B8%AD%E5%B1%B1%E5%8D%80	2026-12-27
 https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E5%A3%AB%E6%9E%97%E5%8D%80	2026-12-24
 https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E5%8D%97%E6%B8%AF%E5%8D%80	2026-12-24
 https://tomin104.com/area/%E5%8F%B0%E5%8C%97%E4%BF%A1%E7%BE%A9%E5%8D%80	2026-12-25
@@ -1177,6 +1180,7 @@ https://tomin104.com/area/%E9%9B%B2%E6%9E%97%E6%B0%B4%E6%9E%97%E9%84%89	2026-12-
 https://tomin104.com/area/%E5%98%89%E7%BE%A9%E5%A4%A7%E6%9E%97%E9%8E%AE	2026-12-24
 https://tomin104.com/area/%E5%98%89%E7%BE%A9%E6%B0%91%E9%9B%84%E9%84%89	2026-12-24
 https://tomin104.com/area/%E5%98%89%E7%BE%A9%E7%AB%B9%E5%B4%8E%E9%84%89	2026-12-24
+https://tomin104.com/area/%E5%98%89%E7%BE%A9%E4%B8%AD%E5%9F%94%E9%84%89	2026-12-24
 https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E4%B8%AD%E8%A5%BF%E5%8D%80	2026-12-25
 https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E5%B0%87%E8%BB%8D%E5%8D%80	2026-12-24
 https://tomin104.com/area/%E5%8F%B0%E5%8D%97%E5%8C%97%E5%8D%80	2026-12-25
@@ -1296,7 +1300,8 @@ https://tomin104.com/area/%E5%B1%8F%E6%9D%B1%E8%90%AC%E5%B7%92%E9%84%89	2026-12-
 https://tomin104.com/area/%E5%B1%8F%E6%9D%B1%E5%8D%97%E5%B7%9E%E9%84%89	2026-12-24
 https://tomin104.com/area/%E5%BD%B0%E5%8C%96%E5%A4%A7%E5%9F%8E%E9%84%89	2026-12-25
 https://tomin104.com/area/%E5%BD%B0%E5%8C%96%E6%B0%B8%E9%9D%96%E9%84%89	2026-12-26
-https://tomin104.com/taipei	2026-12-25
+https://tomin104.com/area/%E5%98%89%E7%BE%A9%E6%96%B0%E6%B8%AF%E9%84%89	2026-12-27
+https://tomin104.com/taipei	2026-12-27
 https://tomin104.com/taipei-townhouse	
 https://tomin104.com/taipei-apartment	
 https://tomin104.com/taipei-building	
@@ -1332,10 +1337,10 @@ https://tomin104.com/nantou-townhouse
 https://tomin104.com/yunlin	2026-12-25
 https://tomin104.com/yunlin-townhouse	
 https://tomin104.com/yunlin-building	
-https://tomin104.com/chiayi	2026-12-25
+https://tomin104.com/chiayi	2026-12-27
 https://tomin104.com/chiayi-townhouse	
 https://tomin104.com/chiayi-building	
-https://tomin104.com/tainan	2026-12-26
+https://tomin104.com/tainan	2026-12-27
 https://tomin104.com/tainan-townhouse	
 https://tomin104.com/tainan-apartment	
 https://tomin104.com/tainan-building	
@@ -1355,7 +1360,7 @@ https://tomin104.com/hualien	2026-12-25
 https://tomin104.com/hualien-townhouse	
 https://tomin104.com/taitung	2026-12-24
 https://tomin104.com/taitung-townhouse	
-https://tomin104.com/greater-taipei	2026-12-26
+https://tomin104.com/greater-taipei	2026-12-27
 https://tomin104.com/deals	
 https://tomin104.com/budget/300	
 https://tomin104.com/budget/500	
@@ -3244,7 +3249,6 @@ https://tomin104.com/urban/%E8%8B%93%E9%9B%85
 https://tomin104.com/urban/%E5%A4%A7%E5%AF%AE	
 https://tomin104.com/urban/%E6%96%B0%E5%9C%92%E9%84%89	
 https://tomin104.com/urban/%E5%B1%8F%E6%9D%B1%E5%B8%82	
-https://tomin104.com/urban/%E6%BD%AE%E5%B7%9E%E9%8E%AE	
 https://tomin104.com/urban/%E6%81%86%E6%98%A5%E9%8E%AE	
 https://tomin104.com/urban/%E6%9E%97%E5%9C%92	
 https://tomin104.com/urban/%E9%B3%B3%E5%B1%B1	
