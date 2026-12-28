@@ -1227,7 +1227,7 @@ def community_page(key, g):
     links = "".join(f'<a href="/area/{slug(a)}">{e(a)}法拍屋</a>' for a in areas) + (f'<a href="/{cc[0]}">{e(cc[3])}</a>' if cc else "")
     body = (f'<nav class="bc"><a href="/">首頁</a> › ' + (f'<a href="/{cc[0]}">{e(cc[3])}</a> › ' if cc else "") + f'{e(name)}法拍屋</nav>'
             f'<h1>{e(name)}法拍屋｜{e(a0)}（{len(cur)}件）</h1><p>{e(intro)}</p>'
-            + (f'<h2>{e(name)}法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(cur))}</div>' if cur else "") + RES.comm_box(e, name, areas) + vsec + psec
+            + (f'<h2>{e(name)}法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(cur))}</div>' if cur else "") + RES.comm_box(e, name, areas) + vsec + recent_sold_box(f"{name}近期拍定", keys={k for k, _ in past}) + psec
             + faq_html(list_faq(name + "法拍屋", cur)) + f'<section class="box areas"><h2>附近法拍屋</h2>{links}</section>' + contact_box())
     desc = intro[:150]
     ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{name}法拍屋", "url": f"{SITE}/c/{slug(key)}", "description": desc, "inLanguage": "zh-TW", "dateModified": _modmax(cur)},
@@ -1272,7 +1272,7 @@ def related_box(x, comm, area):
         if t: links.append(f'<a href="/{cc[0]}-{t[0]}">{e(cc[1] + t[1])}法拍屋</a>')
     head = "附近與相似物件" + (f'（{"、".join(f"{k}{v}筆" for k, v in why.items())}）' if why else "")
     grid = ('<div class="grid">' + "".join(card(y) for y in out) + "</div>") if out else ""
-    tabs = more_tabs(x, cc, grid)
+    tabs = "" if SEO_P0 else more_tabs(x, cc, grid)   # 12/27 90 天 SEO：物件頁只留同社區／同路段／同區價帶相近 6 筆，拿掉同縣市四個分頁（重複推薦約佔頁面 43%）
     if tabs:   # 2026-12-05 Anna 傳透明房訊「更多法拍物件」分頁截圖：學做法自己做，附近／公告應買／第三拍／最後一拍，同縣市各最多 6 筆
         return f'<section class="box"><h2>更多法拍物件</h2><p class="m">{e(head)}</p>{tabs}<p class="areas">{"".join(links)}</p></section>'
     return f'<section class="box"><h2>{e(head)}</h2>{grid}<p class="areas">{"".join(links)}</p></section>'
@@ -2041,7 +2041,7 @@ def detail_page(x):
     _hot = [y for y in featured_items() if _ok(y)]
     _hot += sorted([y for y in ITEMS if _ok(y) and y not in _hot and area_of(y) == area_of(x)], key=lambda y: (-(round_of(y) >= 3), deliver_of(y) != "點交", date_key(y)))
     _hot += sorted([y for y in ITEMS if _ok(y) and y not in _hot], key=lambda y: (-(round_of(y) >= 3), deliver_of(y) != "點交", date_key(y)))
-    _hot = _hot[:8]
+    _hot = _hot[:4 if SEO_P0 else 8]   # 12/27 精選從 8 筆減到 4 筆
     _hotb = (f'<section class="box" id="hot2"><h2>{e(_cc)}精選法拍</h2><div class="hsr">' + "".join(
         f'<a href="/h/{e(y["編號"])}"><img loading="lazy" src="{e((real_first(photos(y)) or [""])[0])}" alt="{e(y.get("地址") or area_of(y))} 法拍屋照片"><b>{e(re.sub("^售", "", y["價格"]))}</b><span>{e((area_of(y)[2:] or area_of(y)) + "｜" + y["類型"])}</span><small>第{e((y.get("資訊") or {}).get("拍次", ""))}拍｜{e((y.get("資訊") or {}).get("開標日期", ""))}</small></a>' for y in _hot)
         + '</div></section>') if _hot else ""
@@ -2700,7 +2700,7 @@ def area_page(a, xs):
     city = next((c for c in CITIES if a[:2] in c[2] and len(c[2]) == 1), None)
     crumb = f'<a href="/{city[0]}">{e(city[3])}</a> › ' if plus and city else ""
     body = (f'<nav class="bc"><a href="/">首頁</a> › {crumb}{e(a)}法拍屋</nav><h1>{e(a[2:] or a)}法拍屋｜{e(a)}法拍物件整理（{len(xs)}件）</h1>' + area_bar([a[:2]], a) + (area_brief(a, xs) if AREA_BAR else "") + (f'<p class="lead"><strong>{e(plus[0])}</strong></p>' if plus else "") + f'<p>{e(intro)}</p>' + (plus[1] if plus else "") +
-            f'<p>{e(a)}法拍屋代標、產權調查與點交評估，可電話或 LINE 諮詢。</p>' + ("" if AREA_BAR else area_market(a, xs)) + f'{soon}{comm_links(lambda g, a=a: any(area_of(x) == a for x in g["cur"]), a + "社區法拍屋")}{tag_links(a)}' + (f'<section class="box"><h2>{e(a)}地圖找法拍屋</h2><iframe src="/map?embed=1#area-{slug(a)}" title="{e(a)}地圖找法拍屋" loading="lazy" style="width:100%;height:420px;border:0;border-radius:6px"></iframe><p><a href="/map#area-{slug(a)}">開大地圖看{e(a)}</a></p></section>' if a in MAP_AREAS else "") + f'<h2>{e(a)}全部法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(xs))}</div>' + sold_box(a[2:] or a, [t for t in court_sold() if t["area"] == a]) + (area_hot(a) if AREA_BAR else sibling_areas(a)) + budget_links() + landshare_links(a) + (plus[2] if plus else "") + faq_html(area_faq3(a, xs) if AREA_BAR else plus[3] if plus else list_faq(a + "法拍屋", xs)) + (plus[4] if plus else "") + contact_box())
+            f'<p>{e(a)}法拍屋代標、產權調查與點交評估，可電話或 LINE 諮詢。</p>' + ("" if AREA_BAR else area_market(a, xs)) + f'{soon}{comm_links(lambda g, a=a: any(area_of(x) == a for x in g["cur"]), a + "社區法拍屋")}{tag_links(a)}' + (f'<section class="box"><h2>{e(a)}地圖找法拍屋</h2><iframe src="/map?embed=1#area-{slug(a)}" title="{e(a)}地圖找法拍屋" loading="lazy" style="width:100%;height:420px;border:0;border-radius:6px"></iframe><p><a href="/map#area-{slug(a)}">開大地圖看{e(a)}</a></p></section>' if a in MAP_AREAS else "") + f'<h2>{e(a)}全部法拍物件</h2><div class="grid">{"".join(card(x) for x in ph_first(xs))}</div>' + sold_box(a[2:] or a, [t for t in court_sold() if t["area"] == a]) + recent_sold_box(f"{a}近期拍定物件（結案紀錄）", area=a, n=20) + (area_hot(a) if AREA_BAR else sibling_areas(a)) + budget_links() + landshare_links(a) + (plus[2] if plus else "") + faq_html(area_faq3(a, xs) if AREA_BAR else plus[3] if plus else list_faq(a + "法拍屋", xs)) + (plus[4] if plus else "") + contact_box())
     ld = [ORG, {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{a}法拍屋", "url": f"{SITE}/area/{slug(a)}", "description": desc, "inLanguage": "zh-TW", "dateModified": _modmax(xs)},
           {"@context": "https://schema.org", "@type": "ItemList", "name": f"{a}法拍屋", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f'{SITE}/h/{x["編號"]}', "name": x["地址"]} for i, x in enumerate(xs)]}, faq_ld(area_faq3(a, xs) if AREA_BAR else plus[3] if plus else list_faq(a + "法拍屋", xs))]
     if plus:
@@ -2872,7 +2872,8 @@ def gone_page(k, v):
     cw = court_win_for(v.get("full") or v.get("addr", ""), sd.get("date") or v.get("date", "")) if sd.get("status") == "拍定" and not sd.get("win") and not rr else None
     if cw: sd = dict(sd, win=wan(cw["win"]))
     st = sd.get("status", "")
-    win = str(sd.get("win") or "").strip()   # 12/05 Anna：得標不用拿掉，顯示得標金額（客人也會查）
+    win = str(sd.get("win") or "").strip()
+    if st == "拍定" and win: GONE_SOLD[k] = {"addr": addr, "area": area, "date": sd.get("date", ""), "win": win, "gone": v.get("gone", "")}   # 12/27 Anna 選 A：有拍定結果才保留收錄   # 12/05 Anna：得標不用拿掉，顯示得標金額（客人也會查）
     reason = (f"依法院開標結果，本件已於 {sd.get('date', '')} {st}" + (f"，拍定金額 {win}" if win else "") + "。" if st else "本件已不在待拍名單。") + "實際結果以法院公告為準。"
     rows = kv([("案名／地址", addr), ("地區", area), ("結束原因", st), ("拍定金額", win), ("得標每坪", f'約 {rr["unit"]:g} 萬（建坪 {rr["ping"]:g} 坪）' if rr and rr["unit"] else ""), ("和底價相比", RES.up(rr) if rr else (f'得標價為底價 {wan(cw["base"])} 的 {round(cw["win"] * 100 / cw["base"])}%' if cw else "")),
                ("最後底價", RES.wan(rr["base"]) if rr else re.sub(r"^售", "", v.get("ptxt", ""))), ("從待拍名單移除", v.get("gone", ""))]) + (f'<p class="note">得標價來源：司法院法拍屋公告查詢「拍定結果」，<a href="https://aomp109.judicial.gov.tw/judbp/wkw/WHD1A02/DO_VIEWPDF.htm?filenm={urllib.parse.quote(cw["pdf"])}" rel="nofollow noopener" target="_blank">{e(cw["crm"])} 公告正本</a>。</p>' if cw and cw["pdf"] else "")
@@ -2896,11 +2897,25 @@ def gone_page(k, v):
         body = re.sub(r"<h1>.*?</h1><p>.*?</p>", lambda _: f"<h1>{e(t)}</h1><p>{e(p)}</p><p>資料來源是透明房訊整理的法院開標結果，以法院公告為準。</p>", body, count=1, flags=re.S)
         body += ('<section class="box">' + AB_CSS + f"<h2>{e(rr['comm'])}下次開拍，通知我</h2><p>加 LINE@ 傳社區名，有新的拍賣公告就通知您。</p>" + line_btn("下次開拍通知我", f"訂閱 {rr['comm']}", "sub-comm") + "</section>" + RES.top_box(e, "其他社區得標結果", hub=True, skip=k))
         return page(f"{t}｜{NAME}", p[:150], f"/h/{k}", body).replace("</body>", AB_JS + "</body>", 1)
-    name = f"{comm}法拍屋｜{addr}" if comm else f"{addr}法拍屋"
+    _a2 = re.sub(r"^" + re.escape(comm) + r"(法拍屋)?[｜|\s]*", "", addr) if comm and SEO_P0 else addr   # 12/27 修「X法拍屋｜X法拍屋」重複
+    name = f"{comm}法拍屋｜{_a2}" if comm else f"{addr}法拍屋"
     return page(f"{name}（{tag}）｜{NAME}", f"{name}：本件已結束。{reason}可查看{comm or area}其他待拍法拍屋。", f"/h/{k}", body)
 
 GONE_URLS = []
+GONE_SOLD = {}   # 12/27 有法院拍定結果的結案頁 {編號: {addr, area, date, win, gone}}
+GONE_NOIDX = []
 HH_NOMATCH = []
+SEO_P0 = os.environ.get("SEO_P0", "0") == "1"   # 12/27 Anna 拍板：結案頁 A 案＋土地個別頁 noindex（預覽先開，同意後改預設 1）
+try: GSC_KEEP = {u.replace("https://tomin104.com", "") for u, r in json.load(open("data/gsc_keep.json", encoding="utf-8")).items() if r.get("clicks") or r.get("indexed")}   # 12/27 有點擊或已被 Google 收錄的都算搜尋資產，保留收錄
+except Exception: GSC_KEEP = set()
+def recent_sold_box(title, keys=None, area=None, n=10):
+    """12/27「近期拍定」入口：連到本站有拍定結果的結案頁（讓它們不是孤兒頁）"""
+    if not SEO_P0: return ""
+    rs = [(k, v) for k, v in GONE_SOLD.items() if (keys is None or k in keys) and (area is None or v["area"] == area)]
+    if not rs: return ""
+    rs.sort(key=lambda t: t[1]["gone"], reverse=True)
+    li = "".join(f'<li><a href="/h/{e(k)}">{e(v["addr"])}</a>｜{e(v["date"])} 拍定 {e(v["win"])}</li>' for k, v in rs[:n])
+    return f'<section class="box"><h2>{e(title)}</h2><ul>{li}</ul><p class="note">依法院開標結果整理，不是本團隊代標的案例；金額以法院公告正本為準。</p></section>'
 def write_gone(cur_ids, keep_days=365):   # 2026-11-21 Google 建議轉址與舊網址至少保留 1 年
     """下架物件：有透明房訊同一物件（HO 停用後）就 301 轉址過去，其餘產生已下架頁；回傳 (已下架頁數, 轉址數)"""
     try: seen = json.load(open("data/seen.json", encoding="utf-8"))
@@ -2983,8 +2998,14 @@ def write_gone(cur_ids, keep_days=365):   # 2026-11-21 Google 建議轉址與舊
             if (_today() - datetime.date.fromisoformat(v["gone"])).days > keep_days: continue
         except ValueError: continue
         if k.startswith("HW"):   # 2026-12-04 SEO 深入研究：HW 結束後保留結案紀錄頁（透明房訊資料），收錄、進 sitemap
-            write(f"site/h/{k}.html", gone_page(k, v)); n += 1
-            GONE_URLS.append((f"/h/{k}", 0.4, v.get("gone", ""))); continue
+            _gh = gone_page(k, v); n += 1
+            if not SEO_P0: GONE_URLS.append((f"/h/{k}", 0.4, v.get("gone", "")))
+            elif k in GONE_SOLD or f"/h/{k}" in GSC_KEEP: GONE_URLS.append((f"/h/{k}", 0.4, v.get("gone", "")))   # 12/27 Anna A 案：有拍定結果＝保留收錄、進 sitemap
+            else:   # 停拍／撤回等沒有成交結果：先移出 sitemap，下架滿 30 天改 noindex,follow（robots.txt 不擋）；Search Console 有點擊的先保留
+                try: _gd = (_today() - datetime.date.fromisoformat(v["gone"])).days
+                except ValueError: _gd = 0
+                if _gd > 30 and f"/h/{k}" not in GSC_KEEP: _gh = _gh.replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow", 1); GONE_NOIDX.append(k)
+            write(f"site/h/{k}.html", _gh); continue
         to = _v2_to(k, v)   # 2026-12-04 v2：透明房訊和華國峰刊登都一樣，對不到新案或社區頁就 404
         if to: red.append(f'/h/{k} {to} 301')
         if k.startswith("HH"): HH_NOMATCH.append((k, v.get("addr", ""), v.get("area", ""), to or "404"))
@@ -3638,8 +3659,11 @@ if __name__ == "__main__":
     urls += [("/team/pitt", 0.6), ("/team/anna", 0.6)]   # 2026-11-27 Pitt、Anna 本人頁
     day = UPDATED[:10]
     # 2026-12-22 收錄策略：sitemap 分檔（物件／地區／預算／土地持分／其他），sitemap.xml 改成索引；lastmod 只寫真的有變動日的
+    _NEWH = {"/h/" + x["編號"] for x in ITEMS if _within(x.get("新增日", ""), 14)}; _SOLDH = {"/h/" + k for k in GONE_SOLD}
     def _smk(u):
         p = u[0]
+        if SEO_P0 and p.startswith("/h/"):   # 12/27 90 天 SEO：新上架（14 天內）／在架／拍定紀錄 分檔，Search Console 可分開看收錄率
+            return "items-new" if p in _NEWH else "items-sold" if p in _SOLDH else "items"
         return "items" if p.startswith("/h/") else "areas" if p.startswith(("/area/", "/c/")) or p.count("/") == 1 and any(p == "/" + c[0] for c in CITIES) else "budget" if p.startswith("/budget") else "landshare" if p.startswith(("/land", "/share")) else "pages"
     _sm = {}
     for u in urls: _sm.setdefault(_smk(u), []).append(u)

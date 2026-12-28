@@ -116,7 +116,10 @@ def landshare_pages():
     urls = []; k = "land"; base = "/land"
     xs = _LS["land"]; sold = [t for t in _ls_sold_rows(k) if not t.get("rr")]
     for x in xs:
-        write(f"site/land/x/{x['id']}.html", _land_detail(x)); urls.append((f"/land/x/{x['id']}", 0.5))
+        _lh = _land_detail(x)
+        if SEO_P0: _lh = _lh.replace("index,follow,max-image-preview:large,max-snippet:-1", "noindex,follow", 1)   # 12/27 Anna：個別土地頁 noindex,follow、移出 sitemap（客人照樣看得到）；縣市／區土地列表照舊收錄
+        write(f"site/land/x/{x['id']}.html", _lh)
+        if not SEO_P0: urls.append((f"/land/x/{x['id']}", 0.5))
     cities = {}; areas = {}
     for x in xs: cities.setdefault(x["city"], []).append(x); areas.setdefault(_ls_place(k, x), []).append(x)
     order = [c[1] for c in CITIES if len(c[2]) == 1]
