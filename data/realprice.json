@@ -957,21 +957,6 @@
 "to": "11503",
 "unit": 16.4
 },
-"HW197869": {
-"basis": "建物每坪",
-"cheaper": true,
-"diff": 13.3,
-"from": "11501",
-"med": 47.3,
-"n": 5,
-"park": false,
-"pct": 28,
-"ping": 31.41,
-"same_n": 5,
-"tier": "同社區",
-"to": "11506",
-"unit": 34.0
-},
 "HW197871": {
 "basis": "建物每坪",
 "cheaper": true,
