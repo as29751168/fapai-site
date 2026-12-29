@@ -10699,6 +10699,20 @@
    "reason": "權利範圍無法解析",
    "source": "court_20261229.json",
    "notice": "https://aomp109.judicial.gov.tw/judbp/wkw/WHD1A02/DO_VIEWPDF.htm?filenm=/sld/11512/21162017456.024.pdf"
+  },
+  {
+   "id": "CTSLD115363653N252",
+   "before": "42坪",
+   "reason": "司法院清單找不到同案號＋拍次＋總底價的原始列",
+   "source": "",
+   "notice": "https://aomp109.judicial.gov.tw/judbp/wkw/WHD1A02/DO_VIEWPDF.htm?filenm=/sld/11511/26170509081.025.pdf"
+  },
+  {
+   "id": "CTSCD113565951",
+   "before": "188坪",
+   "reason": "司法院清單找不到同案號＋拍次＋總底價的原始列",
+   "source": "",
+   "notice": "https://aomp109.judicial.gov.tw/judbp/wkw/WHD1A02/DO_VIEWPDF.htm?filenm=/scd/11512/21160015464.015.pdf"
   }
  ],
  "area_isolated": [

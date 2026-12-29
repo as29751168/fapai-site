@@ -2508,6 +2508,8 @@ def court_sold():
 _ZH = str.maketrans("０１２３４５６７８９－", "0123456789-")
 def _anorm(a):
     a = re.sub(r"[（(][^）)]*[）)]|\s|　", "", str(a or "")).replace("臺", "台").translate(_ZH)   # 12/23 佳里中興街：司法院門牌後面有「(門牌整編前…)」要拿掉才對得到
+    a = re.sub(r"(\d+)-(\d+)號", r"\1之\2號", a)   # 12/29：網站「42-1號」＝法院「42之1號」
+    a = re.sub(r"號\d+(?:[,、]\d+)+(?:層樓|層|樓).*$", "號", a)   # 12/29：「118號1,2樓」＝整棟「118號」
     for z, d in (("一", "1"), ("二", "2"), ("三", "3"), ("四", "4"), ("五", "5"), ("六", "6"), ("七", "7"), ("八", "8"), ("九", "9")): a = a.replace(z + "段", d + "段")
     a = re.sub(r"^(台北市|新北市|桃園市|台中市|台南市|高雄市|基隆市|新竹市|嘉義市|[^市縣]{2}縣)", "", a); a = re.sub(r"^[^區鄉鎮市]{1,3}[區鄉鎮市]", "", a)
     def _cn(m):
@@ -2526,7 +2528,36 @@ def court_win_for(addr, date):
         if t["dk"] != dk: continue
         b = _anorm(t["addr"])
         if b and (a == b or (re.sub(r"\d+樓$", "", a) == re.sub(r"\d+樓$", "", b) and ("樓" not in a or "樓" not in b))): return t
+    for t in _court_sold_loose():   # 12/29：同一拍賣只賣一戶（另含車位、公設持分或未登記部分）也要對得到；兩戶以上一起拍的不對
+        if t["dk"] != dk: continue
+        b = _anorm(t["addr"])
+        if b and (a == b or (re.sub(r"\d+樓$", "", a) == re.sub(r"\d+樓$", "", b) and ("樓" not in a or "樓" not in b))): return t
     return None
+_LOOSE = []
+def _court_sold_loose():
+    """只給 court_win_for 用（區頁成交統計仍用 court_sold 的嚴格版）：主建物門牌只有一戶、權利範圍全部，其他筆是地下層車位、公設持分或同門牌未登記部分"""
+    if _LOOSE: return _LOOSE[0]
+    try: its = json.load(open("data/court_sold_all.json", encoding="utf-8"))["items"]
+    except Exception: its = []
+    FULL = ("全部", "1分之1", "公同共有1分之1")
+    b = {}
+    for r in its: b.setdefault((r["crtid"], r["crm"], r["saledate"], r.get("batchno") or "", r.get("summinprc"), r.get("sumprice")), []).append(r)
+    strict = {(t["crm"], t["dk"], t["win"]) for t in court_sold()}; out = []
+    for k, rs in b.items():
+        if not (rs[0].get("sumprice") or 0) > 0 or not (rs[0].get("summinprc") or 0) > 0: continue
+        main = [r for r in rs if r.get("budadd") and r.get("rrange") in FULL and not re.search(r"地下|未登記|增建|未保存", r["budadd"])]
+        doors = {_anorm(r["budadd"]) for r in main}
+        if len(doors) != 1: continue
+        d0 = next(iter(doors))
+        if not all(r in main or not r.get("budadd") or re.search(r"地下|未登記|增建|未保存", r["budadd"]) or _anorm(r["budadd"]) == d0 or r.get("rrange") not in FULL for r in rs): continue
+        if any(r.get("budadd") and r.get("rrange") in FULL and r not in main and not re.search(r"地下|未登記|增建|未保存", r["budadd"]) for r in rs): continue
+        r0 = main[0]; sd = r0["saledate"]
+        if (r0["crm"], int(sd), rs[0]["sumprice"]) in strict: continue
+        city = (r0.get("hsimun") or "").replace("臺", "台")[:2]
+        out.append({"area": city + (r0.get("ctmd") or "").strip().replace("\u3000", ""), "city": city, "date": f"{int(sd[:3])}/{int(sd[3:5])}/{int(sd[5:])}", "dk": int(sd),
+                    "addr": r0["budadd"].replace("臺", "台"), "crm": r0["crm"], "court": r0.get("crtnm", ""), "round": r0.get("saleno") or "",
+                    "base": rs[0]["summinprc"], "win": rs[0]["sumprice"], "ping": 0, "pdf": r0.get("filenm") or "", "deliver": r0.get("checkynstr") or ""})
+    _LOOSE.append(out); return out
 def _sold_range():
     ds = [t["dk"] for t in court_sold()]
     f = lambda d: f"{d // 10000}/{d // 100 % 100}/{d % 100}"
