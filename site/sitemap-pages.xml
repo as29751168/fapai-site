@@ -45,6 +45,7 @@
 <url><loc>https://tomin104.com/yilan-apartment</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/yilan-building</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/hualien-townhouse</loc><priority>0.8</priority></url>
+<url><loc>https://tomin104.com/hualien-building</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/taitung-townhouse</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/deals</loc><priority>0.9</priority></url>
 <url><loc>https://tomin104.com/schedule</loc><priority>0.8</priority></url>
@@ -68,6 +69,7 @@
 <url><loc>https://tomin104.com/results/%E6%A1%83%E5%9C%92%E6%A1%83%E5%9C%92%E5%8D%80</loc><lastmod>2026-12-08</lastmod><priority>0.6</priority></url>
 <url><loc>https://tomin104.com/urban</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E5%8D%97%E6%B8%AF</loc><priority>0.8</priority></url>
+<url><loc>https://tomin104.com/urban/%E5%A3%AB%E6%9E%97</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E6%9D%BE%E5%B1%B1</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E5%8F%B0%E5%8C%97%E4%B8%AD%E5%B1%B1%E5%8D%80</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E5%A4%A7%E5%AE%89</loc><priority>0.8</priority></url>
@@ -76,6 +78,7 @@
 <url><loc>https://tomin104.com/urban/%E6%B0%B8%E5%92%8C</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E8%98%86%E6%B4%B2</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E6%A1%83%E5%9C%92</loc><priority>0.8</priority></url>
+<url><loc>https://tomin104.com/urban/%E6%B9%96%E5%8F%A3%E9%84%89</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E6%96%B0%E7%AB%B9</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E5%8C%97%E5%B1%AF</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E5%8F%B0%E4%B8%AD%E5%8C%97%E5%8D%80</loc><priority>0.8</priority></url>
@@ -88,7 +91,6 @@
 <url><loc>https://tomin104.com/urban/%E5%8F%B0%E5%8D%97%E5%8D%97%E5%8D%80</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E5%A4%A7%E5%AF%AE</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E5%B1%8F%E6%9D%B1%E5%B8%82</loc><priority>0.8</priority></url>
-<url><loc>https://tomin104.com/urban/%E6%81%86%E6%98%A5%E9%8E%AE</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E6%9E%97%E5%9C%92</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/urban/%E9%B3%B3%E5%B1%B1</loc><priority>0.8</priority></url>
 <url><loc>https://tomin104.com/delivery</loc><priority>0.8</priority></url>
